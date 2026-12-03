@@ -1,6 +1,9 @@
 # Spec-driven project starter
 
-**Spec Driven Base Project** | **Agentic workflow** (`/create-spec`, `/spec-implementer`, `/qc-test`, `/enhance-and-fixbug`, …) | **Framework-agnostic** — plug in a tech spec pack (`flutter-getx`, `microservice-nest-react-monorepo`, …)
+**Spec-driven base project** — harness for humans and agents: 
+
+- **Agentic workflow** — `/create-spec` · `/spec-implementer` · `/qc-test` · `/enhance-and-fixbug` · …
+- **Framework-agnostic** — plug in a [tech spec pack](.agents/skills/tech-spec-packs/README.md) (`flutter-getx`, `microservice-nest-react-monorepo`, …)
 
 ```
 ARCHITECTURE.md     stack / layers (stub until /use-tech-spec-pack)
