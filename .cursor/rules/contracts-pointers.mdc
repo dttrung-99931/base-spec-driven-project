@@ -1,0 +1,17 @@
+---
+description: Obey specs/contracts — domain, UI, DoD, test tiers (pointers only).
+alwaysApply: true
+---
+
+# Contracts (read the files — do not invent)
+
+When implementing or verifying, obey:
+
+- [specs/contracts/domain-invariants.md](specs/contracts/domain-invariants.md)
+- [specs/contracts/ui-contract.md](specs/contracts/ui-contract.md)
+- [specs/contracts/definition-of-done.md](specs/contracts/definition-of-done.md)
+- [specs/contracts/test-tiers.md](specs/contracts/test-tiers.md)
+- [specs/contracts/architecture-layers.md](specs/contracts/architecture-layers.md)
+
+Do not paste or shadow these into new docs. If a fix would contradict an AC or invariant, stop and ask.
+If a contract file is still the unconfigured stub, stop implement/verify and tell the user to plug a tech pack (README).

@@ -1,0 +1,80 @@
+# Spec-driven project starter
+
+**Spec Driven Base Project** | **Agentic workflow** (`/create-spec`, `/spec-implementer`, `/qc-test`, `/enhance-and-fixbug`, …) | **Framework-agnostic** — plug in a tech spec pack (`flutter-getx`, `microservice-nest-react-monorepo`, …)
+
+```
+ARCHITECTURE.md     stack / layers (stub until /use-tech-spec-pack)
+AGENTS.md           day-to-day agent index
+README.md           first-init + packs
+docs/WORKFLOW.md    human + agent development loop
+specs/
+  todo-plan.md      intent inbox
+  plans/            product SPEC + IMPLEMENTATION packages
+  features/         living feature knowledge
+  contracts/        DoD / tiers / UI / layers (pack overlays on use)
+  fixes-and-enhancements/
+scripts/            init + verify (stubs until /use-tech-spec-pack)
+qc_test/            QC campaign history
+artifacts/proofs/
+.agents/skills/     workflow skills + tech-spec-packs/
+.cursor/rules/      always-on harness rules
+```
+
+## Quick start
+
+### 1. Plug in a tech spec pack
+
+A **tech spec pack** is a reusable stack bundle under
+`.agents/skills/tech-spec-packs/<pack-id>/`. It is:
+
+- **`base-project/`** — portable app tree (base shell + one template feature)
+- **PACK_STRUCTURE meta** — `ARCHITECTURE.md`, `contracts/`, `scripts/`, `skills/`,
+  `common-experience.md` (stack-general lessons only), `SKILL.md`, `MANIFEST.md`
+  (authored for the pack schema; not a dump of source product specs)
+
+**A — Use an existing pack** (see Available Tech Spec Packs below).
+
+**B — Extract from an app repo**, then plug in:
+
+```
+/extract-tech-spec-pack /path/to/existing-app --pack-id <pack-id>
+/use-tech-spec-pack <pack-id>
+```
+
+`/use-tech-spec-pack <pack-id>` materializes the pack into the harness:
+
+| From pack | Into project |
+| --- | --- |
+| `base-project/*` | repo root (app tree: `lib/`, `pubspec.yaml`, platforms, …) |
+| `ARCHITECTURE.md` | `ARCHITECTURE.md` |
+| `contracts/*` | `specs/contracts/` |
+| `scripts/init.sh`, `verify.sh` | `scripts/` |
+| `common-experience.md` | `specs/features/common-experience.md` |
+
+Preserves harness-owned files (`AGENTS.md`, this `README.md`, `docs/`, product `specs/`,
+`.agents/`, `.cursor/`, …). Stack skills stay under
+`.agents/skills/tech-spec-packs/<pack-id>/skills/` (see that pack’s `SKILL.md`).
+
+### 2. Create product SPECs (optional before a pack)
+
+1. Write intent in `specs/todo-plan.md`
+2. `/create-spec draft` → review → set SPEC `status: approved`
+
+Product SPECs can be drafted before a pack; do not run `/spec-implementer do`
+until a tech spec pack is plugged in.
+
+### 3. Implement
+
+`/spec-implementer specs/plans/NNN-slug/SPEC.md` → approve IMPLEMENTATION → `do`  
+(verify / init: [docs/WORKFLOW.md](docs/WORKFLOW.md)).
+
+## Available Tech Spec Packs
+
+| Pack | Notes |
+| --- | --- |
+| `flutter-getx` | Flutter + GetX; see pack `MANIFEST.md` / `base-project/` |
+| _(more)_ | Extract or hand-author per schema below |
+
+- Schema: [.agents/skills/tech-spec-packs/PACK_STRUCTURE.md](.agents/skills/tech-spec-packs/PACK_STRUCTURE.md)
+- Pack index: [.agents/skills/tech-spec-packs/README.md](.agents/skills/tech-spec-packs/README.md)
+- First-init skills: `/extract-tech-spec-pack`, `/use-tech-spec-pack` (not listed in AGENTS.md)

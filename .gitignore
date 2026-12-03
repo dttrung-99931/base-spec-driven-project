@@ -1,0 +1,22 @@
+# Proofs / local agent noise
+artifacts/proofs/**
+!artifacts/proofs/.gitkeep
+*.log
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Stack-specific (after tech pack + app scaffold)
+node_modules/
+dist/
+build/
+.dart_tool/
+.fvm/
+coverage/
+.env
+.env.*
+!.env.example

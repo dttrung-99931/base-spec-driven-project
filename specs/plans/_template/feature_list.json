@@ -1,0 +1,35 @@
+{
+  "feature_id": "NNN-slug",
+  "spec_path": "specs/plans/NNN-slug/SPEC.md",
+  "implementation_path": "specs/plans/NNN-slug/IMPLEMENTATION.md",
+  "tasks": [
+    {
+      "id": "T-01",
+      "title": "Short actionable title",
+      "depends_on": [],
+      "acceptance_ref": ["AC-1"],
+      "tier": 1,
+      "device": null,
+      "requires_screenshot": false,
+      "test_refs": [],
+      "vi_checked": false,
+      "status": "todo",
+      "proof": [],
+      "notes": ""
+    },
+    {
+      "id": "T-02",
+      "title": "Wire UI and cover with integration",
+      "depends_on": ["T-01"],
+      "acceptance_ref": ["AC-1", "AC-2"],
+      "tier": 2,
+      "device": "android-emulator",
+      "requires_screenshot": true,
+      "test_refs": ["integration_test/example_integration_test.dart"],
+      "vi_checked": false,
+      "status": "todo",
+      "proof": [],
+      "notes": ""
+    }
+  ]
+}

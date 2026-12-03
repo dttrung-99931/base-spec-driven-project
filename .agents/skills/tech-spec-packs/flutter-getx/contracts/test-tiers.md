@@ -1,0 +1,40 @@
+# Test Tiers
+
+Shared by plan tasks (`tier` on each task) and enhance-and-fixbug checklist tokens. The tier is the **highest** test level that must be reached — not a mandate to write every lower level. Skip lower levels when they add nothing useful.
+
+| Tier | Ceiling                         | Notes                                                                     |
+| ---- | ------------------------------- | ------------------------------------------------------------------------- |
+| 0    | Code only                       | No new tests; still regress coupled parts when the change may affect them |
+| 1    | Unit and/or widget              | Default when unspecified                                                  |
+| 2    | `integration_test/` on a device | Default device = Android emulator                                         |
+| 3    | Mobile MCP on the running app   | Add lower tests only when useful                                          |
+
+## Tier 2 device suffixes
+
+| Token / device                  | Target              | If missing                                                                                                  |
+| ------------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `2` / `2a` / `android-emulator` | Android emulator    | Launch via `fvm flutter emulators` + `--launch <id>` (prefer phone AVD); stop only if no AVD / launch fails |
+| `2ar` / `android-device`        | Real Android device | Stop; tell the user to connect a real device — never launch an emulator                                     |
+| `2m` / `macos`                  | macOS               | Stop if unavailable                                                                                         |
+| `2w` / `web`                    | Web (Chrome)        | Stop if unavailable                                                                                         |
+
+Resolve id with `fvm flutter devices`. Unit/widget under `test/` stay on the host (no `-d`).
+
+## Proof (`p` / `requires_screenshot`)
+
+- enhance-and-fixbug: trailing `p` only on tiers **2** and **3** (e.g. `2p`, `2ap`, `3p`).
+- plan tasks: set `"requires_screenshot": true` on the task.
+
+**Output:** `artifacts/proofs/{group-or-feature-id}/{task-slug-or-id}/NN-<short-name>.png`
+
+```bash
+fvm flutter screenshot -d <device-id> -o artifacts/proofs/<group>/<task>/01-<short-name>.png
+```
+
+Inspect each PNG with the native **Read** tool. Fix visuals before marking verified.
+
+## Integration journeys
+
+When tier 2 covers a **new or changed feature screen**, do **not** treat ACs as N thin one-action integration cases. Prefer a primary journey + side variants + intercept coverage shaped to the implementation.
+
+Stack testing skills: `.agents/skills/tech-spec-packs/flutter-getx/skills/`.
