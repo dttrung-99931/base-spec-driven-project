@@ -1,34 +1,34 @@
 ---
 name: create-spec
 description: >
-  Draft an abstract, framework-agnostic product SPEC.md under specs/plans/NNN-slug/
-  from specs/todo-plan.md (or a path arg). Modes: draft [path], respec <slug>.
-  No app source tree (per ARCHITECTURE) edits; no IMPLEMENTATION.md. Explicit invocation (/create-spec). Prefer
-  this over legacy /planner draft for new work. Pair with /spec-implementer after
-  human approves SPEC.
+  Draft an abstract, framework-agnostic product SPEC.md under
+  specs/features/<feature>/ from specs/todo-plan.md (or a path arg). Modes:
+  draft [path], respec <feature>. No app source edits; no IMPLEMENTATION.md; no
+  plan folder. Explicit invocation (/create-spec). Pair with /spec-implementer
+  after human approves SPEC.
 disable-model-invocation: true
 ---
 
 # Create Spec
 
-Product-only plan SPEC for this repo. Modes: `draft` [path], `respec` <slug>.
+Product-only living SPEC for a **new** feature. Modes: `draft` [path], `respec` <feature>.
 
 ```
-/create-spec draft              # specs/todo-plan.md → specs/plans/NNN-slug/SPEC.md
+/create-spec draft              # specs/todo-plan.md → specs/features/<feature>/SPEC.md
 /create-spec draft path/to.md   # alternate inbox
-/create-spec respec <slug>      # regenerate draft SPEC after human edits / intent change
+/create-spec respec <feature>   # regenerate draft SPEC after human edits / intent change
 ```
 
-Requires explicit invocation. Does **not** write `IMPLEMENTATION.md`, `feature_list.json`, or app source. Implementation planning is `/spec-implementer`. Bug lists use **enhance-and-fixbug**.
+Requires explicit invocation. Does **not** write `IMPLEMENTATION.md`, plan folders, `tasks_tracking.json`, or the app source tree. Implementation planning is `/spec-implementer`. Complex updates use `/update-implementer`. Bug lists use **enhance-and-fixbug**.
 
-**One product artifact:** abstract `SPEC.md`. Raw intent preserved as `plan.md`. Do **not** write `.cursor/plans/{slug}.plan.md`.
+**One product artifact:** abstract `SPEC.md` in the feature pack. Do **not** write `.cursor/plans/{slug}.plan.md` or a plan-folder `plan.md`.
 
 ## Paths
 
 | Role | Path |
 | --- | --- |
 | Raw intent inbox (user) | `specs/todo-plan.md` (default) |
-| Plan package | `specs/plans/NNN-slug/{SPEC.md, plan.md}` (IMPLEMENTATION + feature_list come later) |
+| Living product SPEC | `specs/features/<feature>/SPEC.md` |
 | Template | [specs/plans/_template/SPEC.md](../../../specs/plans/_template/SPEC.md) |
 | Living feature knowledge | `specs/features/<feature>/` |
 | Common experience | `specs/features/common-experience.md` |
@@ -50,7 +50,7 @@ Optional. User places a literal line in the **todo plan** (usually under the tit
 [need-work-proofs]
 ```
 
-Note presence in `plan.md` / handoff. `/spec-implementer` turns this into screenshot tasks — do **not** invent Test Notes inside SPEC.
+When present, set frontmatter `work_proofs: true` on the feature SPEC (there is no `plan.md` to carry it). `/spec-implementer` turns this into screenshot tasks — do **not** invent Test Notes inside SPEC.
 
 ## Core rules
 
@@ -61,7 +61,7 @@ Note presence in `plan.md` / handoff. `/spec-implementer` turns this into screen
 
 ## Living SPEC version (semver)
 
-Living packs use frontmatter `version:` (e.g. `0.0.1`). Plan SPECs under `specs/plans/` may start at `0.0.1`. When an agent **merges product changes into** `specs/features/<feature>/SPEC.md` (or the user asks to bump after a living SPEC edit), auto-bump:
+Living packs use frontmatter `version:` (e.g. `0.0.1`). When an agent **merges product changes into** `specs/features/<feature>/SPEC.md` (or the user asks to bump after a living SPEC edit), auto-bump:
 
 | Bump | When |
 | --- | --- |
@@ -69,16 +69,15 @@ Living packs use frontmatter `version:` (e.g. `0.0.1`). Plan SPECs under `specs/
 | **MINOR** | New/changed flow, AC, rule, or UI state |
 | **MAJOR** | Breaking product reshape / remove of core flows |
 
-Skip bump for formatting-only edits. Note a behavior-driven bump in that feature’s `applied-fixes-and-improvements.md`. New QC runs under `qc_test/<feature>/v<version>/` key off this version.
+Skip bump for formatting-only edits. Note a behavior-driven bump in that feature’s `change-log.json` (`spec_impact`). New QC runs under `qc_test/<feature>/v<version>/` key off this version.
 
 ## Mode: `draft` [path]
 
-1. Resolve inbox: argument path if given, else `specs/todo-plan.md`. If missing or empty (only header / no intent), stop and ask the user to write intent. Note whether `[need-work-proofs]` is present. Infer **slug** from a `slug: …` line, the title, or ask once if ambiguous.
-2. Once-per-chat globals if not done yet; then **always** read living knowledge for affected features (product consistency: routes, entity names, overlapping ACs).
-3. Ask **at most 1–2** questions only when the answer changes scope significantly. Otherwise state assumptions under **Assumptions**.
-4. Pick the next free `NNN` under `specs/plans/` (skip `_template`). Create `specs/plans/NNN-slug/`.
-5. Copy the full inbox content to `plan.md`.
-6. Write `SPEC.md` with `status: draft`, `version: 0.0.1`, and `source: specs/plans/NNN-slug/plan.md`, following [specs/plans/_template/SPEC.md](../../../specs/plans/_template/SPEC.md):
+1. Resolve inbox: argument path if given, else `specs/todo-plan.md`. If missing or empty (only header / no intent), stop and ask the user to write intent. Note whether `[need-work-proofs]` is present. Infer **feature folder name** from a `slug: …` line, the title, or ask once if ambiguous.
+2. If `specs/features/<feature>/` already has an **approved** SPEC, stop — use `respec` only when the user asks, or `/update-implementer` for a change to an existing feature.
+3. Once-per-chat globals if not done yet; then **always** read living knowledge for affected features (product consistency: routes, entity names, overlapping ACs).
+4. Ask **at most 1–2** questions only when the answer changes scope significantly. Otherwise state assumptions under **Assumptions**.
+5. Ensure `specs/features/<feature>/` exists. Write `SPEC.md` with `status: draft`, `version: 0.0.1`, and `work_proofs: true` when marked, following [specs/plans/_template/SPEC.md](../../../specs/plans/_template/SPEC.md):
    - **1. Goal & Scope** (In-Scope, Out-of-Scope, Assumptions)
    - **2. User Flows**
    - **3. UI States & Layout** (ASCII wireframe + Loading/Empty/Populated/Error)
@@ -87,25 +86,26 @@ Skip bump for formatting-only edits. Note a behavior-driven bump in that feature
    - **6. Edge Cases & Error Handling**
    - **7. Navigation**
    - **8. Acceptance Criteria** (`AC-1`… Given-When-Then)
-7. Before saving: scan and strip framework jargon / Dart types / architecture assumptions.
-8. **Clear the inbox file** used for draft (rewrite `specs/todo-plan.md` to the short header-only template, or empty the alternate path after confirming copy is in `plan.md`).
-9. **Stop.** Do not edit `app source tree (per ARCHITECTURE)`. Do not write `IMPLEMENTATION.md` or `feature_list.json`. Tell the user to review SPEC and set `status: approved`, then run `/spec-implementer specs/plans/NNN-slug/SPEC.md`.
+6. Before saving: scan and strip framework jargon / language-specific types / architecture assumptions.
+7. If missing, create empty `change-log.json` as `{ "entries": [] }`.
+8. **Clear the inbox file** used for draft (rewrite `specs/todo-plan.md` to the short header-only template, or empty the alternate path).
+9. **Stop.** Do not edit the app source tree (per ARCHITECTURE). Do not create a plan folder. Do not write `IMPLEMENTATION.md` or `tasks_tracking.json`. Tell the user to review SPEC and set `status: approved`, then run `/spec-implementer specs/features/<feature>/SPEC.md`.
 
 While `status: draft`, this mode (and `respec`) may rewrite SPEC.md. After `approved`, never edit SPEC.md unless the user explicitly instructs.
 
-## Mode: `respec <slug>`
+## Mode: `respec <feature>`
 
-1. Resolve `specs/plans/*-<slug>/` (or `NNN-slug`). Re-read `plan.md` + current SPEC. **Always** re-read living knowledge for affected features (same as draft).
+1. Resolve `specs/features/<feature>/SPEC.md`. Re-read living knowledge for affected features (same as draft).
 2. Only while SPEC is `draft`, or when the user explicitly asked to change an approved SPEC: refresh all **8** product sections as needed.
-3. Do not create or regenerate `IMPLEMENTATION.md` / `feature_list.json` (that is `/spec-implementer respec`).
+3. Do not create or regenerate `IMPLEMENTATION.md` / plan tasks (that is `/spec-implementer` or `/update-implementer`).
 4. Do not implement code.
 
 ## Anti-patterns
 
 - Do not call CreatePlan or write under `~/.cursor/plans/` for new product plans
+- Do not create `specs/plans/NNN-slug/` from this skill
 - Do not write a parallel `.cursor/plans/{slug}.plan.md`
 - Do not invent scope beyond the todo + clarified answers
 - Do not put file paths, controller names, storage boxes, or test plans in SPEC
-- Do not implement `app source tree (per ARCHITECTURE)` in draft/respec
+- Do not implement the app source tree in draft/respec
 - Do not use `specs/_old/` as input for new work
-- Do not use legacy scaffold sections (Objective / Implied Work / Test Notes) — those are for `/planner` + `SPEC.scaffold-legacy.md` only

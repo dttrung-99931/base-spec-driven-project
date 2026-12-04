@@ -47,7 +47,7 @@ Map SPEC In-Scope / Out-of-Scope to implementation boundaries:
 
 ## 5. Implied work (each line → task)
 
-Companions a bullet-only build would leave broken (**each line becomes a `feature_list.json` task**):
+Companions a bullet-only build would leave broken (**each line becomes a `tasks_tracking.json` task**):
 
 - localization strings (all locales)
 - …

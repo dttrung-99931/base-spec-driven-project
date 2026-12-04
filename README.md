@@ -2,7 +2,7 @@
 
 **Spec-driven base project** — harness for humans and agents: 
 
-- **Agentic workflow** — `/create-spec` · `/spec-implementer` · `/qc-test` · `/enhance-and-fixbug` · …
+- **Agentic workflow** — `/create-spec` · `/spec-implementer` · `/update-implementer` · `/qc-test` · `/enhance-and-fixbug` · …
 - **Framework-agnostic** — plug in a [tech spec pack](.agents/skills/tech-spec-packs/README.md) (`flutter-getx`, `microservice-nest-react-monorepo`, …)
 
 ```
@@ -12,8 +12,8 @@ README.md           first-init + packs
 docs/WORKFLOW.md    human + agent development loop
 specs/
   todo-plan.md      intent inbox
-  plans/            product SPEC + IMPLEMENTATION packages
-  features/         living feature knowledge
+  plans/            plan queues (tasks.md, tasks_tracking.json, progress.md)
+  features/         living SPEC + IMPLEMENTATION + change-log.json
   contracts/        DoD / tiers / UI / layers (pack overlays on use)
   fixes-and-enhancements/
 scripts/            init + verify (stubs until /use-tech-spec-pack)
@@ -61,14 +61,15 @@ Preserves harness-owned files (`AGENTS.md`, this `README.md`, `docs/`, product `
 ### 2. Create product SPECs (optional before a pack)
 
 1. Write intent in `specs/todo-plan.md`
-2. `/create-spec draft` → review → set SPEC `status: approved`
+2. `/create-spec draft` → review `specs/features/<feature>/SPEC.md` → set `status: approved`
 
 Product SPECs can be drafted before a pack; do not run `/spec-implementer do`
 until a tech spec pack is plugged in.
 
 ### 3. Implement
 
-`/spec-implementer specs/plans/NNN-slug/SPEC.md` → approve IMPLEMENTATION → `do`  
+`/spec-implementer specs/features/<feature>/SPEC.md` → approve living IMPLEMENTATION → `do`  
+Complex updates: `/update-implementer` → approve plan IMPLEMENTATION → `do`  
 (verify / init: [docs/WORKFLOW.md](docs/WORKFLOW.md)).
 
 ## Available Tech Spec Packs

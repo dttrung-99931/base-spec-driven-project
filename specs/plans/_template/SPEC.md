@@ -2,7 +2,7 @@
 feature_id: NNN-slug
 status: draft
 version: 0.0.1
-source: specs/todo-plan.md (copied to plan.md)
+source: specs/todo-plan.md
 ---
 
 # Feature Spec: <Feature Title>

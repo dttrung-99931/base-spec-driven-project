@@ -41,17 +41,17 @@ Agents must **not** change without explicit instruction:
 
 - This file (`ARCHITECTURE.md`)
 - `specs/contracts/*`
-- An approved `specs/plans/*/SPEC.md` (`status: approved`) — propose deltas in `progress.md` instead
+- An approved living or plan `SPEC.md` / `IMPLEMENTATION.md` (`status: approved`) — propose deltas in `progress.md` instead
 - Hive / storage schema migrations and generated adapters
 - Database / remote migration files
 
-Agents **may** implement peripheral wiring, controllers, screens, DTOs, tests, and task progress in `feature_list.json` / `progress.md` according to an approved plan SPEC. Agents **may** update living `specs/features/<name>/` when merging a finished plan or recording applied fixes.
+Agents **may** implement peripheral wiring, controllers, screens, DTOs, tests, and task progress in `tasks_tracking.json` / `progress.md` according to an approved plan. Agents **may** update living `specs/features/<name>/` when a plan changes the feature, and append `change-log.json`.
 
 ## 4. Spec & Harness
 
-- Living feature knowledge: `specs/features/<name>/{SPEC.md, IMPLEMENTATION.md, applied-fixes-and-improvements.md, experience.md}`
+- Living feature knowledge: `specs/features/<name>/{SPEC.md, IMPLEMENTATION.md, change-log.json, experience.md}`
 - Cross-cutting lessons: `specs/features/common-experience.md`
-- Active plans: `specs/plans/NNN-slug/{SPEC.md, feature_list.json, progress.md, …}`
+- Active plans: `specs/plans/NNN-slug/{tasks_tracking.json, tasks.md, progress.md}` (update plans also hold raw `SPEC.md` + plan `IMPLEMENTATION.md`)
 - Fix lists: `specs/fixes-and-enhancements/`
 - Intent inbox: `specs/todo-plan.md`
 - Cross-cutting rules: `specs/contracts/`

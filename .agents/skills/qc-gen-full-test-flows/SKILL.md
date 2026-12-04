@@ -135,5 +135,5 @@ Omit “What’s new / Carried” sections when there is no prior history.
 - Near-duplicate of a prior campaign when history was provided
 - Many thin one-action flows as the only coverage
 - Inventing product scope beyond APP-SPEC + feature SPEC (including forcing a full every-control UI audit the SPEC never requires)
-- Executing tests, writing `feature_list.json`, or marking tasks verified
+- Executing tests, writing `tasks_tracking.json`, or marking tasks verified
 - Writing Dart / Flutter finder code in the output

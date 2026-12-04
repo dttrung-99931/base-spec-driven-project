@@ -2,15 +2,15 @@
 name: test-proof
 description: >
   Verification and screenshot proof gate for this repo. Run after a
-  planner task (or when enhance-and-fixbug token has trailing p).
-  Runs scripts/verify.sh, optional integration, screenshot proofs into
-  artifacts/proofs/, and Read-inspects PNGs. Explicit or called from
-  AGENTS.md / planner next / enhance-and-fixbug proof steps.
+  /spec-implementer or /update-implementer task (or when enhance-and-fixbug
+  token has trailing p). Runs scripts/verify.sh, optional integration,
+  screenshot proofs into artifacts/proofs/, and Read-inspects PNGs. Explicit
+  or called from AGENTS.md / implementer do / enhance-and-fixbug proof steps.
 ---
 
 # Test proof
 
-Verification and screenshot proof gate for this repo. Run after a `/planner` task (or when `/enhance-and-fixbug` token has trailing `p`).
+Verification and screenshot proof gate for this repo. Run after a `/spec-implementer` or `/update-implementer` task (or when `/enhance-and-fixbug` token has trailing `p`).
 
 
 ## Stack gate (before implement / verify)
@@ -47,7 +47,7 @@ Done criteria: [specs/contracts/definition-of-done.md](../../../specs/contracts/
    - Land the UI on the same device; app running.
    - Capture numbered PNGs with `screenshot capture (per tech pack / ARCHITECTURE)` (not Mobile MCP as camera).
    - **Read** each PNG; fix code and re-capture if visuals fail.
-5. Record proof paths in `feature_list.json` `proof` (spec tasks) or show them before removing an enhance todo with `p`.
+5. Record proof paths in `tasks_tracking.json` `proof` (plan tasks) or show them before removing an enhance todo with `p`. Also copy proof paths onto the feature `change-log.json` entry when appending/updating that task’s log.
 6. Never claim verified/done while verify fails or unread/failed proofs remain.
 
 ## Paths

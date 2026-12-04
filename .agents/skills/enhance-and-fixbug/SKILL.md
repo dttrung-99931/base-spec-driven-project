@@ -17,8 +17,9 @@ description: >
   after the code change for tier 0), run existing regression tests on
   coupled/affected parts and fix any failures. Do not plan the fix and do not
   use feature-plan-scaffold. When an item is finished, remove its checkbox
-  line from the feature todo.md (or todo-common.md) and append applied-fixes
-  (and feature experience or specs/features/common-experience.md when valuable).
+  line from the feature todo.md (or todo-common.md) and append a bugfix entry
+  to change-log.json (and feature experience or specs/features/common-experience.md
+  when valuable).
   Also loaded in-session by /qc-test only when a campaign flow fails (QC mode:
   fail-first in that run’s qc_test_N/integration_test.dart).
 ---
@@ -27,7 +28,7 @@ description: >
 
 Quick bug fixes of an existing feature (or cross-feature). Say each item's tier. For **tier ≥ 1**, start with **fail-first tests** (TDD), then fix/implement until green. Tier 0 may edit production code immediately.
 
-Runs when the user invokes `/enhance-and-fixbug` or says "fix these". Also loaded by [`/qc-test`](../qc-test/SKILL.md) **only when a campaign flow fails** (see **QC mode** below). Do not use feature-plan-scaffold or `/planner draft`. Do not read them for the fix itself. Fix checklists live under:
+Runs when the user invokes `/enhance-and-fixbug` or says "fix these". Also loaded by [`/qc-test`](../qc-test/SKILL.md) **only when a campaign flow fails** (see **QC mode** below). Do not use feature-plan-scaffold. Do not invent a plan folder for quick fixes — use `/update-implementer` when the user wants a reviewed plan first. Fix checklists live under:
 
 | List | Path |
 | --- | --- |
@@ -47,7 +48,7 @@ When this skill is loaded because a `/qc-test` campaign failed (or the item/path
 
 1. **Fail-first** reproduce is written or tightened **directly in that run’s** `qc_test/<feature>/v…/qc_test_N/integration_test.dart` — do **not** require a new file under top-level stable stable regression suites (per ARCHITECTURE / tech pack).
 2. Run that dart (`stack test command (per tech pack) -d <device> qc_test/.../integration_test.dart`); confirm fail for the right reason; fix production code until green.
-3. **Noting** still applies (applied-fixes / experience / discovery). A `todo.md` checkbox is **not required** for same-session QC (optional if already written).
+3. **Noting** still applies (`change-log.json` / experience / discovery). A `todo.md` checkbox is **not required** for same-session QC (optional if already written).
 4. After green, return control to `/qc-test` to resume `plan.md`.
 5. See [qc_test/README.md](../../../qc_test/README.md) for the two-layer IT model.
 
@@ -63,7 +64,7 @@ Apply **session-startup loading rules** (conditional — skip ARCH/full contract
 2. Read living knowledge packs **when first touching each affected feature in this session** (skip if already loaded) — prefer the `feature-<name>` skill; pack is a fast overview; then Grep if needed:
    - `specs/features/<feature>/SPEC.md`
    - `specs/features/<feature>/IMPLEMENTATION.md`
-   - `specs/features/<feature>/applied-fixes-and-improvements.md`
+   - `specs/features/<feature>/change-log.json` (skim latest entries)
    - `specs/features/<feature>/experience.md`
 3. If the fix would contradict an acceptance criterion, **stop and ask** — do not silently change product behavior.
 
@@ -72,12 +73,10 @@ Apply **session-startup loading rules** (conditional — skip ARCH/full contract
 When the item’s tests (+ proof if `p`) and regression are green:
 
 1. **Delete the task line** from the todo file (do **not** mark `[v]`). In **QC mode** with no todo line, skip this step and return to `/qc-test`.
-2. **Append** a row to applied-fixes:
-   - Feature todo → `specs/features/<feature>/applied-fixes-and-improvements.md`
-   - `todo-common.md` → each **affected** feature’s `applied-fixes-and-improvements.md` (same row text; note `todo-common` in the why column)
+2. **Append** a `bugfix` entry to `change-log.json` (`plan: null`, `tier` from the checkbox). Feature todo → that feature’s log; `todo-common.md` → each **affected** feature’s log (same entry; note `todo-common` in `notes`). Put SPEC/AC changes in `spec_impact`; implementation-only map/path changes in `impl_impact`. Same-session edits of that unfinished entry use the last-entry mutability rule.
 3. **Update** `IMPLEMENTATION.md` for each affected feature when paths moved — keep Entry / Tests / Coupled current. Append navigation/lookalike lessons under `experience.md` `## Source discovery` (brief, rule + `Ex:`). Skip pure chrome with no map change.
 4. **Append** experience only if valuable: feature-local → that feature’s `experience.md`; cross-cutting / from `todo-common.md` → `specs/features/common-experience.md`. Follow AGENTS.md experience style (behavior rule + mistake `Ex:`; abstract when enough, specific when needed).
-5. Optionally add a one-line **Spec-impact** in the applied-fixes why column (`none` / `aligns with AC-2` / `updated AC-…`).
+5. When product ACs/flows change, bump living SPEC `version:` and record the change in `spec_impact`.
 
 Canonical tier / device / proof rules: [specs/contracts/test-tiers.md](../../../specs/contracts/test-tiers.md). The sections below stay as the operational cheat sheet for checkbox tokens.
 
@@ -208,7 +207,7 @@ Per item (WIP = 1):
 4. **Diagnose** from the failure, then change **production code** only. Re-run until the new tests are green. Do **not** weaken or rewrite the new test to match a still-broken outcome.
 5. **Regression (all tiers, including 0):** From the files you changed, list **coupled parts** that could break (shared widgets, controllers, models, routes, translation keys, other features that import or call the same code). Run **existing** test files for those parts — do not write a full new suite survey. Prefer `test/...` and top-level `integration_test/...` (and the active `qc_test/.../integration_test.dart` when in QC mode). Skip regression when the change is strictly local and nothing else shares it.
 6. **If regression fails, fix it too** — adjust production code (or the original fix) until regression passes. Re-run the failed file(s) and your fix tests (if any). Do not weaken or delete regression tests to get green unless the test is wrong and the product behavior is correct.
-7. **Living SPEC version:** if the fix changes product ACs / flows in `specs/features/<feature>/SPEC.md`, bump frontmatter `version:` (PATCH/MINOR/MAJOR per `/create-spec` living SPEC version rules) and note it in applied-fixes.
+7. **Living SPEC version:** if the fix changes product ACs / flows in `specs/features/<feature>/SPEC.md`, bump frontmatter `version:` (PATCH/MINOR/MAJOR per `/create-spec` living SPEC version rules) and record it in `change-log.json` `spec_impact`.
 8. **Proof (only if token has `p` on tier 2 or 3):** Follow Proof (`p`).
 
 Do not read the comprehensive or testing skills first; do not re-audit the whole repo.
@@ -217,7 +216,7 @@ Do not read the comprehensive or testing skills first; do not re-audit the whole
 
 ## Examples
 
-**`- [ ]0` "Add padding to the goals calendar."** Change the code. No new test. Skip regression if the padding is local to that widget. Remove the line; append applied-fixes.
+**`- [ ]0` "Add padding to the goals calendar."** Change the code. No new test. Skip regression if the padding is local to that widget. Remove the line; append a `bugfix` change-log entry.
 
 **`- [ ]0` "Rename a shared duration helper used by draft and calendar."** Change the code. No new test. Regression: run existing draft/calendar tests that cover that helper.
 
@@ -225,7 +224,7 @@ Do not read the comprehensive or testing skills first; do not re-audit the whole
 
 **`- [ ]2` "Creating an item on the tree does not snap past a break."** Write an integration test on Android emulator that fails by reproducing the overshoot; if no emulator online, stop and tell the user. Skip unit/widget if flow-only. Fix until green, then regression on existing goal-calendar/tree files if shared scheduling logic changed.
 
-**QC mode:** `/qc-test` campaign fails on `qc_test/plan_draft/v0.0.1/qc_test_2/integration_test.dart`. Load this skill; tighten fail-first assert in **that** dart; fix product code; note applied-fixes; return to `/qc-test`. Do not add a parallel case under top-level stable regression suites (per ARCHITECTURE / tech pack) unless graduating a durable CI invariant.
+**QC mode:** `/qc-test` campaign fails on `qc_test/plan_draft/v0.0.1/qc_test_2/integration_test.dart`. Load this skill; tighten fail-first assert in **that** dart; fix product code; append a `bugfix` change-log entry; return to `/qc-test`. Do not add a parallel case under top-level stable regression suites (per ARCHITECTURE / tech pack) unless graduating a durable CI invariant.
 
 **`- [ ]2p` "… and show proof."** Same TDD as tier 2, then land the fixed UI on that emulator, `flutter screenshot` into `artifacts/proofs/$group/$task/`, Read PNGs, fix if visuals fail, show shots before removing the line.
 

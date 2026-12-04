@@ -5,16 +5,18 @@ alwaysApply: true
 
 # Harness core
 
-1. **WIP = 1:** One task from an active `feature_list.json` (or one enhance checkbox) at a time. Finish, verify, record proof before the next. `/spec-implementer do` still loops sequentially.
-2. **Human-owned:** Do not edit `ARCHITECTURE.md`, `specs/contracts/*`, or an **approved** plan `SPEC.md` / `IMPLEMENTATION.md` unless the user explicitly instructs. Draft SPEC via `/create-spec draft|respec`. Draft IMPLEMENTATION via `/spec-implementer` path|respec.
+1. **WIP = 1:** One task from an active `tasks_tracking.json` (or one enhance checkbox) at a time. Finish, verify, record proof before the next. `/spec-implementer do` and `/update-implementer do` still loop sequentially.
+2. **Human-owned:** Do not edit `ARCHITECTURE.md`, `specs/contracts/*`, or an **approved** living/plan `SPEC.md` / `IMPLEMENTATION.md` unless the user explicitly instructs. Draft SPEC may be rewritten via `/create-spec draft|respec`. Draft IMPLEMENTATION via `/spec-implementer` or `/update-implementer` path|respec.
 3. **Minimal diff:** Only files required for the active task. No drive-by refactors or new packages without asking.
 4. **No unverified claims:** Do not mark `"verified"` / done until [definition-of-done.md](specs/contracts/definition-of-done.md) is met (`scripts/verify.sh` green + proofs Read when required). Use the `/test-proof` skill.
+5. **Change log:** After a finished unit of work, append to the affected feature’s `specs/features/<feature>/change-log.json`. `type` is `feature-impl` (`/spec-implementer`), `update` (`/update-implementer`), or `bugfix` (`/enhance-and-fixbug` **or** a direct prompt fix with no plan skill). `plan` is the plan slug for implementer skills, else `null`. Append-only except the last entry may be edited in the same session that appended it.
 
 ## Flow router
 
 | Intent | Skill |
 | --- | --- |
 | New work from raw intent | `/create-spec` → approve SPEC → `/spec-implementer` path → approve IMPLEMENTATION → `do` |
+| Complex update / fix (reviewed plan) | `/update-implementer` → approve plan IMPLEMENTATION → `do` |
 | QC IT flows from SPEC only | `/qc-gen-full-test-flows` (also called by `/spec-implementer`) |
 | Bug / enhance checkbox list | `/enhance-and-fixbug` |
 | Verify + screenshot proof | `/test-proof` |

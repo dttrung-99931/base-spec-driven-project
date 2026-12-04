@@ -13,7 +13,7 @@ Fast overview start — not an exhaustive map of the app source tree.
 
 1. `specs/features/<name>/SPEC.md` — product truth / ACs
 2. `specs/features/<name>/IMPLEMENTATION.md` — how this feature is built
-3. `specs/features/<name>/applied-fixes-and-improvements.md` — recent changes
+3. `specs/features/<name>/change-log.json` — recent changes (skim latest entries)
 4. `specs/features/<name>/experience.md` — recurring traps (incl. `## Source discovery`)
 
 Skim `specs/features/common-experience.md` when the work is shared/cross-feature.

@@ -67,7 +67,8 @@ User names a **feature or flow** and invokes this skill / asks for a full QC / i
 
 Do **not** use this for:
 
-- New-feature implementation plans → [`/create-spec`](../create-spec/SKILL.md) + [`/spec-implementer`](../spec-implementer/SKILL.md) (legacy: [`/planner`](../planner/SKILL.md))
+- New-feature implementation plans → [`/create-spec`](../create-spec/SKILL.md) + [`/spec-implementer`](../spec-implementer/SKILL.md)
+- Complex reviewed updates → [`/update-implementer`](../update-implementer/SKILL.md)
 - Standalone checkbox bug lists with no QC campaign → [enhance-and-fixbug](../enhance-and-fixbug/SKILL.md) (still use enhance **inside** this skill when a campaign flow fails)
 
 ## Output files (campaign only)
@@ -152,7 +153,7 @@ For each unchecked `plan.md` flow, in order:
 1. Run the campaign dart (or the named test covering that flow).
 2. **If it fails:** load and follow [`/enhance-and-fixbug`](../enhance-and-fixbug/SKILL.md) **only now** (QC mode):
    - Fail-first reproduce is written/adjusted **directly in this run’s** `integration_test.dart` (not under top-level stable stable regression suites (per ARCHITECTURE / tech pack)).
-   - Fix production code + noting (applied-fixes / experience / discovery) per enhance-and-fixbug.
+   - Fix production code + noting (`change-log.json` / experience / discovery) per enhance-and-fixbug.
    - Re-run the campaign dart until green; then mark the flow `[v]` / todo `completed`.
    - If the fix affects other parts, re-run coupled regression as enhance requires.
 3. Do not weaken assertions to match broken UI.

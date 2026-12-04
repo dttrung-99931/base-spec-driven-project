@@ -15,8 +15,8 @@ against [ARCHITECTURE.md](ARCHITECTURE.md) and `specs/contracts/*`. First-time p
 | --- | --- |
 | `ARCHITECTURE.md` | Stack / layers |
 | `specs/todo-plan.md` | Raw intent → `/create-spec` |
-| `specs/plans/` | Plan packages (SPEC, IMPLEMENTATION, feature_list, progress) |
-| `specs/features/` | Living feature knowledge |
+| `specs/plans/` | Plan queues (`tasks.md`, `tasks_tracking.json`, `progress.md`; update plans also hold raw SPEC + plan IMPLEMENTATION) |
+| `specs/features/` | Living feature knowledge (`SPEC.md`, `IMPLEMENTATION.md`, `change-log.json`, `experience.md`) |
 | `specs/contracts/` | DoD, test tiers, UI, layers, domain |
 | `specs/fixes-and-enhancements/` | Bug / enhance checklists |
 | `docs/` | Human background (WORKFLOW, …) |
@@ -31,15 +31,15 @@ against [ARCHITECTURE.md](ARCHITECTURE.md) and `specs/contracts/*`. First-time p
 Humans + agents develop in this loop (detail: [docs/WORKFLOW.md](docs/WORKFLOW.md)):
 
 1. **Intent** — write `specs/todo-plan.md`
-2. **Product SPEC** — `/create-spec draft` → human sets `status: approved`
-3. **Implementation plan** — `/spec-implementer <SPEC path>` → human approves IMPLEMENTATION
-4. **Build** — `/spec-implementer do` (WIP = 1; verify via `/test-proof`)
-5. **Merge knowledge** — living pack under `specs/features/<name>/`
-6. **Fixes** — checklists in `specs/fixes-and-enhancements/` → `/enhance-and-fixbug`
+2. **Product SPEC** — `/create-spec draft` writes `specs/features/<name>/SPEC.md` → human sets `status: approved`
+3. **Implementation plan** — `/spec-implementer specs/features/<name>/SPEC.md` writes living IMPLEMENTATION + a plan queue → human approves IMPLEMENTATION
+4. **Build** — `/spec-implementer do` (WIP = 1; verify via `/test-proof`; append `change-log.json`)
+5. **Complex update** — `/update-implementer` (plan-folder SPEC + IMPLEMENTATION) → approve → `do`
+6. **Fixes** — checklists in `specs/fixes-and-enhancements/` → `/enhance-and-fixbug` (`bugfix` log, `plan: null`)
 7. **QC** — optional `/qc-test` for deeper integration campaigns
 
 Ownership: human owns ARCHITECTURE, contracts, and **approved** SPEC/IMPLEMENTATION;
-agents own `feature_list.json`, `progress.md`, code/tests within WIP = 1.
+agents own `tasks_tracking.json`, `progress.md`, `change-log.json`, code/tests within WIP = 1.
 
 ## Stack & Architecture
 
@@ -63,7 +63,7 @@ then Grep if needed. Cross-cutting: `specs/features/common-experience.md`. Ignor
 
 Always-on: `.cursor/rules/` (harness core, session load map, contract pointers).
 
-1. **WIP = 1** — one `feature_list.json` task (or one enhance checkbox) at a time.
+1. **WIP = 1** — one `tasks_tracking.json` task (or one enhance checkbox) at a time.
 2. **Human-owned** — do not edit ARCHITECTURE, contracts, or approved SPEC/IMPLEMENTATION unless instructed.
 3. **Minimal diff** — only files required for the active task.
 4. **No unverified claims** — `"verified"` / done only after DoD (`scripts/verify.sh` + proofs when required).

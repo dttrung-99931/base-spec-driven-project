@@ -1,5 +1,5 @@
 #!/usr/bin/env dart
-// Validates specs/plans/*/feature_list.json against SPEC.md AC refs.
+// Validates specs/plans/*/tasks_tracking.json against SPEC ACs from spec_path.
 // Skips specs/plans/_template/.
 import 'dart:convert';
 import 'dart:io';
@@ -22,14 +22,9 @@ void main(List<String> args) {
         .last;
     if (name == '_template') continue;
 
-    final listFile = File('${entity.path}/feature_list.json');
-    final specFile = File('${entity.path}/SPEC.md');
+    final listFile = File('${entity.path}/tasks_tracking.json');
     if (!listFile.existsSync()) {
-      errors.add('$name: missing feature_list.json');
-      continue;
-    }
-    if (!specFile.existsSync()) {
-      errors.add('$name: missing SPEC.md');
+      errors.add('$name: missing tasks_tracking.json');
       continue;
     }
 
@@ -44,11 +39,35 @@ void main(List<String> args) {
 
     final featureId = data['feature_id'] as String? ?? name;
     final tasks = (data['tasks'] as List?) ?? const [];
-    final specText = specFile.readAsStringSync();
-    final acIds = RegExp(r'\*\*AC-(\d+)\*\*|AC-(\d+)')
-        .allMatches(specText)
-        .map((m) => 'AC-${m.group(1) ?? m.group(2)}')
-        .toSet();
+
+    // Resolve SPEC via spec_path (feature pack or historical plan SPEC).
+    final specPathRel = data['spec_path'] as String?;
+    File? specFile;
+    if (specPathRel != null && specPathRel.isNotEmpty) {
+      final candidate = File('${root.path}/$specPathRel');
+      if (candidate.existsSync()) {
+        specFile = candidate;
+      } else {
+        errors.add('$featureId: spec_path "$specPathRel" not found');
+      }
+    } else {
+      final local = File('${entity.path}/SPEC.md');
+      if (local.existsSync()) {
+        specFile = local;
+      } else {
+        errors.add('$featureId: missing spec_path and no local SPEC.md');
+      }
+    }
+
+    final acIds = <String>{};
+    if (specFile != null) {
+      final specText = specFile.readAsStringSync();
+      acIds.addAll(
+        RegExp(r'\*\*AC-(\d+)\*\*|AC-(\d+)')
+            .allMatches(specText)
+            .map((m) => 'AC-${m.group(1) ?? m.group(2)}'),
+      );
+    }
 
     final byId = <String, Map<String, dynamic>>{};
     var inProgress = 0;
@@ -73,10 +92,15 @@ void main(List<String> args) {
         }
       }
 
-      final refs = (task['acceptance_ref'] as List?)?.cast<String>() ?? [];
-      for (final ref in refs) {
-        if (!acIds.contains(ref)) {
-          errors.add('$featureId/$id: acceptance_ref "$ref" not found in SPEC.md');
+      if (specFile != null) {
+        final refs = (task['acceptance_ref'] as List?)?.cast<String>() ?? [];
+        for (final ref in refs) {
+          if (!acIds.contains(ref)) {
+            errors.add(
+              '$featureId/$id: acceptance_ref "$ref" not found in SPEC '
+              '(${specPathRel ?? 'local SPEC.md'})',
+            );
+          }
         }
       }
 
@@ -88,7 +112,9 @@ void main(List<String> args) {
           errors.add('$featureId/$id: verified but notes empty');
         }
         if (needsShot && proof.isEmpty) {
-          errors.add('$featureId/$id: verified + requires_screenshot but proof empty');
+          errors.add(
+            '$featureId/$id: verified + requires_screenshot but proof empty',
+          );
         }
       }
 
