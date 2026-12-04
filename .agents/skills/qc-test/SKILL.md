@@ -68,7 +68,7 @@ User names a **feature or flow** and invokes this skill / asks for a full QC / i
 Do **not** use this for:
 
 - New-feature implementation plans → [`/create-spec`](../create-spec/SKILL.md) + [`/spec-implementer`](../spec-implementer/SKILL.md)
-- Complex reviewed updates → [`/update-implementer`](../update-implementer/SKILL.md)
+- Common changes → [`/implementer`](../implementer/SKILL.md)
 - Standalone checkbox bug lists with no QC campaign → [enhance-and-fixbug](../enhance-and-fixbug/SKILL.md) (still use enhance **inside** this skill when a campaign flow fails)
 
 ## Output files (campaign only)

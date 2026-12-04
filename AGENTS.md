@@ -34,7 +34,7 @@ Humans + agents develop in this loop (detail: [docs/WORKFLOW.md](docs/WORKFLOW.m
 2. **Product SPEC** — `/create-spec draft` writes `specs/features/<name>/SPEC.md` → human sets `status: approved`
 3. **Implementation plan** — `/spec-implementer specs/features/<name>/SPEC.md` writes living IMPLEMENTATION + a plan queue → human approves IMPLEMENTATION
 4. **Build** — `/spec-implementer do` (WIP = 1; verify via `/test-proof`; append `change-log.json`)
-5. **Complex update** — `/update-implementer` (plan-folder SPEC + IMPLEMENTATION) → approve → `do`
+5. **Common change** — `/implementer` (plan-folder SPEC + IMPLEMENTATION) → approve → `do`. No new feature folder unless a feature changes.
 6. **Fixes** — checklists in `specs/fixes-and-enhancements/` → `/enhance-and-fixbug` (`bugfix` log, `plan: null`)
 7. **QC** — optional `/qc-test` for deeper integration campaigns
 

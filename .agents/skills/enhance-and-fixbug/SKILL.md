@@ -28,7 +28,7 @@ description: >
 
 Quick bug fixes of an existing feature (or cross-feature). Say each item's tier. For **tier ≥ 1**, start with **fail-first tests** (TDD), then fix/implement until green. Tier 0 may edit production code immediately.
 
-Runs when the user invokes `/enhance-and-fixbug` or says "fix these". Also loaded by [`/qc-test`](../qc-test/SKILL.md) **only when a campaign flow fails** (see **QC mode** below). Do not use feature-plan-scaffold. Do not invent a plan folder for quick fixes — use `/update-implementer` when the user wants a reviewed plan first. Fix checklists live under:
+Runs when the user invokes `/enhance-and-fixbug` or says "fix these". Also loaded by [`/qc-test`](../qc-test/SKILL.md) **only when a campaign flow fails** (see **QC mode** below). Do not use feature-plan-scaffold. Do not invent a plan folder for quick fixes — use `/implementer` when the user wants a reviewed plan first. Fix checklists live under:
 
 | List | Path |
 | --- | --- |

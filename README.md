@@ -2,7 +2,7 @@
 
 **Spec-driven base project** — harness for humans and agents: 
 
-- **Agentic workflow** — `/create-spec` · `/spec-implementer` · `/update-implementer` · `/qc-test` · `/enhance-and-fixbug` · …
+- **Agentic workflow** — `/create-spec` · `/spec-implementer` · `/implementer` · `/qc-test` · `/enhance-and-fixbug` · …
 - **Framework-agnostic** — plug in a [tech spec pack](.agents/skills/tech-spec-packs/README.md) (`flutter-getx`, `microservice-nest-react-monorepo`, …)
 
 ```
@@ -58,19 +58,15 @@ Preserves harness-owned files (`AGENTS.md`, this `README.md`, `docs/`, product `
 `.agents/`, `.cursor/`, …). Stack skills stay under
 `.agents/skills/tech-spec-packs/<pack-id>/skills/` (see that pack’s `SKILL.md`).
 
-### 2. Create product SPECs (optional before a pack)
+### 2. Choose the path
 
-1. Write intent in `specs/todo-plan.md`
-2. `/create-spec draft` → review `specs/features/<feature>/SPEC.md` → set `status: approved`
+Write intent in `specs/todo-plan.md`.
 
-Product SPECs can be drafted before a pack; do not run `/spec-implementer do`
-until a tech spec pack is plugged in.
+- **New feature** — `/create-spec` then `/spec-implementer`. Two reviews: approve `specs/features/<feature>/SPEC.md`, then approve the living `IMPLEMENTATION.md`, then `do`. Product SPECs can be drafted before a pack; do not run `do` until a tech spec pack is plugged in.
+- **Common change** — `/implementer`. One review of `specs/plans/NNN-slug/IMPLEMENTATION.md`, then `do`. Use this for a complex change to an existing feature, and for repo work that is not a feature (app icon, enable a platform). No new feature folder unless that work changes a feature.
+- **Quick checkbox fix** — `/enhance-and-fixbug`.
 
-### 3. Implement
-
-`/spec-implementer specs/features/<feature>/SPEC.md` → approve living IMPLEMENTATION → `do`  
-Complex updates: `/update-implementer` → approve plan IMPLEMENTATION → `do`  
-(verify / init: [docs/WORKFLOW.md](docs/WORKFLOW.md)).
+Verify / init: [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
 ## Available Tech Spec Packs
 

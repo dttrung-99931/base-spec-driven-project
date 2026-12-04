@@ -2,7 +2,7 @@
 name: test-proof
 description: >
   Verification and screenshot proof gate for this repo. Run after a
-  /spec-implementer or /update-implementer task (or when enhance-and-fixbug
+  /spec-implementer or /implementer task (or when enhance-and-fixbug
   token has trailing p). Runs scripts/verify.sh, optional integration,
   screenshot proofs into artifacts/proofs/, and Read-inspects PNGs. Explicit
   or called from AGENTS.md / implementer do / enhance-and-fixbug proof steps.
@@ -10,7 +10,7 @@ description: >
 
 # Test proof
 
-Verification and screenshot proof gate for this repo. Run after a `/spec-implementer` or `/update-implementer` task (or when `/enhance-and-fixbug` token has trailing `p`).
+Verification and screenshot proof gate for this repo. Run after a `/spec-implementer` or `/implementer` task (or when `/enhance-and-fixbug` token has trailing `p`).
 
 
 ## Stack gate (before implement / verify)

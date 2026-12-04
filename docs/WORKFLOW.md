@@ -8,12 +8,12 @@ Short how-to. Agent index: [AGENTS.md](../AGENTS.md). First-init / tech packs: [
 
 | Artifact | Owner | Agents may |
 | --- | --- | --- |
-| `specs/todo-plan.md` | Human | Read; clear after successful `/create-spec draft` or `/update-implementer` |
+| `specs/todo-plan.md` | Human | Read; clear after successful `/create-spec draft` or `/implementer` |
 | Living `specs/features/<name>/SPEC.md` while `draft` | Agent drafts, human reviews | Rewrite via `/create-spec draft\|respec` |
 | Living SPEC when `approved` | Human | Not edit (propose delta in `progress.md`) |
 | Living `IMPLEMENTATION.md` while `draft` | Agent drafts, human reviews | Rewrite via `/spec-implementer` path\|respec |
 | Living IMPLEMENTATION when `approved` | Human | Not edit (propose delta in `progress.md`) |
-| Update-plan `IMPLEMENTATION.md` | Same draft/approved split | `/update-implementer` path\|respec; patch living IMPLEMENTATION on `do`, do not replace it |
+| Update-plan `IMPLEMENTATION.md` | Same draft/approved split | `/implementer` path\|respec; patch living IMPLEMENTATION on `do`, do not replace it |
 | `specs/features/<name>/change-log.json` | Agent | Append-only (`feature-impl` / `update` / `bugfix`); last entry editable in the session that wrote it |
 | `ARCHITECTURE.md`, `specs/contracts/*` | Human | Not edit unless instructed |
 | `tasks_tracking.json`, `tasks.md`, `progress.md`, app code, tests | Agent (per task) | Update within WIP=1 |
@@ -29,13 +29,13 @@ Short how-to. Agent index: [AGENTS.md](../AGENTS.md). First-init / tech packs: [
 
 Product SPECs can be drafted before a tech pack; do not run `do` until a pack is plugged in (see README).
 
-## 3. Complex update (`/update-implementer`)
+## 3. Common change (`/implementer`)
 
-For a change that needs a reviewed plan (quick checklists stay on `/enhance-and-fixbug`):
+One review, for a complex change to an existing feature or for repo work that is not a feature (app icon, enable a platform, tooling). Quick checklists stay on `/enhance-and-fixbug`.
 
 1. Write the change in `specs/todo-plan.md`.
-2. `/update-implementer` → review plan-folder `IMPLEMENTATION.md` → set `status: approved`.
-3. `/update-implementer do`. Patch living IMPLEMENTATION (and SPEC + version when product ACs change). Append `change-log.json` (`type: update`).
+2. `/implementer` → review plan-folder `IMPLEMENTATION.md` → set `status: approved`.
+3. `/implementer do`. No new feature folder unless a feature changes. When it does, patch living IMPLEMENTATION (and SPEC + version when product ACs change) and append `change-log.json` (`type: update`).
 
 ## 4. Bug / enhancement list
 

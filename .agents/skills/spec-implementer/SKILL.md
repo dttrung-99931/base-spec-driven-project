@@ -20,7 +20,7 @@ Turn an approved **new-feature** product SPEC into a living IMPLEMENTATION and a
 
 Aliases for `do`: `do all`, `run all tasks`, `finish all` — still **WIP = 1** per task.
 
-Requires explicit invocation. Product SPEC comes from **`/create-spec`**. Complex updates/fixes use **`/update-implementer`**. Bug/enhance checklists use **enhance-and-fixbug**.
+Requires explicit invocation. Product SPEC comes from **`/create-spec`**. Common changes use **`/implementer`**. Bug/enhance checklists use **enhance-and-fixbug**.
 
 **Artifacts:** living `IMPLEMENTATION.md` + `specs/plans/NNN-slug/{tasks.md, tasks_tracking.json, progress.md}`. Do **not** write `.cursor/plans/{slug}.plan.md`. Does not use feature-plan-scaffold or CreatePlan.
 
@@ -70,7 +70,7 @@ Use stack testing skills under the active tech pack `skills/` (see pack SKILL.md
 ## Mode: `<path-to-SPEC.md>` (plan)
 
 1. Resolve SPEC path (usually `specs/features/<feature>/SPEC.md`). If `status` is not `approved`, stop and ask the human to approve (or finish `/create-spec`).
-2. If a living `IMPLEMENTATION.md` already exists in that feature folder, **stop** and point the user at `/update-implementer`.
+2. If a living `IMPLEMENTATION.md` already exists in that feature folder, **stop** and point the user at `/implementer`.
 3. Load living knowledge for affected features; explore the app source tree (per ARCHITECTURE) via Grep (and any sibling feature IMPLEMENTATION maps). For remakes, find the **reference** surface named in the intent.
 4. Ask **at most 1–2** questions only when the answer changes the task list significantly. Otherwise record assumptions under Approach / Scope mapped.
 5. **Invoke `/qc-gen-full-test-flows`** on this SPEC (read that skill; spawn SPEC-only QC sub-agent). Embed the returned flows under IMPLEMENTATION **§8.3**.

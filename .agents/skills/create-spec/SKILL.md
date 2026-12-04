@@ -19,7 +19,7 @@ Product-only living SPEC for a **new** feature. Modes: `draft` [path], `respec` 
 /create-spec respec <feature>   # regenerate draft SPEC after human edits / intent change
 ```
 
-Requires explicit invocation. Does **not** write `IMPLEMENTATION.md`, plan folders, `tasks_tracking.json`, or the app source tree. Implementation planning is `/spec-implementer`. Complex updates use `/update-implementer`. Bug lists use **enhance-and-fixbug**.
+Requires explicit invocation. Does **not** write `IMPLEMENTATION.md`, plan folders, `tasks_tracking.json`, or the app source tree. Implementation planning is `/spec-implementer`. Common changes use `/implementer`. Bug lists use **enhance-and-fixbug**.
 
 **One product artifact:** abstract `SPEC.md` in the feature pack. Do **not** write `.cursor/plans/{slug}.plan.md` or a plan-folder `plan.md`.
 
@@ -74,7 +74,7 @@ Skip bump for formatting-only edits. Note a behavior-driven bump in that feature
 ## Mode: `draft` [path]
 
 1. Resolve inbox: argument path if given, else `specs/todo-plan.md`. If missing or empty (only header / no intent), stop and ask the user to write intent. Note whether `[need-work-proofs]` is present. Infer **feature folder name** from a `slug: …` line, the title, or ask once if ambiguous.
-2. If `specs/features/<feature>/` already has an **approved** SPEC, stop — use `respec` only when the user asks, or `/update-implementer` for a change to an existing feature.
+2. If `specs/features/<feature>/` already has an **approved** SPEC, stop — use `respec` only when the user asks, or `/implementer` for a change to an existing feature.
 3. Once-per-chat globals if not done yet; then **always** read living knowledge for affected features (product consistency: routes, entity names, overlapping ACs).
 4. Ask **at most 1–2** questions only when the answer changes scope significantly. Otherwise state assumptions under **Assumptions**.
 5. Ensure `specs/features/<feature>/` exists. Write `SPEC.md` with `status: draft`, `version: 0.0.1`, and `work_proofs: true` when marked, following [specs/plans/_template/SPEC.md](../../../specs/plans/_template/SPEC.md):
@@ -97,7 +97,7 @@ While `status: draft`, this mode (and `respec`) may rewrite SPEC.md. After `appr
 
 1. Resolve `specs/features/<feature>/SPEC.md`. Re-read living knowledge for affected features (same as draft).
 2. Only while SPEC is `draft`, or when the user explicitly asked to change an approved SPEC: refresh all **8** product sections as needed.
-3. Do not create or regenerate `IMPLEMENTATION.md` / plan tasks (that is `/spec-implementer` or `/update-implementer`).
+3. Do not create or regenerate `IMPLEMENTATION.md` / plan tasks (that is `/spec-implementer` or `/implementer`).
 4. Do not implement code.
 
 ## Anti-patterns
