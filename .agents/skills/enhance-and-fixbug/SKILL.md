@@ -18,8 +18,8 @@ description: >
   coupled/affected parts and fix any failures. Do not plan the fix and do not
   use feature-plan-scaffold. When an item is finished, remove its checkbox
   line from the feature todo.md (or todo-common.md) and append a bugfix entry
-  to change-log.json (and feature experience or specs/features/common-experience.md
-  when valuable).
+  to change-log.json. Experience notes are agent knowledge, not a copy of a
+  SPEC/AC change (see Done criteria).
   Also loaded in-session by /qc-test only when a campaign flow fails (QC mode:
   fail-first in that run’s qc_test_N/integration_test.dart).
 ---
@@ -75,7 +75,8 @@ When the item’s tests (+ proof if `p`) and regression are green:
 1. **Delete the task line** from the todo file (do **not** mark `[v]`). In **QC mode** with no todo line, skip this step and return to `/qc-test`.
 2. **Append** a `bugfix` entry to `change-log.json` (`plan: null`, `tier` from the checkbox). Feature todo → that feature’s log; `todo-common.md` → each **affected** feature’s log (same entry; note `todo-common` in `notes`). Put SPEC/AC changes in `spec_impact`; implementation-only map/path changes in `impl_impact`. Same-session edits of that unfinished entry use the last-entry mutability rule.
 3. **Update** `IMPLEMENTATION.md` for each affected feature when paths moved — keep Entry / Tests / Coupled current. Append navigation/lookalike lessons under `experience.md` `## Source discovery` (brief, rule + `Ex:`). Skip pure chrome with no map change.
-4. **Append** experience only if valuable: feature-local → that feature’s `experience.md`; cross-cutting / from `todo-common.md` → `specs/features/common-experience.md`. Follow AGENTS.md experience style (behavior rule + mistake `Ex:`; abstract when enough, specific when needed).
+4. **Experience — not a SPEC mirror.** Product ACs and flow changes go only in the living SPEC (`version:` bump) and `change-log.json` `spec_impact` (step 5). Do **not** copy that change into `experience.md`.
+   Add a note when it helps the next agent and is not already an AC: a recurring mistake, a best practice, or feature knowledge that is easy to get wrong (lookalike surface, hidden caller, a flag that must not be cleared on the wrong path). One or two lines: behavior rule, then `Ex:` of the mistake or the case that taught it. Feature-local → that feature’s `experience.md`; cross-cutting / `todo-common.md` → `specs/features/common-experience.md`. Lookalike path lessons go under `## Source discovery`. Extend an existing note instead of adding a near-duplicate. Skip when the SPEC already says the same thing.
 5. When product ACs/flows change, bump living SPEC `version:` and record the change in `spec_impact`.
 
 Canonical tier / device / proof rules: [specs/contracts/test-tiers.md](../../../specs/contracts/test-tiers.md). The sections below stay as the operational cheat sheet for checkbox tokens.

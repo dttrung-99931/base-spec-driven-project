@@ -59,6 +59,8 @@ Per-feature knowledge is packed as `.agents/skills/feature-<name>/` (points at
 `specs/features/<name>/`). Cursor loads the matching skill when that feature is in scope —
 then Grep if needed. Cross-cutting: `specs/features/common-experience.md`. Ignore `specs/_old/`.
 
+`experience.md` is agent knowledge (recurring mistake, best practice, or easy-to-miss feature behavior). It is not a second copy of a SPEC/AC change — those stay in the living SPEC and `change-log.json` `spec_impact`. Skip a note when the SPEC already says the same thing.
+
 ## Rules
 
 Always-on: `.cursor/rules/` (harness core, session load map, contract pointers).
