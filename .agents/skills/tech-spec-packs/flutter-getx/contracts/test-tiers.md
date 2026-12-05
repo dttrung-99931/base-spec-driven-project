@@ -23,7 +23,8 @@ Resolve id with `fvm flutter devices`. Unit/widget under `test/` stay on the hos
 ## Proof (`p` / `requires_screenshot`)
 
 - enhance-and-fixbug: trailing `p` only on tiers **2** and **3** (e.g. `2p`, `2ap`, `3p`).
-- plan tasks: set `"requires_screenshot": true` on the task.
+- First plan implementation: if the plan changes visible UI, set `"requires_screenshot": true` on one proof task. Non-UI work stays `false`. `work_proofs` / `[need-work-proofs]` also forces that proof.
+- Same-session adjustment: small UI tweak (copy, alignment, spacing, color, a single class) stays `false` — `scripts/verify.sh` and existing tests are enough. Big change (new screen, layout restructure, new flow, several surfaces) or an explicit screenshot / proof / visual-check ask is `true`.
 
 **Output:** `artifacts/proofs/{group-or-feature-id}/{task-slug-or-id}/NN-<short-name>.png`
 

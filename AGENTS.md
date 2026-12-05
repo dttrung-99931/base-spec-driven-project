@@ -15,7 +15,7 @@ against [ARCHITECTURE.md](ARCHITECTURE.md) and `specs/contracts/*`. First-time p
 | --- | --- |
 | `ARCHITECTURE.md` | Stack / layers |
 | `specs/todo-plan.md` | Raw intent → `/create-spec` |
-| `specs/plans/` | Plan queues (`tasks.md`, `tasks_tracking.json`, `progress.md`; update plans also hold raw SPEC + plan IMPLEMENTATION) |
+| `specs/plans/` | Plan queues (`tasks_tracking.json`, `progress.md`; update plans also hold raw SPEC + plan IMPLEMENTATION). `ADJUSTMENTS.md` only after a same-session adjust request |
 | `specs/features/` | Living feature knowledge (`SPEC.md`, `IMPLEMENTATION.md`, `change-log.json`, `experience.md`) |
 | `specs/contracts/` | DoD, test tiers, UI, layers, domain |
 | `specs/fixes-and-enhancements/` | Bug / enhance checklists |

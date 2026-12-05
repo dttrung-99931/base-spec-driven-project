@@ -16,7 +16,7 @@ Short how-to. Agent index: [AGENTS.md](../AGENTS.md). First-init / tech packs: [
 | Update-plan `IMPLEMENTATION.md` | Same draft/approved split | `/implementer` path\|respec; patch living IMPLEMENTATION on `do`, do not replace it |
 | `specs/features/<name>/change-log.json` | Agent | Append-only (`feature-impl` / `update` / `bugfix`); last entry editable in the session that wrote it |
 | `ARCHITECTURE.md`, `specs/contracts/*` | Human | Not edit unless instructed |
-| `tasks_tracking.json`, `tasks.md`, `progress.md`, app code, tests | Agent (per task) | Update within WIP=1 |
+| `tasks_tracking.json`, `progress.md`, app code, tests | Agent (per task) | Update within WIP=1 |
 | `artifacts/proofs/` | Generated | Create; gitignored |
 
 ## 2. New work (create-spec + spec-implementer)
@@ -26,6 +26,7 @@ Short how-to. Agent index: [AGENTS.md](../AGENTS.md). First-init / tech packs: [
 3. `/spec-implementer specs/features/<name>/SPEC.md` → review living IMPLEMENTATION → set `status: approved`.
 4. `/spec-implementer do` (WIP = 1). Each verified task appends `change-log.json` (`type: feature-impl`).
 5. Mid-flight changes: Proposed delta in `progress.md` → human edits → `/create-spec respec` and/or `/spec-implementer respec`.
+6. Same-session adjust (queue already finished in this chat): implement in that turn (no extra `do`). `ADJUSTMENTS.md` has one heading per concern; further tweaks on that concern append or update bullets. Approved SPEC / IMPLEMENTATION stay frozen. `progress.md` gets one pointer only: `### YYYY-MM-DD — adjustments at ADJUSTMENTS.md`. Each tweak re-runs the full plan gate before `verified`. A small UI tweak does not capture screenshots; a big change or an explicit proof ask does. The original UI queue still has one proof task. A later session is a new plan.
 
 Product SPECs can be drafted before a tech pack; do not run `do` until a pack is plugged in (see README).
 
@@ -36,6 +37,7 @@ One review, for a complex change to an existing feature or for repo work that is
 1. Write the change in `specs/todo-plan.md`.
 2. `/implementer` → review plan-folder `IMPLEMENTATION.md` → set `status: approved`.
 3. `/implementer do`. No new feature folder unless a feature changes. When it does, patch living IMPLEMENTATION (and SPEC + version when product ACs change) and append `change-log.json` (`type: update`).
+4. Same-session adjust: implement in that turn. One `ADJUSTMENTS.md` heading per concern; later tweaks on it append or update bullets and add a task. Do not edit the approved plan IMPLEMENTATION. `progress.md` points once at `ADJUSTMENTS.md`. Before `verified`, re-run `scripts/verify.sh` and the plan’s existing tests. Screenshot only when the adjustment is a big UI change or you asked for proof; the original UI queue still has one proof task.
 
 ## 4. Bug / enhancement list
 

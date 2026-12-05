@@ -51,7 +51,7 @@ Agents **may** implement peripheral wiring, controllers, screens, DTOs, tests, a
 
 - Living feature knowledge: `specs/features/<name>/{SPEC.md, IMPLEMENTATION.md, change-log.json, experience.md}`
 - Cross-cutting lessons: `specs/features/common-experience.md`
-- Active plans: `specs/plans/NNN-slug/{tasks_tracking.json, tasks.md, progress.md}` (update plans also hold raw `SPEC.md` + plan `IMPLEMENTATION.md`)
+- Active plans: `specs/plans/NNN-slug/{tasks_tracking.json, progress.md}` (update plans also hold raw `SPEC.md` + plan `IMPLEMENTATION.md`)
 - Fix lists: `specs/fixes-and-enhancements/`
 - Intent inbox: `specs/todo-plan.md`
 - Cross-cutting rules: `specs/contracts/`

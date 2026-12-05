@@ -2,7 +2,7 @@
 name: spec-implementer
 description: >
   From an approved living feature SPEC.md, write living IMPLEMENTATION.md and a
-  plan folder (tasks.md + tasks_tracking.json; calls /qc-gen-full-test-flows for
+  plan folder (tasks_tracking.json; calls /qc-gen-full-test-flows for
   IT; authors unit/widget itself), then execute the queue with do (WIP=1). Modes:
   <path-to-SPEC>, do, respec <slug>. Explicit invocation after /create-spec.
 disable-model-invocation: true
@@ -22,7 +22,7 @@ Aliases for `do`: `do all`, `run all tasks`, `finish all` — still **WIP = 1** 
 
 Requires explicit invocation. Product SPEC comes from **`/create-spec`**. Common changes use **`/implementer`**. Bug/enhance checklists use **enhance-and-fixbug**.
 
-**Artifacts:** living `IMPLEMENTATION.md` + `specs/plans/NNN-slug/{tasks.md, tasks_tracking.json, progress.md}`. Do **not** write `.cursor/plans/{slug}.plan.md`. Does not use feature-plan-scaffold or CreatePlan.
+**Artifacts:** living `IMPLEMENTATION.md` + `specs/plans/NNN-slug/{tasks_tracking.json, progress.md}`. Do **not** write `.cursor/plans/{slug}.plan.md`. Does not use feature-plan-scaffold or CreatePlan.
 
 ## Stack gate (before implement / verify)
 
@@ -34,9 +34,9 @@ If [ARCHITECTURE.md](../../../ARCHITECTURE.md) (or `scripts/verify.sh` / stack c
 | --- | --- |
 | Product SPEC (input) | `specs/features/<feature>/SPEC.md` |
 | Living implementation | `specs/features/<feature>/IMPLEMENTATION.md` |
-| Plan queue | `specs/plans/NNN-slug/{tasks.md, tasks_tracking.json, progress.md}` |
+| Plan queue | `specs/plans/NNN-slug/{tasks_tracking.json, progress.md}` |
 | Feature change log | `specs/features/<feature>/change-log.json` |
-| Templates | `specs/plans/_template/{IMPLEMENTATION.md,tasks_tracking.json,tasks.md,progress.md}` |
+| Templates | `specs/plans/_template/{IMPLEMENTATION.md,tasks_tracking.json,progress.md}` |
 | Living feature knowledge | `specs/features/<feature>/` |
 | Proofs | `artifacts/proofs/<feature-id>/<task-id>/` |
 | Contracts | `specs/contracts/*`, `ARCHITECTURE.md` |
@@ -91,10 +91,9 @@ Use stack testing skills under the active tech pack `skills/` (see pack SKILL.md
    - Each **Reference match** row (when present)
    - Unit / widget items that need their own verification task
    - QC integration journey(s) — prefer **one** (or few) tier-2 task(s) covering primary + side variants; multiple `acceptance_ref` when ACs are asserted inside the journey
-   Assign `depends_on`, `acceptance_ref`, `tier` (0–3 per [test-tiers](../../../specs/contracts/test-tiers.md)), `device`, `requires_screenshot`, `test_refs`, all `status: todo`. If work proofs are required, set `requires_screenshot: true` on proof-bearing tasks.
-9. Write matching `tasks.md` (review list: id, title, depends_on, acceptance_ref, tier — no status).
-10. Write empty `progress.md` from the template if missing.
-11. **Stop.** Do not edit the app source tree. Tell the user to review living IMPLEMENTATION (Approach / Test plan / Exit criteria) and set `status: approved` before `do`.
+   Assign `depends_on`, `acceptance_ref`, `tier` (0–3 per [test-tiers](../../../specs/contracts/test-tiers.md)), `device`, `requires_screenshot`, `test_refs`, all `status: todo`. This is the first implementation queue: if the plan changes visible UI, set `requires_screenshot: true` on one proof-bearing task (also when `work_proofs` / `[need-work-proofs]`). Non-UI work stays `false`. Do not set it on every task.
+9. Write empty `progress.md` from the template if missing.
+10. **Stop.** Do not edit the app source tree. Tell the user to review living IMPLEMENTATION (Approach / Test plan / Exit criteria) and set `status: approved` before `do`.
 
 While IMPLEMENTATION is `draft`, `respec` may rewrite it. After `approved`, never edit IMPLEMENTATION.md unless the user explicitly instructs (propose delta in `progress.md`).
 
@@ -114,16 +113,41 @@ Follow harness-core + session-startup loading rules:
    7. Append a `feature-impl` entry to the feature `change-log.json` (`plan` = plan slug, `tier` from the task). Same-session edits of that unfinished entry use the last-entry mutability rule.
    8. Append `progress.md`. Summarize and name the next task.
    9. If the task ends `blocked`, **stop the loop** and report to the human.
-4. When the loop ends with no runnable todos left, run **Merge into feature knowledge**, then report that the queue finished (list any remaining `blocked`). Confirm IMPLEMENTATION **Exit criteria** were covered by verified tasks.
+4. When the loop ends with no runnable todos left, run **Merge into feature knowledge**, then report that the queue finished (list any remaining `blocked`). Confirm IMPLEMENTATION **Exit criteria** were covered by verified tasks. The folder stays as history; a same-session adjustment (below) may still append tasks.
 
 If implementation reveals a SPEC or IMPLEMENTATION problem: write **Proposed spec delta** or **Proposed implementation delta** in `progress.md`, set task `blocked` if needed, and ask the human. Do not edit approved SPEC/IMPLEMENTATION unless instructed.
 
 ## Mode: `respec <slug>`
 
-1. Resolve `specs/plans/*-<slug>/`. Re-read living SPEC/IMPLEMENTATION via tracker paths (and plan `tasks.md` / `tasks_tracking.json`). Re-read living knowledge for affected features.
+1. Resolve `specs/plans/*-<slug>/`. Re-read living SPEC/IMPLEMENTATION via tracker paths (and plan `tasks_tracking.json`). Re-read living knowledge for affected features.
 2. Only while living IMPLEMENTATION is `draft`, or when the user explicitly asked to change an approved IMPLEMENTATION: refresh IMPLEMENTATION sections as needed. Re-run `/qc-gen-full-test-flows` when User Flows / ACs / edges changed materially.
-3. Regenerate **only** tasks that are not `verified`. Preserve `verified` tasks and their proof/notes. Keep `in_progress` only if the user confirms. Remap tasks from Implied work + Reference match + Test plan the same way as path mode. Refresh `tasks.md` to match.
+3. Regenerate **only** tasks that are not `verified` in `tasks_tracking.json`. Preserve `verified` tasks and their proof/notes. Keep `in_progress` only if the user confirms. Remap tasks from Implied work + Reference match + Test plan the same way as path mode. Do not rewrite `ADJUSTMENTS.md` or verified adjustment tasks.
 4. Do not implement code.
+
+## Same-session adjustment
+
+Only when **both** are true: this chat already finished that plan’s queue (no runnable `todo` / `in_progress`), and the user asks to adjust **that same plan** in this chat. Otherwise do not create `ADJUSTMENTS.md`. A later session is a new plan.
+
+The loop is: the user adjusts, you implement, they check, they adjust again. Do not edit approved living SPEC or IMPLEMENTATION. Do not rewrite a `verified` task.
+
+Implement in this turn. Do not wait for `/spec-implementer do`.
+
+1. `ADJUSTMENTS.md`: one `###` heading per concern, not per request.
+   - Same concern (same screen or thread): keep that heading. Append a bullet for the new ask, and extend the task-id range. If the new ask replaces an earlier bullet (weight, padding, copy), update that bullet so the entry matches the current result.
+   - A different concern: append a new heading. Do not rewrite an earlier concern.
+2. Append the next task ids to `tasks_tracking.json`. `notes` name the adjustment entry. Leave every `verified` task frozen. Set `requires_screenshot` here — it is not a free choice:
+   - Small UI tweak (copy, alignment, spacing, color, a single class): `false`. `bash scripts/verify.sh` and existing `test_refs` are enough. Do not capture proof PNGs.
+   - Big change (new screen, layout restructure, new flow, several surfaces): `true`.
+   - User explicitly asks for a screenshot, proof, or visual check: `true`, even if the tweak is small.
+3. Progress: if `progress.md` does not already contain `adjustments at ADJUSTMENTS.md`, append exactly one section and nothing else:
+
+```
+### YYYY-MM-DD — adjustments at ADJUSTMENTS.md
+```
+
+Later adjustments in that plan do not add another progress entry. Detail stays in `ADJUSTMENTS.md`.
+
+4. Implement the new task now (WIP = 1). Before `verified`, re-run the **whole plan** gate: `bash scripts/verify.sh`, plus existing `test_refs` and §7 affected suites (original tasks and earlier adjustments). A later adjustment does this again. Do not mark `verified` if an earlier plan test fails.
 
 ## Merge into feature knowledge
 
@@ -145,7 +169,7 @@ When a plan queue has no remaining runnable todos (all `verified`, or finished w
 - Do not ship Test plan with only a single thin happy-path check
 - Do not cover a multi-step journey with **only** many thin isolated IT cases
 - Do not mark handoff green without **intercept** detail when that exit is in scope
-- Do not require work-proof screenshots unless `work_proofs` / `[need-work-proofs]` (or the user asked)
+- Do not skip the original UI queue’s one proof task. Do not set `requires_screenshot` on a small adjustment unless the change is big or the user asked for a screenshot / proof / visual check. `work_proofs` / `[need-work-proofs]` still forces proof on the original queue.
 - Do not mark `verified` without the Definition of Done
 - Do not parallelize tasks under `do` (still one task at a time)
 - Do not use `specs/_old/` as input for new work

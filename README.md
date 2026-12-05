@@ -12,7 +12,7 @@ README.md           first-init + packs
 docs/WORKFLOW.md    human + agent development loop
 specs/
   todo-plan.md      intent inbox
-  plans/            plan queues (tasks.md, tasks_tracking.json, progress.md)
+  plans/            plan queues (tasks_tracking.json, progress.md)
   features/         living SPEC + IMPLEMENTATION + change-log.json
   contracts/        DoD / tiers / UI / layers (pack overlays on use)
   fixes-and-enhancements/
