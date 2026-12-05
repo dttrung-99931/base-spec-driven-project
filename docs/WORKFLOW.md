@@ -47,6 +47,8 @@ Checklists in `specs/fixes-and-enhancements/<feature>/todo.md` or `todo-common.m
 /enhance-and-fixbug
 ```
 
+On done: remove the todo line; append `change-log.json` with `plan: null` and `type` by intent — `bugfix` when correcting broken behavior, `update` for enhances / desired-new-behavior (same rule as harness-core). Do not default every enhance-and-fixbug item to `bugfix`.
+
 Tier tokens and proof rules: [specs/contracts/test-tiers.md](../specs/contracts/test-tiers.md).
 
 ## 5. Definition of Done

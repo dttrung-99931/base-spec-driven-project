@@ -35,7 +35,7 @@ Humans + agents develop in this loop (detail: [docs/WORKFLOW.md](docs/WORKFLOW.m
 3. **Implementation plan** — `/spec-implementer specs/features/<name>/SPEC.md` writes living IMPLEMENTATION + a plan queue → human approves IMPLEMENTATION
 4. **Build** — `/spec-implementer do` (WIP = 1; verify via `/test-proof`; append `change-log.json`)
 5. **Common change** — `/implementer` (plan-folder SPEC + IMPLEMENTATION) → approve → `do`. No new feature folder unless a feature changes.
-6. **Fixes** — checklists in `specs/fixes-and-enhancements/` → `/enhance-and-fixbug` (`bugfix` log, `plan: null`)
+6. **Fixes / enhances** — checklists in `specs/fixes-and-enhancements/` → `/enhance-and-fixbug` (`bugfix` or `update` by intent, `plan: null`)
 7. **QC** — optional `/qc-test` for deeper integration campaigns
 
 Ownership: human owns ARCHITECTURE, contracts, and **approved** SPEC/IMPLEMENTATION;

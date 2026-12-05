@@ -17,16 +17,16 @@ description: >
   after the code change for tier 0), run existing regression tests on
   coupled/affected parts and fix any failures. Do not plan the fix and do not
   use feature-plan-scaffold. When an item is finished, remove its checkbox
-  line from the feature todo.md (or todo-common.md) and append a bugfix entry
-  to change-log.json. Experience notes are agent knowledge, not a copy of a
-  SPEC/AC change (see Done criteria).
-  Also loaded in-session by /qc-test only when a campaign flow fails (QC mode:
-  fail-first in that run’s qc_test_N/integration_test.dart).
+  line from the feature todo.md (or todo-common.md) and append a change-log
+  entry: type `bugfix` for bugs, `update` for enhances (plan: null).
+  Experience notes are agent knowledge, not a copy of a SPEC/AC change (see
+  Done criteria). Also loaded in-session by /qc-test only when a campaign flow
+  fails (QC mode: fail-first in that run’s qc_test_N/integration_test.dart).
 ---
 
 # Enhance and fix
 
-Quick bug fixes of an existing feature (or cross-feature). Say each item's tier. For **tier ≥ 1**, start with **fail-first tests** (TDD), then fix/implement until green. Tier 0 may edit production code immediately.
+Quick bug fixes **and** enhancements of an existing feature (or cross-feature). Say each item's tier. For **tier ≥ 1**, start with **fail-first tests** (TDD), then fix/implement until green. Tier 0 may edit production code immediately.
 
 Runs when the user invokes `/enhance-and-fixbug` or says "fix these". Also loaded by [`/qc-test`](../qc-test/SKILL.md) **only when a campaign flow fails** (see **QC mode** below). Do not use feature-plan-scaffold. Do not invent a plan folder for quick fixes — use `/implementer` when the user wants a reviewed plan first. Fix checklists live under:
 
@@ -67,13 +67,25 @@ Apply **session-startup loading rules** (conditional — skip ARCH/full contract
    - `specs/features/<feature>/change-log.json` (skim latest entries)
    - `specs/features/<feature>/experience.md`
 3. If the fix would contradict an acceptance criterion, **stop and ask** — do not silently change product behavior.
+4. **Classify the item** (same Bug vs Enhance split as Testing below) — this sets the change-log `type`.
+
+## Change-log type (required)
+
+Do **not** default every `/enhance-and-fixbug` item to `bugfix`. Pick by intent:
+
+| Item intent | `type` | Typical signal |
+| --- | --- | --- |
+| **Bug** — current behavior is wrong / broken / regresses | `bugfix` | “does not…”, “broken”, “incorrect”, QC fail reproduce |
+| **Enhance** — desired new or changed behavior / chrome | `update` | “replace…”, “add…”, “show… instead”, polish, AC change |
+
+QC mode fail-fix → `bugfix`. Direct prompt work with no plan skill uses the same table (`plan: null`). `/implementer` still owns planned `update` entries with a plan slug.
 
 ## Done criteria (per item)
 
 When the item’s tests (+ proof if `p`) and regression are green:
 
 1. **Delete the task line** from the todo file (do **not** mark `[v]`). In **QC mode** with no todo line, skip this step and return to `/qc-test`.
-2. **Append** a `bugfix` entry to `change-log.json` (`plan: null`, `tier` from the checkbox). Feature todo → that feature’s log; `todo-common.md` → each **affected** feature’s log (same entry; note `todo-common` in `notes`). Put SPEC/AC changes in `spec_impact`; implementation-only map/path changes in `impl_impact`. Same-session edits of that unfinished entry use the last-entry mutability rule.
+2. **Append** a change-log entry (`plan: null`, `tier` from the checkbox, `type` from **Change-log type** above). Feature todo → that feature’s log; `todo-common.md` → each **affected** feature’s log (same entry; note `todo-common` in `notes`). Put SPEC/AC changes in `spec_impact`; implementation-only map/path changes in `impl_impact`. Same-session edits of that unfinished entry use the last-entry mutability rule.
 3. **Update** `IMPLEMENTATION.md` for each affected feature when paths moved — keep Entry / Tests / Coupled current. Append navigation/lookalike lessons under `experience.md` `## Source discovery` (brief, rule + `Ex:`). Skip pure chrome with no map change.
 4. **Experience — not a SPEC mirror.** Product ACs and flow changes go only in the living SPEC (`version:` bump) and `change-log.json` `spec_impact` (step 5). Do **not** copy that change into `experience.md`.
    Add a note when it helps the next agent and is not already an AC: a recurring mistake, a best practice, or feature knowledge that is easy to get wrong (lookalike surface, hidden caller, a flag that must not be cleared on the wrong path). One or two lines: behavior rule, then `Ex:` of the mistake or the case that taught it. Feature-local → that feature’s `experience.md`; cross-cutting / `todo-common.md` → `specs/features/common-experience.md`. Lookalike path lessons go under `## Source discovery`. Extend an existing note instead of adding a near-duplicate. Skip when the SPEC already says the same thing.
@@ -141,7 +153,11 @@ Same mapping with `p` (`2p`, `2ap`, `2arp`, `2mp`, `2wp`). Do **not** fall back 
 
 ### Resolve device (exact)
 
-**1. List running devices** (always first):
+**Same chat, same token:** If this conversation already resolved a device id for this tier token (`2`, `2a`, `2ar`, `2m`, `2w` — `p` does not change the target) and that check or a later run on it succeeded, **reuse that id**. Do **not** list devices again. Pass `-d <remembered-id>` for the next integration test, screenshot, or other work on that target (`/enhance-and-fixbug`, `/qc-test`, or any other device run).
+
+Re-list only when this chat has no successful id for this token yet, the token’s target changed (for example `2` → `2w`), or a later command fails because that device is gone.
+
+**1. List running devices** (only when reuse does not apply):
 
 ```bash
 stack CLI (see ARCHITECTURE / scripts) devices
@@ -217,15 +233,17 @@ Do not read the comprehensive or testing skills first; do not re-audit the whole
 
 ## Examples
 
-**`- [ ]0` "Add padding to the goals calendar."** Change the code. No new test. Skip regression if the padding is local to that widget. Remove the line; append a `bugfix` change-log entry.
+**`- [ ]0` "Add padding to the goals calendar."** Enhance. Change the code. No new test. Skip regression if the padding is local to that widget. Remove the line; append `type: update`.
 
-**`- [ ]0` "Rename a shared duration helper used by draft and calendar."** Change the code. No new test. Regression: run existing draft/calendar tests that cover that helper.
+**`- [ ]0` "Rename a shared duration helper used by draft and calendar."** Enhance/refactor. Change the code. No new test. Regression: run existing draft/calendar tests that cover that helper. Append `type: update`.
 
-**`- [ ]` / `- [ ]1` "A controller start time ignores the parent window."** Write a unit test that fails because the start ignores the parent; then fix production code until green. Widget optional if UI is untouched. Regression: existing calendar/planner tests if shared controller code changed.
+**`- [ ]` / `- [ ]1` "A controller start time ignores the parent window."** Bug. Write a unit test that fails because the start ignores the parent; then fix production code until green. Widget optional if UI is untouched. Regression: existing calendar/planner tests if shared controller code changed. Append `type: bugfix`.
 
-**`- [ ]2` "Creating an item on the tree does not snap past a break."** Write an integration test on Android emulator that fails by reproducing the overshoot; if no emulator online, stop and tell the user. Skip unit/widget if flow-only. Fix until green, then regression on existing goal-calendar/tree files if shared scheduling logic changed.
+**`- [ ]2` "Creating an item on the tree does not snap past a break."** Bug. Write an integration test on Android emulator that fails by reproducing the overshoot; if no emulator online, stop and tell the user. Skip unit/widget if flow-only. Fix until green, then regression on existing goal-calendar/tree files if shared scheduling logic changed. Append `type: bugfix`.
 
-**QC mode:** `/qc-test` campaign fails on `qc_test/plan_draft/v0.0.1/qc_test_2/integration_test.dart`. Load this skill; tighten fail-first assert in **that** dart; fix product code; append a `bugfix` change-log entry; return to `/qc-test`. Do not add a parallel case under top-level stable regression suites (per ARCHITECTURE / tech pack) unless graduating a durable CI invariant.
+**`- [ ]2` "Past-due goal card: replace elapsed bar with time range text."** Enhance (AC change). Fail-first assert desired UI; implement; append `type: update` (+ SPEC version in `spec_impact` when ACs change).
+
+**QC mode:** `/qc-test` campaign fails on `qc_test/plan_draft/v0.0.1/qc_test_2/integration_test.dart`. Load this skill; tighten fail-first assert in **that** dart; fix product code; append `type: bugfix`; return to `/qc-test`. Do not add a parallel case under top-level stable regression suites (per ARCHITECTURE / tech pack) unless graduating a durable CI invariant.
 
 **`- [ ]2p` "… and show proof."** Same TDD as tier 2, then land the fixed UI on that emulator, `flutter screenshot` into `artifacts/proofs/$group/$task/`, Read PNGs, fix if visuals fail, show shots before removing the line.
 

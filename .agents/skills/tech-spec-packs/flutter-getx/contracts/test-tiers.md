@@ -18,7 +18,7 @@ Shared by plan tasks (`tier` on each task) and enhance-and-fixbug checklist toke
 | `2m` / `macos`                  | macOS               | Stop if unavailable                                                                                         |
 | `2w` / `web`                    | Web (Chrome)        | Stop if unavailable                                                                                         |
 
-Resolve id with `fvm flutter devices`. Unit/widget under `test/` stay on the host (no `-d`).
+Resolve id with `fvm flutter devices` once per tier token in a chat; reuse that device id for later device work on the same token (re-list only if the token changes or that device is gone). Unit/widget under `test/` stay on the host (no `-d`).
 
 ## Proof (`p` / `requires_screenshot`)
 

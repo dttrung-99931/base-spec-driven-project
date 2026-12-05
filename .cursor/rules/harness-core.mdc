@@ -9,7 +9,11 @@ alwaysApply: true
 2. **Human-owned:** Do not edit `ARCHITECTURE.md`, `specs/contracts/*`, or an **approved** living/plan `SPEC.md` / `IMPLEMENTATION.md` unless the user explicitly instructs. Draft SPEC may be rewritten via `/create-spec draft|respec`. Draft IMPLEMENTATION via `/spec-implementer` or `/implementer` path|respec.
 3. **Minimal diff:** Only files required for the active task. No drive-by refactors or new packages without asking.
 4. **No unverified claims:** Do not mark `"verified"` / done until [definition-of-done.md](specs/contracts/definition-of-done.md) is met (`scripts/verify.sh` green + proofs Read when required). Use the `/test-proof` skill.
-5. **Change log:** After a finished unit of work that affects a feature, append to that feature’s `specs/features/<feature>/change-log.json`. `type` is `feature-impl` (`/spec-implementer`), `update` (`/implementer`), or `bugfix` (`/enhance-and-fixbug` **or** a direct prompt fix with no plan skill). `plan` is the plan slug for implementer skills, else `null`. Append-only except the last entry may be edited in the same session that appended it. A common change that touches no feature skips the log.
+5. **Change log:** After a finished unit of work that affects a feature, append to that feature’s `specs/features/<feature>/change-log.json`. Choose `type` by **intent**, not only by skill:
+   - `feature-impl` — `/spec-implementer` shipping from a feature plan
+   - `update` — `/implementer`, **or** an enhance / desired-new-behavior item from `/enhance-and-fixbug` (or a direct prompt enhance)
+   - `bugfix` — correcting broken/incorrect behavior via `/enhance-and-fixbug`, QC fail-fix, or a direct prompt bug fix
+   `plan` is the plan slug for implementer skills, else `null`. Append-only except the last entry may be edited in the same session that appended it. A common change that touches no feature skips the log.
 
 ## Flow router
 
