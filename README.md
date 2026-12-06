@@ -2,7 +2,7 @@
 
 **Spec-driven base project** — harness for humans and agents: 
 
-- **Agentic workflow** — `/create-spec` · `/spec-implementer` · `/implementer` · `/qc-test` · `/enhance-and-fixbug` · …
+- **Agentic workflow** — `/create-spec` · `/mirror-spec` · `/spec-implementer` · `/implementer` · `/qc-test` · `/enhance-and-fixbug` · …
 - **Framework-agnostic** — plug in a [tech spec pack](.agents/skills/tech-spec-packs/README.md) (`flutter-getx`, `microservice-nest-react-monorepo`, …)
 
 ```
@@ -63,6 +63,7 @@ Preserves harness-owned files (`AGENTS.md`, this `README.md`, `docs/`, product `
 Write intent in `specs/todo-plan.md`.
 
 - **New feature** — `/create-spec` then `/spec-implementer`. Two reviews: approve `specs/features/<feature>/SPEC.md`, then approve the living `IMPLEMENTATION.md`, then `do`. Product SPECs can be drafted before a pack; do not run `do` until a tech spec pack is plugged in.
+- **Existing behavior** — `/mirror-spec`. Same two reviews. The plan is a reference match of the screen that already exists. `do` runs only when you say to finish.
 - **Common change** — `/implementer`. One review of `specs/plans/NNN-slug/IMPLEMENTATION.md`, then `do`. Use this for a complex change to an existing feature, and for repo work that is not a feature (app icon, enable a platform). No new feature folder unless that work changes a feature.
 - **Quick checkbox fix** — `/enhance-and-fixbug`.
 

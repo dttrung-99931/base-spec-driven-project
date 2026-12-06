@@ -25,6 +25,7 @@ against [ARCHITECTURE.md](ARCHITECTURE.md) and `specs/contracts/*`. First-time p
 | `artifacts/proofs/` | Screenshots / verify logs |
 | `.cursor/rules/` | Always-on harness rules |
 | `.agents/skills/` | Workflow + `feature-<name>` (Cursor loads when needed) |
+| `.agents/skill-templates/feature-<leaf>/SKILL.md` | Template for a feature knowledge skill. Not loaded by Cursor. Copied to `.agents/skills/feature-<leaf>/` when a spec-implementer queue is fully verified |
 
 ## Workflow
 
@@ -34,9 +35,10 @@ Humans + agents develop in this loop (detail: [docs/WORKFLOW.md](docs/WORKFLOW.m
 2. **Product SPEC** — `/create-spec draft` writes `specs/features/<name>/SPEC.md` → human sets `status: approved`
 3. **Implementation plan** — `/spec-implementer specs/features/<name>/SPEC.md` writes living IMPLEMENTATION + a plan queue → human approves IMPLEMENTATION
 4. **Build** — `/spec-implementer do` (WIP = 1; verify via `/test-proof`; append `change-log.json`)
-5. **Common change** — `/implementer` (plan-folder SPEC + IMPLEMENTATION) → approve → `do`. No new feature folder unless a feature changes.
-6. **Fixes / enhances** — checklists in `specs/fixes-and-enhancements/` → `/enhance-and-fixbug` (`bugfix` or `update` by intent, `plan: null`). A checkbox that changes product behavior updates living SPEC and IMPLEMENTATION, then the code.
-7. **QC** — optional `/qc-test` for deeper integration campaigns. Fail-fix matches the current SPEC; it does not rewrite it.
+5. **Existing behavior** — `/mirror-spec` writes a living SPEC from a screen that already exists, then a reference-match IMPLEMENTATION. It does not rebuild the screen. `do` runs only when you say to finish.
+6. **Common change** — `/implementer` (plan-folder SPEC + IMPLEMENTATION) → approve → `do`. No new feature folder unless a feature changes.
+7. **Fixes / enhances** — checklists in `specs/fixes-and-enhancements/` → `/enhance-and-fixbug` (`bugfix` or `update` by intent, `plan: null`). A checkbox that changes product behavior updates living SPEC and IMPLEMENTATION, then the code.
+8. **QC** — optional `/qc-test` for deeper integration campaigns. Fail-fix matches the current SPEC; it does not rewrite it.
 
 Ownership: human owns ARCHITECTURE, contracts, and **approved** SPEC/IMPLEMENTATION, and writes asks in `todo-adjustments.md` and `specs/fixes-and-enhancements/`.
 Agents own `tasks_tracking.json`, `progress.md`, `change-log.json`, code/tests within WIP = 1. The agent creates the `todo-adjustments.md` note when a queue finishes and clears it back to that note after a successful adjust. A finished-plan adjust, and an `/enhance-and-fixbug` checkbox that changes product behavior, are explicit instructions to update living SPEC and IMPLEMENTATION (show the delta, then implement). Mid-flight `do` still proposes a delta instead of rewriting an approved SPEC.
@@ -59,6 +61,10 @@ Per-feature knowledge is packed as `.agents/skills/feature-<name>/` (points at t
 feature’s pack). The leaf folder name is `<name>`. A pack is `specs/features/<name>/` or
 `specs/features/<group>/<name>/`. Search both; if two packs share the same leaf name, stop
 and ask. Cursor loads the matching skill when that feature is in scope — then Grep if needed.
+When `/spec-implementer do` finishes and every task is `verified`, copy
+`.agents/skill-templates/feature-<leaf>/SKILL.md` to `.agents/skills/feature-<name>/SKILL.md`
+(`<leaf>` is that leaf name), point it at the pack, and leave an existing skill file in place.
+Skip the copy when the queue stopped on `blocked`.
 Cross-cutting: `specs/features/common-experience.md`. Ignore `specs/_old/`.
 
 `experience.md` is agent knowledge (recurring mistake, best practice, or easy-to-miss feature behavior). It is not a second copy of a SPEC/AC change — those stay in the living SPEC and `change-log.json` `spec_impact`. Skip a note when the SPEC already says the same thing.

@@ -166,6 +166,7 @@ When a plan queue has no remaining runnable todos (all `verified`, or finished w
 3. **Update** living `IMPLEMENTATION.md` when entry/widget/test paths moved or new primary surfaces appeared; append navigation/lookalike lessons under `experience.md` `## Source discovery` when useful. Record path/map changes in `impl_impact` when the SPEC is unchanged.
 4. **Append** to feature `experience.md` (or `common-experience.md` if cross-cutting) only if a lesson would help a future agent.
 5. Leave `specs/plans/NNN-slug/` in place as history (do not delete). Do not write `applied-fixes-and-improvements.md`.
+6. **Feature knowledge skill** — only when every task is `verified`. Skip when the queue stopped with non-runnable `blocked` tasks. `<leaf>` is the folder that contains `SPEC.md`. If `.agents/skills/feature-<leaf>/SKILL.md` is missing, copy [`.agents/skill-templates/feature-<leaf>/SKILL.md`](../skill-templates/feature-<leaf>/SKILL.md) there. Replace `<leaf>` with that slug. Fill the title, the description (feature name and pack path), and the four load paths under that pack (`<pack>`). If the skill file already exists, leave it. If two packs share the same leaf name, stop and ask. Do not create this skill on path, respec, or a blocked stop.
 
 ## Anti-patterns
 
@@ -183,3 +184,4 @@ When a plan queue has no remaining runnable todos (all `verified`, or finished w
 - Do not mark `verified` without the Definition of Done
 - Do not parallelize tasks under `do` (still one task at a time)
 - Do not use `specs/_old/` as input for new work
+- Do not create the feature knowledge skill on path, respec, or a blocked stop. Do not overwrite an existing `.agents/skills/feature-<leaf>/SKILL.md`. Do not copy product `feature-*` skills into the base repo

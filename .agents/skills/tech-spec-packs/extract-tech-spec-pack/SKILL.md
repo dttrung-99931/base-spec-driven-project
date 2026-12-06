@@ -80,7 +80,7 @@ Schema: [../PACK_STRUCTURE.md](../PACK_STRUCTURE.md).
 - Source product `specs/` trees (living feature SPECs, plans, fix todos); **except** reading
   `common-experience.md` to **filter** general lessons into the pack file
 - QC campaign product history; release/demo seeds; `lib/design/`
-- `feature-*` skills; harness-core workflow skills (`create-spec`, `spec-implementer`,
+- `feature-*` skills; harness-core workflow skills (`create-spec`, `mirror-spec`, `spec-implementer`,
   `implementer`, `qc-*`, `enhance-and-fixbug`, `test-proof`)
 - **`e2e-testing`** when extracting from Flutter apps (unless the user explicitly asks)
 - Gitignored / build artifacts; `.git`; machine-local paths

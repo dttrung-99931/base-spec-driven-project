@@ -27,11 +27,13 @@ A feature pack is the folder that contains `SPEC.md`. Default is `specs/features
 1. Write intent in `specs/todo-plan.md`.
 2. `/create-spec draft` → review the pack `SPEC.md` (`specs/features/<name>/`, or `specs/features/<group>/<name>/` when the inbox names a group) → set `status: approved`.
 3. `/spec-implementer specs/features/<name>/SPEC.md` → review living IMPLEMENTATION, including **Guidance skills** → set `status: approved`.
-4. `/spec-implementer do` (WIP = 1). Each verified task appends `change-log.json` (`type: feature-impl`).
+4. `/spec-implementer do` (WIP = 1). Each verified task appends `change-log.json` (`type: feature-impl`). When every task is `verified`, copy `.agents/skill-templates/feature-<leaf>/SKILL.md` to `.agents/skills/feature-<leaf>/SKILL.md` (`<leaf>` is the folder that contains `SPEC.md`) and point it at that pack. Leave an existing skill in place. Skip the copy if the queue stopped on `blocked`.
 5. Mid-flight changes: Proposed delta in `progress.md` → human edits → `/create-spec respec` and/or `/spec-implementer respec`.
 6. Adjust a finished plan: write the asks in `specs/plans/NNN-slug/todo-adjustments.md` (created when the queue finishes), then tell the agent to adjust that plan. This can be a later chat. The agent reads that file and does not invent asks from the chat. If the file is only the note, it stops. The ask is an explicit product request: update living SPEC and IMPLEMENTATION to match it (bump SPEC `version` when ACs, flows, or scope change), summarize that doc delta, then implement in the same turn. Do not stop because the ask conflicts with the current approved AC. `ADJUSTMENTS.md` records shipped concerns, one heading each. `progress.md` gets one pointer only: `### YYYY-MM-DD — adjustments at ADJUSTMENTS.md`. Each tweak re-runs the full plan gate before `verified`. A small UI tweak does not capture screenshots; a big change or an explicit proof ask does. The original UI queue still has one proof task. After a successful adjust, the inbox returns to the note.
 
 Product SPECs can be drafted before a tech pack; do not run `do` until a pack is plugged in (see README).
+
+When the screen already exists, `/mirror-spec` writes the living SPEC from that behavior and stops for approval. After the SPEC is approved, it writes a reference-match IMPLEMENTATION and plan queue and stops again. Guidance skills are the guideline skills that match the surfaces that plan will touch. It does not edit app source unless you say to approve the implementation and finish.
 
 ## 3. Common change (`/implementer`)
 

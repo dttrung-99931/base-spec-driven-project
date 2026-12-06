@@ -1,18 +1,17 @@
 ---
-name: feature-_template
+name: feature-<leaf>
 description: >
-  Template for feature knowledge packs. Copy to feature-<name>/SKILL.md and
-  point at that pack (specs/features/<name>/ or specs/features/<group>/<name>/).
-  Cursor loads when that feature is in scope.
+  Knowledge pack for <leaf>. Load when that feature is in scope.
+  Points at <pack>.
 ---
 
-# Feature: <name>
+# Feature: <leaf>
 
 Fast overview start — not an exhaustive map of the app source tree.
 
 ## Load first (this session, once)
 
-The pack is the folder that contains `SPEC.md`: `specs/features/<name>/` or `specs/features/<group>/<name>/`. Point the copied skill at the real pack. The leaf folder name is `<name>`.
+The pack is `<pack>`. The leaf folder name is `<leaf>`. A pack is `specs/features/<leaf>/` or `specs/features/<group>/<leaf>/`.
 
 1. `<pack>/SPEC.md` — product truth / ACs
 2. `<pack>/IMPLEMENTATION.md` — how this feature is built

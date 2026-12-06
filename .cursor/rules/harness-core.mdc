@@ -20,6 +20,7 @@ alwaysApply: true
 | Intent | Skill |
 | --- | --- |
 | New work from raw intent | `/create-spec` → approve SPEC → `/spec-implementer` path → approve IMPLEMENTATION → `do` |
+| Behavior already in the app | `/mirror-spec` → approve SPEC → reference-match IMPLEMENTATION → approve. `do` only when the user says to finish |
 | Common change | `/implementer` → approve plan IMPLEMENTATION → `do` |
 | QC IT flows from SPEC only | `/qc-gen-full-test-flows` (also called by `/spec-implementer`) |
 | Bug / enhance checkbox list | `/enhance-and-fixbug` |
