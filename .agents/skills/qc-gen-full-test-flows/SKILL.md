@@ -22,6 +22,8 @@ Generate **integration / real-user test flows** from product SPECs (+ prior QC c
 /qc-gen-full-test-flows specs/plans/NNN-slug/SPEC.md
 ```
 
+The feature SPEC path is that pack’s `SPEC.md`. A pack is `specs/features/<name>/` or `specs/features/<group>/<name>/` (the folder that contains `SPEC.md`). The invocation example is the flat default. The campaign folder mirrors the pack: `qc_test/<name>/` or `qc_test/<group>/<name>/`.
+
 Also invoked by:
 
 - `/spec-implementer <path-to-SPEC>` before writing `IMPLEMENTATION.md` §8.3
@@ -33,7 +35,7 @@ Also invoked by:
 | --- | --- |
 | [specs/APP-SPEC.md](../../../specs/APP-SPEC.md) | Whole-app product context — **always** |
 | Feature (or plan) `SPEC.md` | Feature under test — path from the invocation |
-| Prior `qc_test/<feature>/**/test-flows.md` | **When present** — all runs under the **current** SPEC `version:` folder; if this is the first run of a **new** version, also the **last** run of the previous version |
+| Prior `test-flows.md` under the campaign folder (`qc_test/<feature>/` or `qc_test/<group>/<feature>/`) | **When present** — all runs under the **current** SPEC `version:` folder; if this is the first run of a **new** version, also the **last** run of the previous version |
 
 Do **not** use [docs/PRD.md](../../../docs/PRD.md) (legacy, unsynced).
 
@@ -84,7 +86,7 @@ Same shape as [Integration journeys](../../../specs/contracts/test-tiers.md#inte
 
 ## Output format (return to main agent)
 
-Plain markdown only (no files required unless the user asked to save). `/qc-test` saves this as `qc_test/<feature>/v<version>/qc_test_N/test-flows.md`.
+Plain markdown only (no files required unless the user asked to save). `/qc-test` saves this under the campaign folder that mirrors the pack, as `v<version>/qc_test_N/test-flows.md`.
 
 ```markdown
 # QC integration flows — <Feature Title>

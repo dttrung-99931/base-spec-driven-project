@@ -2,7 +2,8 @@
 name: qc-test
 description: >
   Creates and executes a versioned QC campaign under
-  qc_test/<feature>/vX/qc_test_N/ for a named feature or user
+  qc_test/<feature>/vX/qc_test_N/ (or qc_test/<group>/<feature>/… when the
+  pack is grouped) for a named feature or user
   flow. Generates stronger flows via /qc-gen-full-test-flows (APP-SPEC + feature
   SPEC + prior test-flows.md). Writes test-flows.md, plan.md, and
   integration_test.dart. On failure, loads /enhance-and-fixbug and fail-firsts in
@@ -36,7 +37,7 @@ If [ARCHITECTURE.md](../../../ARCHITECTURE.md) (or `scripts/verify.sh` / stack c
 | Layer | Path | Role |
 | --- | --- | --- |
 | Stable regression | stable regression suites (per ARCHITECTURE / tech pack) (top-level) | CI / verify / normal enhance — **do not rewrite for QC gen/exec** |
-| QC campaigns | `qc_test/<feature>/v<spec-version>/qc_test_N/` | This skill — incremental trust |
+| QC campaigns | `qc_test/<feature>/v<spec-version>/qc_test_N/` or `qc_test/<group>/<feature>/v<spec-version>/qc_test_N/` | This skill — incremental trust |
 
 Promote a QC case into a top-level stable IT only when intentionally graduating a durable invariant (not on every bug).
 
@@ -58,8 +59,8 @@ Use these when **diagnosing failures** and when enriching the product SPEC fed t
 - **Spacing:** gap between sequential roots = break-buffer minutes (not a visual min-card gap). New FAB root / sub-goal appends after last end + break; assert time offset and on-screen order.
 - **Today start:** schedule/axis start for “today” is now + break buffer, not the configured workday start hour.
 - **Schedule:** nested optional empty sub-goals must not hang Create schedule; offsets/parallel packing must match draft axis.
-- **Harness:** `stack test command (per tech pack) -d <device> qc_test/<feature>/vX/qc_test_N/integration_test.dart` (multi-device needs `-d`); do not rely on multiple `--name` filters in one command; sandbox may block Flutter — run with full permissions. Prefer scripted campaign dart; Mobile MCP only for visual/layout risk. Campaigns must live under `qc_test/` so the integration_test plugin instruments the device.
-- After a fix, re-run the campaign dart (+ coupled suites if product code changed). Do not weaken assertions to match broken UI. New durable lessons → `specs/features/<feature>/experience.md` or `common-experience.md`, and when general, a bullet here.
+- **Harness:** `stack test command (per tech pack) -d <device> <campaign>/vX/qc_test_N/integration_test.dart` (multi-device needs `-d`); do not rely on multiple `--name` filters in one command; sandbox may block Flutter — run with full permissions. Prefer scripted campaign dart; Mobile MCP only for visual/layout risk. Campaigns must live under `qc_test/` so the integration_test plugin instruments the device.
+- After a fix, re-run the campaign dart (+ coupled suites if product code changed). Do not weaken assertions to match broken UI. New durable lessons → that pack’s `experience.md` or `common-experience.md`, and when general, a bullet here.
 
 ## When to run
 
@@ -79,8 +80,8 @@ Do **not** use this for:
 | `qc_test/<feature>/v<version>/qc_test_N/plan.md` | Agent | Execute checklist, `[v]` status, coupled parts |
 | `qc_test/<feature>/v<version>/qc_test_N/integration_test.dart` | Agent | Runnable campaign IT |
 
-Slug/feature folder: lowercase snake_case (`plan_draft`, `working_calendar`).  
-`version` = living `specs/features/<feature>/SPEC.md` frontmatter `version:` (fallback `0.0.1`).  
+Slug/feature folder: lowercase snake_case (`plan_draft`, `working_calendar`). The campaign folder mirrors the pack: `qc_test/<feature>/` or `qc_test/<group>/<feature>/`, then `v<version>/qc_test_N/`. The group folder has no campaign files. Flat paths below are the default. Search both shapes; if two campaigns share the same leaf name, stop and ask.  
+`version` = the living pack `SPEC.md` frontmatter `version:` (fallback `0.0.1`). The pack is `specs/features/<feature>/` or `specs/features/<group>/<feature>/` (the folder that contains `SPEC.md`; search both, and stop if two packs share the leaf name).  
 `N` = next integer under that version folder (`qc_test_1`, `qc_test_2`, …).
 
 **Do not** write QC outputs under `.cursor/plans/requirements/`, `.cursor/plans/{slug}-integration-test.plan.md`, or `.cursor/plans/bugfix/`. Those paths are **legacy** for QC. Do not write under `~/.cursor/plans/`. Do not use CreatePlan for QC artifacts.
@@ -101,7 +102,7 @@ Task Progress:
 
 1. Map the user phrase to a feature slug (and living pack path). Multi-screen flows still pick a primary feature folder or a snake_case flow name under `qc_test/`.
 2. Read living SPEC `version:` (or plan SPEC if that is the source of truth for this run).
-3. Create `qc_test/<slug>/v<version>/qc_test_N/` with `N = max existing + 1` in that version folder (start at 1).
+3. Create the next run under the campaign folder that mirrors the pack (`qc_test/<feature>/v<version>/qc_test_N/` or `qc_test/<group>/<feature>/v<version>/qc_test_N/`). `N = max existing + 1` in that version folder (start at 1).
 
 ### 2 — Explore
 
@@ -117,8 +118,8 @@ Map how a user reaches and uses the feature/flow (for **execution** later — do
 
 **Do not hand-write primary journeys.** Always generate them with [qc-gen-full-test-flows](../qc-gen-full-test-flows/SKILL.md).
 
-1. Resolve product SPEC path (plan SPEC named by user, else living `specs/features/<feature>/SPEC.md`, else product-only stub under the run folder).
-2. Collect prior `test-flows.md`: all under `qc_test/<slug>/v<version>/`; if this is the first run of a new version, also the last run of the previous version folder.
+1. Resolve product SPEC path (plan SPEC named by user, else the living pack `SPEC.md`, else product-only stub under the run folder).
+2. Collect prior `test-flows.md` under that campaign folder: all runs in the current `v<version>/`; if this is the first run of a new version, also the last run of the previous version folder. Search both shapes when the group is unknown.
 3. Spawn QC with **APP-SPEC + feature SPEC + prior test-flows only** (no lib / IMPLEMENTATION / ARCH / PRD / top-level stable regression suites (per ARCHITECTURE / tech pack) / plan.md / dart).
 4. Save QC markdown as `test-flows.md`. Write `plan.md` with frontmatter todos + checkboxes from primary / side / intercept / overflow. Add a short **Coupled parts** list from explore (not in the QC prompt).
 
@@ -144,7 +145,7 @@ isProject: false
 
 Write the campaign dart in the run folder. Run with:
 
-`stack test command (per tech pack) -d <device> qc_test/<slug>/v<version>/qc_test_N/integration_test.dart`
+`stack test command (per tech pack) -d <device> <campaign>/v<version>/qc_test_N/integration_test.dart`
 
 ### 5 — Execute; on fail load enhance-and-fixbug
 
@@ -168,7 +169,7 @@ If a new failure mode will recur across features, add one bullet under **Testing
 
 Tell the user:
 
-- Campaign folder: `qc_test/<slug>/v<version>/qc_test_N/`
+- Campaign folder: `qc_test/<feature>/v<version>/qc_test_N/` or `qc_test/<group>/<feature>/v<version>/qc_test_N/`
 - Which flows passed; which bugs were fixed via enhance-and-fixbug (in this dart)
 - How to refine: edit SPEC (bump version when product changes) → re-run `/qc-test` for a stronger campaign → or re-run failed flows
 

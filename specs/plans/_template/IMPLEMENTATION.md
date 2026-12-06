@@ -10,6 +10,16 @@ Repo-concrete plan for the approved product SPEC. May name files, controllers / 
 
 ---
 
+## Guidance skills
+
+List the guideline and best-practice skills that fit the surfaces this plan will touch. Leave the list empty when none fit. Do not list harness skills.
+
+Before `do`, load each skill below if it is not already loaded this session.
+
+- `{skill-name}` — {why this plan needs it}
+
+---
+
 ## 1. Approach
 
 Brief how + build order in this repo (layers to touch, reuse vs new, sequencing). Not product flows (those stay in SPEC).
@@ -66,8 +76,8 @@ When the feature is a **UI remake**, **inline edit**, or **list sync after persi
 
 Omit for greenfield. Trigger when the requirement says remake, “same as …”, “like v1”, or names a sibling to match.
 
-| Surface | Reference | Must match |
-| --- | --- | --- |
+| Surface                     | Reference          | Must match           |
+| --------------------------- | ------------------ | -------------------- |
 | {root / child / header / …} | `{path or widget}` | {behaviors + chrome} |
 
 Each row → a task and/or a Test plan case.

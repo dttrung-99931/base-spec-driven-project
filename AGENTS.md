@@ -15,13 +15,13 @@ against [ARCHITECTURE.md](ARCHITECTURE.md) and `specs/contracts/*`. First-time p
 | --- | --- |
 | `ARCHITECTURE.md` | Stack / layers |
 | `specs/todo-plan.md` | Raw intent → `/create-spec` |
-| `specs/plans/` | Plan queues (`tasks_tracking.json`, `progress.md`; update plans also hold raw SPEC + plan IMPLEMENTATION). `ADJUSTMENTS.md` only after a same-session adjust request |
-| `specs/features/` | Living feature knowledge (`SPEC.md`, `IMPLEMENTATION.md`, `change-log.json`, `experience.md`) |
+| `specs/plans/` | Plan queues (`tasks_tracking.json`, `progress.md`; update plans also hold raw SPEC + plan IMPLEMENTATION). When the queue finishes, `todo-adjustments.md` is the human inbox. `ADJUSTMENTS.md` records shipped adjustments after an adjust prompt |
+| `specs/features/` | Living feature packs. A pack is the folder with `SPEC.md`: `specs/features/<name>/` or `specs/features/<group>/<name>/` (`SPEC.md`, `IMPLEMENTATION.md`, `change-log.json`, `experience.md`). The group folder has no `SPEC.md`. |
 | `specs/contracts/` | DoD, test tiers, UI, layers, domain |
 | `specs/fixes-and-enhancements/` | Bug / enhance checklists |
 | `docs/` | Human background (WORKFLOW, …) |
 | `scripts/` | `init.sh`, `verify.sh` |
-| `qc_test/` | QC campaign history (`/qc-test` only) |
+| `qc_test/` | QC campaign history (`/qc-test` only). Mirrors the pack: `qc_test/<name>/` or `qc_test/<group>/<name>/`. |
 | `artifacts/proofs/` | Screenshots / verify logs |
 | `.cursor/rules/` | Always-on harness rules |
 | `.agents/skills/` | Workflow + `feature-<name>` (Cursor loads when needed) |
@@ -35,11 +35,11 @@ Humans + agents develop in this loop (detail: [docs/WORKFLOW.md](docs/WORKFLOW.m
 3. **Implementation plan** — `/spec-implementer specs/features/<name>/SPEC.md` writes living IMPLEMENTATION + a plan queue → human approves IMPLEMENTATION
 4. **Build** — `/spec-implementer do` (WIP = 1; verify via `/test-proof`; append `change-log.json`)
 5. **Common change** — `/implementer` (plan-folder SPEC + IMPLEMENTATION) → approve → `do`. No new feature folder unless a feature changes.
-6. **Fixes / enhances** — checklists in `specs/fixes-and-enhancements/` → `/enhance-and-fixbug` (`bugfix` or `update` by intent, `plan: null`)
-7. **QC** — optional `/qc-test` for deeper integration campaigns
+6. **Fixes / enhances** — checklists in `specs/fixes-and-enhancements/` → `/enhance-and-fixbug` (`bugfix` or `update` by intent, `plan: null`). A checkbox that changes product behavior updates living SPEC and IMPLEMENTATION, then the code.
+7. **QC** — optional `/qc-test` for deeper integration campaigns. Fail-fix matches the current SPEC; it does not rewrite it.
 
-Ownership: human owns ARCHITECTURE, contracts, and **approved** SPEC/IMPLEMENTATION;
-agents own `tasks_tracking.json`, `progress.md`, `change-log.json`, code/tests within WIP = 1.
+Ownership: human owns ARCHITECTURE, contracts, and **approved** SPEC/IMPLEMENTATION, and writes asks in `todo-adjustments.md` and `specs/fixes-and-enhancements/`.
+Agents own `tasks_tracking.json`, `progress.md`, `change-log.json`, code/tests within WIP = 1. The agent creates the `todo-adjustments.md` note when a queue finishes and clears it back to that note after a successful adjust. A finished-plan adjust, and an `/enhance-and-fixbug` checkbox that changes product behavior, are explicit instructions to update living SPEC and IMPLEMENTATION (show the delta, then implement). Mid-flight `do` still proposes a delta instead of rewriting an approved SPEC.
 
 ## Stack & Architecture
 
@@ -55,9 +55,11 @@ bash scripts/verify.sh --fast
 
 ## Domain knowledge
 
-Per-feature knowledge is packed as `.agents/skills/feature-<name>/` (points at
-`specs/features/<name>/`). Cursor loads the matching skill when that feature is in scope —
-then Grep if needed. Cross-cutting: `specs/features/common-experience.md`. Ignore `specs/_old/`.
+Per-feature knowledge is packed as `.agents/skills/feature-<name>/` (points at that
+feature’s pack). The leaf folder name is `<name>`. A pack is `specs/features/<name>/` or
+`specs/features/<group>/<name>/`. Search both; if two packs share the same leaf name, stop
+and ask. Cursor loads the matching skill when that feature is in scope — then Grep if needed.
+Cross-cutting: `specs/features/common-experience.md`. Ignore `specs/_old/`.
 
 `experience.md` is agent knowledge (recurring mistake, best practice, or easy-to-miss feature behavior). It is not a second copy of a SPEC/AC change — those stay in the living SPEC and `change-log.json` `spec_impact`. Skip a note when the SPEC already says the same thing.
 
@@ -66,7 +68,7 @@ then Grep if needed. Cross-cutting: `specs/features/common-experience.md`. Ignor
 Always-on: `.cursor/rules/` (harness core, session load map, contract pointers).
 
 1. **WIP = 1** — one `tasks_tracking.json` task (or one enhance checkbox) at a time.
-2. **Human-owned** — do not edit ARCHITECTURE, contracts, or approved SPEC/IMPLEMENTATION unless instructed.
+2. **Human-owned** — do not edit ARCHITECTURE, contracts, or approved SPEC/IMPLEMENTATION unless instructed. A finished-plan `todo-adjustments.md` ask and an `/enhance-and-fixbug` checkbox that changes product behavior count as that instruction.
 3. **Minimal diff** — only files required for the active task.
 4. **No unverified claims** — `"verified"` / done only after DoD (`scripts/verify.sh` + proofs when required).
 

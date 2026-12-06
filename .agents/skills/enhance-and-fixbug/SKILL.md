@@ -46,7 +46,7 @@ If [ARCHITECTURE.md](../../../ARCHITECTURE.md) (or `scripts/verify.sh` / stack c
 
 When this skill is loaded because a `/qc-test` campaign failed (or the item/path points at `qc_test/.../integration_test.dart`):
 
-1. **Fail-first** reproduce is written or tightened **directly in that run’s** `qc_test/<feature>/v…/qc_test_N/integration_test.dart` — do **not** require a new file under top-level stable stable regression suites (per ARCHITECTURE / tech pack).
+1. **Fail-first** reproduce is written or tightened **directly in that run’s** `integration_test.dart` (`qc_test/<feature>/` or `qc_test/<group>/<feature>/`, then `v…/qc_test_N/`) — do **not** require a new file under top-level stable stable regression suites (per ARCHITECTURE / tech pack).
 2. Run that dart (`stack test command (per tech pack) -d <device> qc_test/.../integration_test.dart`); confirm fail for the right reason; fix production code until green.
 3. **Noting** still applies (`change-log.json` / experience / discovery). A `todo.md` checkbox is **not required** for same-session QC (optional if already written).
 4. After green, return control to `/qc-test` to resume `plan.md`.
@@ -61,13 +61,15 @@ Apply **session-startup loading rules** (conditional — skip ARCH/full contract
 1. Resolve the todo source:
    - **Feature list:** `<feature>` from `specs/fixes-and-enhancements/<feature>/todo.md` (or the bullet text).
    - **Common list:** path is `todo-common.md` — identify **all affected features** from the bullet (and `app source tree (per ARCHITECTURE)shared` if named). Prefer putting single-feature work in that feature’s `todo.md` instead.
-2. Read living knowledge packs **when first touching each affected feature in this session** (skip if already loaded) — prefer the `feature-<name>` skill; pack is a fast overview; then Grep if needed:
-   - `specs/features/<feature>/SPEC.md`
-   - `specs/features/<feature>/IMPLEMENTATION.md`
-   - `specs/features/<feature>/change-log.json` (skim latest entries)
-   - `specs/features/<feature>/experience.md`
-3. If the fix would contradict an acceptance criterion, **stop and ask** — do not silently change product behavior.
-4. **Classify the item** (same Bug vs Enhance split as Testing below) — this sets the change-log `type`.
+2. Read living knowledge packs **when first touching each affected feature in this session** (skip if already loaded) — prefer the `feature-<name>` skill; pack is a fast overview; then Grep if needed. A pack is the folder that contains `SPEC.md`: `specs/features/<feature>/` or `specs/features/<group>/<feature>/`. The group folder has no `SPEC.md`. The leaf name is the feature slug. Search both shapes; if two packs share the same leaf name, stop and ask. These files sit beside that `SPEC.md`:
+   - `SPEC.md`
+   - `IMPLEMENTATION.md`
+   - `change-log.json` (skim latest entries)
+   - `experience.md`
+3. **Classify the item** (same Bug vs Enhance split as Testing below) — this sets the change-log `type`. The checkbox is an explicit human product ask:
+   - **Bug** that restores SPEC compliance: fix code to match the SPEC. Do not rewrite the SPEC unless the checkbox itself says the SPEC or an AC is wrong.
+   - **Enhance**, or any checkbox that changes desired product behavior: update living SPEC and IMPLEMENTATION to match the ask. Bump living SPEC `version` when ACs, flows, or scope change. Summarize that doc delta in the reply, then implement. Do not stop because the ask conflicts with the current approved AC.
+   - **QC mode** (below): fail-fix toward the current SPEC. Do not rewrite the SPEC from a QC failure. If the failure implies a product change, stop and ask.
 
 ## Change-log type (required)
 
@@ -89,7 +91,7 @@ When the item’s tests (+ proof if `p`) and regression are green:
 3. **Update** `IMPLEMENTATION.md` for each affected feature when paths moved — keep Entry / Tests / Coupled current. Append navigation/lookalike lessons under `experience.md` `## Source discovery` (brief, rule + `Ex:`). Skip pure chrome with no map change.
 4. **Experience — not a SPEC mirror.** Product ACs and flow changes go only in the living SPEC (`version:` bump) and `change-log.json` `spec_impact` (step 5). Do **not** copy that change into `experience.md`.
    Add a note when it helps the next agent and is not already an AC: a recurring mistake, a best practice, or feature knowledge that is easy to get wrong (lookalike surface, hidden caller, a flag that must not be cleared on the wrong path). One or two lines: behavior rule, then `Ex:` of the mistake or the case that taught it. Feature-local → that feature’s `experience.md`; cross-cutting / `todo-common.md` → `specs/features/common-experience.md`. Lookalike path lessons go under `## Source discovery`. Extend an existing note instead of adding a near-duplicate. Skip when the SPEC already says the same thing.
-5. When product ACs/flows change, bump living SPEC `version:` and record the change in `spec_impact`.
+5. When product ACs/flows change, bump living SPEC `version:` and record the change in `spec_impact`. Summarize the SPEC/IMPLEMENTATION delta in the reply when those docs change.
 
 Canonical tier / device / proof rules: [specs/contracts/test-tiers.md](../../../specs/contracts/test-tiers.md). The sections below stay as the operational cheat sheet for checkbox tokens.
 
@@ -224,7 +226,7 @@ Per item (WIP = 1):
 4. **Diagnose** from the failure, then change **production code** only. Re-run until the new tests are green. Do **not** weaken or rewrite the new test to match a still-broken outcome.
 5. **Regression (all tiers, including 0):** From the files you changed, list **coupled parts** that could break (shared widgets, controllers, models, routes, translation keys, other features that import or call the same code). Run **existing** test files for those parts — do not write a full new suite survey. Prefer `test/...` and top-level `integration_test/...` (and the active `qc_test/.../integration_test.dart` when in QC mode). Skip regression when the change is strictly local and nothing else shares it.
 6. **If regression fails, fix it too** — adjust production code (or the original fix) until regression passes. Re-run the failed file(s) and your fix tests (if any). Do not weaken or delete regression tests to get green unless the test is wrong and the product behavior is correct.
-7. **Living SPEC version:** if the fix changes product ACs / flows in `specs/features/<feature>/SPEC.md`, bump frontmatter `version:` (PATCH/MINOR/MAJOR per `/create-spec` living SPEC version rules) and record it in `change-log.json` `spec_impact`.
+7. **Living SPEC version:** if the fix changes product ACs / flows in that pack’s `SPEC.md`, bump frontmatter `version:` (PATCH/MINOR/MAJOR per `/create-spec` living SPEC version rules) and record it in `change-log.json` `spec_impact`.
 8. **Proof (only if token has `p` on tier 2 or 3):** Follow Proof (`p`).
 
 Do not read the comprehensive or testing skills first; do not re-audit the whole repo.

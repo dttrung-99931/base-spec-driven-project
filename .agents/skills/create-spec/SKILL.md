@@ -35,6 +35,8 @@ Requires explicit invocation. Does **not** write `IMPLEMENTATION.md`, plan folde
 | Contracts | `specs/contracts/*`, `ARCHITECTURE.md` |
 | Archived (ignore) | `specs/_old/` |
 
+A feature pack is the folder that contains `SPEC.md`. Default is `specs/features/<feature>/`. Create `specs/features/<group>/<feature>/` only when the inbox or the user names a group. The group folder has no `SPEC.md`. The leaf folder name is the feature slug. Find an existing pack by searching both shapes; if two packs share the same leaf name, stop and ask. Flat paths below are the default shape.
+
 ## Session start
 
 Apply **session-startup loading rules** (conditional). Draft/respec implies ARCH + affected feature packs for naming/consistency — not for stuffing code paths into SPEC.
@@ -69,15 +71,15 @@ Living packs use frontmatter `version:` (e.g. `0.0.1`). When an agent **merges p
 | **MINOR** | New/changed flow, AC, rule, or UI state |
 | **MAJOR** | Breaking product reshape / remove of core flows |
 
-Skip bump for formatting-only edits. Note a behavior-driven bump in that feature’s `change-log.json` (`spec_impact`). New QC runs under `qc_test/<feature>/v<version>/` key off this version.
+Skip bump for formatting-only edits. Note a behavior-driven bump in that feature’s `change-log.json` (`spec_impact`). New QC runs sit under the campaign folder that mirrors the pack (`qc_test/<feature>/` or `qc_test/<group>/<feature>/`) and key off this version.
 
 ## Mode: `draft` [path]
 
-1. Resolve inbox: argument path if given, else `specs/todo-plan.md`. If missing or empty (only header / no intent), stop and ask the user to write intent. Note whether `[need-work-proofs]` is present. Infer **feature folder name** from a `slug: …` line, the title, or ask once if ambiguous.
-2. If `specs/features/<feature>/` already has an **approved** SPEC, stop — use `respec` only when the user asks, or `/implementer` for a change to an existing feature.
+1. Resolve inbox: argument path if given, else `specs/todo-plan.md`. If missing or empty (only header / no intent), stop and ask the user to write intent. Note whether `[need-work-proofs]` is present. Infer the **feature slug** from a `slug: …` line, the title, or ask once if ambiguous. The pack is `specs/features/<group>/<feature>/` when the inbox or the user names a group; otherwise `specs/features/<feature>/`.
+2. If that pack already has an **approved** SPEC, stop — use `respec` only when the user asks, or `/implementer` for a change to an existing feature. Search both pack shapes before treating the feature as new.
 3. Once-per-chat globals if not done yet; then **always** read living knowledge for affected features (product consistency: routes, entity names, overlapping ACs).
 4. Ask **at most 1–2** questions only when the answer changes scope significantly. Otherwise state assumptions under **Assumptions**.
-5. Ensure `specs/features/<feature>/` exists. Write `SPEC.md` with `status: draft`, `version: 0.0.1`, and `work_proofs: true` when marked, following [specs/plans/_template/SPEC.md](../../../specs/plans/_template/SPEC.md):
+5. Ensure that pack folder exists. Write `SPEC.md` with `status: draft`, `version: 0.0.1`, and `work_proofs: true` when marked, following [specs/plans/_template/SPEC.md](../../../specs/plans/_template/SPEC.md):
    - **1. Goal & Scope** (In-Scope, Out-of-Scope, Assumptions)
    - **2. User Flows**
    - **3. UI States & Layout** (ASCII wireframe + Loading/Empty/Populated/Error)
@@ -89,13 +91,13 @@ Skip bump for formatting-only edits. Note a behavior-driven bump in that feature
 6. Before saving: scan and strip framework jargon / language-specific types / architecture assumptions.
 7. If missing, create empty `change-log.json` as `{ "entries": [] }`.
 8. **Clear the inbox file** used for draft (rewrite `specs/todo-plan.md` to the short header-only template, or empty the alternate path).
-9. **Stop.** Do not edit the app source tree (per ARCHITECTURE). Do not create a plan folder. Do not write `IMPLEMENTATION.md` or `tasks_tracking.json`. Tell the user to review SPEC and set `status: approved`, then run `/spec-implementer specs/features/<feature>/SPEC.md`.
+9. **Stop.** Do not edit the app source tree (per ARCHITECTURE). Do not create a plan folder. Do not write `IMPLEMENTATION.md` or `tasks_tracking.json`. Tell the user to review SPEC and set `status: approved`, then run `/spec-implementer` with that pack’s `SPEC.md`.
 
 While `status: draft`, this mode (and `respec`) may rewrite SPEC.md. After `approved`, never edit SPEC.md unless the user explicitly instructs.
 
 ## Mode: `respec <feature>`
 
-1. Resolve `specs/features/<feature>/SPEC.md`. Re-read living knowledge for affected features (same as draft).
+1. Resolve that pack’s `SPEC.md` (flat or one group). Re-read living knowledge for affected features (same as draft).
 2. Only while SPEC is `draft`, or when the user explicitly asked to change an approved SPEC: refresh all **8** product sections as needed.
 3. Do not create or regenerate `IMPLEMENTATION.md` / plan tasks (that is `/spec-implementer` or `/implementer`).
 4. Do not implement code.

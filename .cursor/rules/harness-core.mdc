@@ -6,10 +6,10 @@ alwaysApply: true
 # Harness core
 
 1. **WIP = 1:** One task from an active `tasks_tracking.json` (or one enhance checkbox) at a time. Finish, verify, record proof before the next. `/spec-implementer do` and `/implementer do` still loop sequentially.
-2. **Human-owned:** Do not edit `ARCHITECTURE.md`, `specs/contracts/*`, or an **approved** living/plan `SPEC.md` / `IMPLEMENTATION.md` unless the user explicitly instructs. Draft SPEC may be rewritten via `/create-spec draft|respec`. Draft IMPLEMENTATION via `/spec-implementer` or `/implementer` path|respec.
+2. **Human-owned:** Do not edit `ARCHITECTURE.md`, `specs/contracts/*`, or an **approved** living/plan `SPEC.md` / `IMPLEMENTATION.md` unless the user explicitly instructs. A finished-plan `todo-adjustments.md` ask (adjust prompt) and an `/enhance-and-fixbug` checkbox that changes product behavior count as that instruction: update those docs, show the delta, then implement. Draft SPEC may be rewritten via `/create-spec draft|respec`. Draft IMPLEMENTATION via `/spec-implementer` or `/implementer` path|respec. Mid-flight `do` and QC fail-fix do not rewrite an approved SPEC.
 3. **Minimal diff:** Only files required for the active task. No drive-by refactors or new packages without asking.
 4. **No unverified claims:** Do not mark `"verified"` / done until [definition-of-done.md](specs/contracts/definition-of-done.md) is met (`scripts/verify.sh` green + proofs Read when required). Use the `/test-proof` skill.
-5. **Change log:** After a finished unit of work that affects a feature, append to that feature’s `specs/features/<feature>/change-log.json`. Choose `type` by **intent**, not only by skill:
+5. **Change log:** After a finished unit of work that affects a feature, append to that feature pack’s `change-log.json` (beside its `SPEC.md`; flat `specs/features/<feature>/` or grouped `specs/features/<group>/<feature>/`). Choose `type` by **intent**, not only by skill:
    - `feature-impl` — `/spec-implementer` shipping from a feature plan
    - `update` — `/implementer`, **or** an enhance / desired-new-behavior item from `/enhance-and-fixbug` (or a direct prompt enhance)
    - `bugfix` — correcting broken/incorrect behavior via `/enhance-and-fixbug`, QC fail-fix, or a direct prompt bug fix
@@ -26,4 +26,4 @@ alwaysApply: true
 | Verify + screenshot proof | `/test-proof` |
 | Full feature/flow QC test&fix | `/qc-test` (flows via `/qc-gen-full-test-flows`; history under `qc_test/`) |
 
-Living feature overview: `specs/features/<name>/`. QC campaigns: `qc_test/` (see `qc_test/README.md` — load only for `/qc-test`). Ignore `specs/_old/`. Human guide: [docs/WORKFLOW.md](docs/WORKFLOW.md). Index: [AGENTS.md](AGENTS.md). First-init tech packs: [README.md](README.md).
+Living feature overview: the pack folder that contains `SPEC.md` (`specs/features/<name>/` or `specs/features/<group>/<name>/`). QC campaigns mirror the pack (`qc_test/<name>/` or `qc_test/<group>/<name>/`; see `qc_test/README.md` — load only for `/qc-test`). Ignore `specs/_old/`. Human guide: [docs/WORKFLOW.md](docs/WORKFLOW.md). Index: [AGENTS.md](AGENTS.md). First-init tech packs: [README.md](README.md).
