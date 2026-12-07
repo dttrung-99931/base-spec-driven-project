@@ -31,13 +31,13 @@ Also invoked by:
 
 ## Inputs (required + optional history)
 
-| File | Role |
-| --- | --- |
-| [specs/APP-SPEC.md](../../../specs/APP-SPEC.md) | Whole-app product context — **always** |
-| Feature (or plan) `SPEC.md` | Feature under test — path from the invocation |
+| File                                                                                                   | Role                                                                                                                                                                   |
+| ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [specs/APP-SPEC.md](../../../specs/APP-SPEC.md)                                                        | Whole-app product context — **always**                                                                                                                                 |
+| Feature (or plan) `SPEC.md`                                                                            | Feature under test — path from the invocation                                                                                                                          |
 | Prior `test-flows.md` under the campaign folder (`qc_test/<feature>/` or `qc_test/<group>/<feature>/`) | **When present** — all runs under the **current** SPEC `version:` folder; if this is the first run of a **new** version, also the **last** run of the previous version |
 
-Do **not** use [docs/PRD.md](../../../docs/PRD.md) (legacy, unsynced).
+Do **not** use [docs/PRD/](../../../docs/PRD/overview.md) (legacy, unsynced).
 
 Campaign history layout: [qc_test/README.md](../../../qc_test/README.md) (load when collecting prior flows).
 
@@ -76,7 +76,7 @@ Use the Task / sub-agent tool with a prompt that:
 Same shape as [Integration journeys](../../../specs/contracts/test-tiers.md#integration-journeys) — **generate only**, do not execute (execution belongs to [`/qc-test`](../qc-test/SKILL.md)):
 
 1. **Primary journey (≥1)** — real-user path with **complex, realistic data** (nested/multi-item/multi-day/long labels where the SPEC allows — not one empty row). Mid-journey mutations users actually do. Assert **UI + model**. Natural exit from the SPEC.
-2. **Helpers** — name reusable steps for **this** domain (`createParent(…)`, `assertItemVisible`, …) as *conceptual* steps; no Dart.
+2. **Helpers** — name reusable steps for **this** domain (`createParent(…)`, `assertItemVisible`, …) as _conceptual_ steps; no Dart.
 3. **Side variants** — same journey with divergences (re-do after edits/deletes, alternate paths). Do not ship only thin one-action cases.
 4. **Intercept** — when the journey hands off to another feature/surface named in the feature SPEC or APP-SPEC, deep-check matching names/fields/hierarchy for **that** handoff only.
 5. At least one **long-string / overflow** expectation on touched UI when lists/titles exist (align with pack UI/UX mindset zero-clipping / legibility).
@@ -90,18 +90,22 @@ Plain markdown only (no files required unless the user asked to save). `/qc-test
 
 ```markdown
 # QC integration flows — <Feature Title>
+
 app_spec: specs/APP-SPEC.md
 spec: <feature-or-plan SPEC path>
 spec_version: <from living SPEC frontmatter when known>
 prior_runs: <paths or none>
 
 ## What’s new vs prior
+
 - …
 
 ## Carried expectations
+
 - …
 
 ## Primary journey: <title>
+
 - **ACs:** AC-1, AC-2, …
 - **Fixture:** <complex realistic data outline>
 - **Steps:** 1. … 2. … (act as user; concrete inputs)
@@ -110,18 +114,22 @@ prior_runs: <paths or none>
 - **Exit / handoff:** …
 
 ## Side variant: <title>
+
 - **ACs:** …
 - **Divergence from primary:** …
 - **Steps / Expect:** …
 
 ## Intercept (if any)
+
 - **Coupled surface:** …
 - **Deep-check:** …
 
 ## Overflow / long-string
+
 - …
 
 ## Out of scope for IT (notes for implementer)
+
 - <edges better as unit/widget, if obvious from SPEC only>
 ```
 
@@ -131,7 +139,7 @@ Omit “What’s new / Carried” sections when there is no prior history.
 
 - Skipping Read of the active tech pack’s UI/UX mindset skill (e.g. `tech-spec-packs/<pack>/skills/qc-mindset-*/SKILL.md`) when present before spawn
 - Omitting `specs/APP-SPEC.md` from the QC context
-- Reading or citing `app source tree (per ARCHITECTURE)`, IMPLEMENTATION, `docs/PRD.md`, or top-level stable regression suites (per ARCHITECTURE / tech pack)
+- Reading or citing `app source tree (per ARCHITECTURE)`, IMPLEMENTATION, `docs/PRD/`, or top-level stable regression suites (per ARCHITECTURE / tech pack)
 - Feeding prior `plan.md` or dart into the QC sub-agent
 - Only happy-path / empty fixtures
 - Near-duplicate of a prior campaign when history was provided
