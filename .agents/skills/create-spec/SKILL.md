@@ -21,19 +21,19 @@ Product-only living SPEC for a **new** feature. Modes: `draft` [path], `respec` 
 
 Requires explicit invocation. Does **not** write `IMPLEMENTATION.md`, plan folders, `tasks_tracking.json`, or the app source tree. Implementation planning is `/spec-implementer`. Common changes use `/implementer`. Bug lists use **enhance-and-fixbug**.
 
-**One product artifact:** abstract `SPEC.md` in the feature pack. Do **not** write `.cursor/plans/{slug}.plan.md` or a plan-folder `plan.md`.
+**One product artifact:** abstract `SPEC.md` in the feature pack. Do **not** write a plan-folder `plan.md`.
 
 ## Paths
 
-| Role | Path |
-| --- | --- |
-| Raw intent inbox (user) | `specs/todo-plan.md` (default) |
-| Living product SPEC | `specs/features/<feature>/SPEC.md` |
-| Template | [specs/plans/_template/SPEC.md](../../../specs/plans/_template/SPEC.md) |
-| Living feature knowledge | `specs/features/<feature>/` |
-| Common experience | `specs/features/common-experience.md` |
-| Contracts | `specs/contracts/*`, `ARCHITECTURE.md` |
-| Archived (ignore) | `specs/_old/` |
+| Role                     | Path                                                                    |
+| ------------------------ | ----------------------------------------------------------------------- |
+| Raw intent inbox (user)  | `specs/todo-plan.md` (default)                                          |
+| Living product SPEC      | `specs/features/<feature>/SPEC.md`                                      |
+| Template                 | [specs/plans/_template/SPEC.md](../../../specs/plans/_template/SPEC.md) |
+| Living feature knowledge | `specs/features/<feature>/`                                             |
+| Common experience        | `specs/features/common-experience.md`                                   |
+| Contracts                | `specs/contracts/*`, `ARCHITECTURE.md`                                  |
+| Archived (ignore)        | `specs/_old/`                                                           |
 
 A feature pack is the folder that contains `SPEC.md`. Default is `specs/features/<feature>/`. Create `specs/features/<group>/<feature>/` only when the inbox or the user names a group. The group folder has no `SPEC.md`. The leaf folder name is the feature slug. Find an existing pack by searching both shapes; if two packs share the same leaf name, stop and ask. Flat paths below are the default shape.
 
@@ -49,6 +49,7 @@ Optional. User places a literal line in the **todo plan** (usually under the tit
 
 ```md
 # My feature
+
 [need-work-proofs]
 ```
 
@@ -56,7 +57,7 @@ When present, set frontmatter `work_proofs: true` on the feature SPEC (there is 
 
 ## Core rules
 
-1. **Zero implementation details:** No framework/widget/state/storage library names. Describe *what* / *why*, never *how* coded.
+1. **Zero implementation details:** No framework/component/state/storage library names. Describe _what_ / _why_, never _how_ coded.
 2. **Generic types only:** e.g. `String (Nullable)`, `ISO-8601 Timestamp` — not `String?` / `Future<void>`.
 3. **Completeness:** All **8** sections from the template. Never skip UI states (Loading, Empty, Populated, Error) or Given-When-Then ACs.
 4. **No codebase / implied-work / test-plan sections** in SPEC — those belong in `IMPLEMENTATION.md`.
@@ -65,11 +66,11 @@ When present, set frontmatter `work_proofs: true` on the feature SPEC (there is 
 
 Living packs use frontmatter `version:` (e.g. `0.0.1`). When an agent **merges product changes into** `specs/features/<feature>/SPEC.md` (or the user asks to bump after a living SPEC edit), auto-bump:
 
-| Bump | When |
-| --- | --- |
+| Bump      | When                                                                              |
+| --------- | --------------------------------------------------------------------------------- |
 | **PATCH** | AC wording / edge note that affects QC interpretation (not typos/formatting-only) |
-| **MINOR** | New/changed flow, AC, rule, or UI state |
-| **MAJOR** | Breaking product reshape / remove of core flows |
+| **MINOR** | New/changed flow, AC, rule, or UI state                                           |
+| **MAJOR** | Breaking product reshape / remove of core flows                                   |
 
 Skip bump for formatting-only edits. Note a behavior-driven bump in that feature’s `change-log.json` (`spec_impact`). New QC runs sit under the campaign folder that mirrors the pack (`qc_test/<feature>/` or `qc_test/<group>/<feature>/`) and key off this version.
 
@@ -104,9 +105,8 @@ While `status: draft`, this mode (and `respec`) may rewrite SPEC.md. After `appr
 
 ## Anti-patterns
 
-- Do not call CreatePlan or write under `~/.cursor/plans/` for new product plans
+- Do not call CreatePlan for new product plans
 - Do not create `specs/plans/NNN-slug/` from this skill
-- Do not write a parallel `.cursor/plans/{slug}.plan.md`
 - Do not invent scope beyond the todo + clarified answers
 - Do not put file paths, controller names, storage boxes, or test plans in SPEC
 - Do not implement the app source tree in draft/respec

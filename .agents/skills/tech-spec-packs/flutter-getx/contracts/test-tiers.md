@@ -9,6 +9,18 @@ Shared by plan tasks (`tier` on each task) and enhance-and-fixbug checklist toke
 | 2    | `integration_test/` on a device | Default device = Android emulator                                         |
 | 3    | Mobile MCP on the running app   | Add lower tests only when useful                                          |
 
+Skip lower levels when they are not needed: a flow-only bug may be integration only; pure controller logic unit only; pure copy/layout widget only; visual-only on device Mobile MCP only.
+
+## Test locations and commands
+
+| Level       | Location                                                       | Command                                                                                                                        |
+| ----------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Unit/widget | `test/` (host, no `-d`)                                        | `fvm flutter test <file>`                                                                                                      |
+| Integration | `integration_test/`                                            | `fvm flutter test -d <device-id> integration_test/<file>.dart` or `bash scripts/verify.sh --integration <file> -d <device-id>` |
+| QC campaign | `qc_test/<feature>/v<version>/qc_test_N/integration_test.dart` | `fvm flutter test -d <device-id> <that file>` (must live under `qc_test/` so the plugin instruments the device)                |
+
+Regression prefers `test/...` and top-level `integration_test/...` (plus the active QC campaign file). The sandbox may block Flutter: run with full permissions. Do not rely on multiple `--name` filters in one command.
+
 ## Tier 2 device suffixes
 
 | Token / device                  | Target              | If missing                                                                                                  |
@@ -18,11 +30,15 @@ Shared by plan tasks (`tier` on each task) and enhance-and-fixbug checklist toke
 | `2m` / `macos`                  | macOS               | Stop if unavailable                                                                                         |
 | `2w` / `web`                    | Web (Chrome)        | Stop if unavailable                                                                                         |
 
-Resolve id with `fvm flutter devices` once per tier token in a chat; reuse that device id for later device work on the same token (re-list only if the token changes or that device is gone). Unit/widget under `test/` stay on the host (no `-d`).
+Resolve id with `fvm flutter devices` once per tier token in a chat; reuse that device id for later device work on the same token (re-list only if the token changes or that device is gone). Match: `2`/`2a` → line with `• emulator-` or ending `(emulator)` and `android-*`; `2ar` → `android-*` that is not an emulator; `2m` → `macos`; `2w` → `chrome`. Use the middle-column id for `-d`. Never fall back to another platform. Unit/widget under `test/` stay on the host (no `-d`).
+
+## Tier 3: Mobile MCP
+
+Reach Mobile MCP on the running app. Follow the emulator skill (`test_view_interact_with_flutter_app_on_emulator`). One Mobile MCP session covers every tier-3 item; close the flutter process afterwards. Do not use the e2e-testing MCP unless the user asks. For a bug, reproduce via Mobile MCP first (fail-first).
 
 ## Proof (`p` / `requires_screenshot`)
 
-- enhance-and-fixbug: trailing `p` only on tiers **2** and **3** (e.g. `2p`, `2ap`, `3p`).
+- enhance-and-fixbug: trailing `p` only on tiers **2** and **3** (e.g. `2p`, `2ap`, `3p`). Ignore `0p` / `1p`.
 - First plan implementation: if the plan changes visible UI, set `"requires_screenshot": true` on one proof task. Non-UI work stays `false`. `work_proofs` / `[need-work-proofs]` also forces that proof.
 - Same-session adjustment: small UI tweak (copy, alignment, spacing, color, a single class) stays `false` — `scripts/verify.sh` and existing tests are enough. Big change (new screen, layout restructure, new flow, several surfaces) or an explicit screenshot / proof / visual-check ask is `true`.
 
@@ -32,7 +48,11 @@ Resolve id with `fvm flutter devices` once per tier token in a chat; reuse that 
 fvm flutter screenshot -d <device-id> -o artifacts/proofs/<group>/<task>/01-<short-name>.png
 ```
 
-Inspect each PNG with the native **Read** tool. Fix visuals before marking verified.
+Land the fixed UI on the **same device** as the item (tier 3: the device used for Mobile MCP), app running; capture with the CLI, not Mobile MCP as the camera. Inspect each PNG with the native **Read** tool. Fix visuals (overflow, wrong state, unfinished UI) before marking verified.
+
+## Strings
+
+A new or changed user-facing string goes in both `en.dart` and `vi.dart` under the app’s translation folder (see ARCHITECTURE.md).
 
 ## Integration journeys
 

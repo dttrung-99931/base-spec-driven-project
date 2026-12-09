@@ -78,7 +78,7 @@ Omit for greenfield. Trigger when the requirement says remake, “same as …”
 
 | Surface                     | Reference          | Must match           |
 | --------------------------- | ------------------ | -------------------- |
-| {root / child / header / …} | `{path or widget}` | {behaviors + chrome} |
+| {root / child / header / …} | `{path or component}` | {behaviors + chrome} |
 
 Each row → a task and/or a Test plan case.
 
@@ -88,22 +88,22 @@ Each row → a task and/or a Test plan case.
 
 Named suites to re-run on `do` (regression):
 
-- `overview` — `integration_test/overview_integration_test.dart`
+- `overview` — `<path to the suite, per the tech pack>`
 - …
 
 ---
 
 ## 8. Test plan
 
-Follow [Integration journeys](../../contracts/test-tiers.md#integration-journeys). Do **not** turn each AC into its own thin one-action IT. Prefer scripted `integration_test/`; Mobile MCP only when visual-only risk needs tier 3.
+Follow [Integration journeys](../../contracts/test-tiers.md#integration-journeys). Do **not** turn each AC into its own thin one-action IT. Use the scripted test level the active tech pack names for the tier; manual/MCP inspection only when visual-only risk needs it.
 
 ### 8.1 Unit (implementer-authored)
 
-1. {Packer edge / pure logic / validation that does not need a device}
+1. {Packer edge / pure logic / validation that does not need a running app}
 
-### 8.2 Widget (implementer-authored)
+### 8.2 Component (implementer-authored)
 
-1. {Isolated chrome / empty-error-loading states / finders that do not need a full journey}
+1. {Isolated chrome / empty-error-loading states / selectors that do not need a full journey}
 
 ### 8.3 Integration flows (from `/qc-gen-full-test-flows`)
 

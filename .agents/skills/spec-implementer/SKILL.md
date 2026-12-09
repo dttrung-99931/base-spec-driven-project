@@ -3,7 +3,7 @@ name: spec-implementer
 description: >
   From an approved living feature SPEC.md, write living IMPLEMENTATION.md and a
   plan folder (tasks_tracking.json; calls /qc-gen-full-test-flows for
-  IT; authors unit/widget itself), then execute the queue with do (WIP=1). Modes:
+  IT; authors unit/component itself), then execute the queue with do (WIP=1). Modes:
   <path-to-SPEC>, do, respec <slug>. Explicit invocation after /create-spec.
 disable-model-invocation: true
 ---
@@ -22,7 +22,7 @@ Aliases for `do`: `do all`, `run all tasks`, `finish all` — still **WIP = 1** 
 
 Requires explicit invocation. Product SPEC comes from **`/create-spec`**. Common changes use **`/implementer`**. Bug/enhance checklists use **enhance-and-fixbug**.
 
-**Artifacts:** living `IMPLEMENTATION.md` + `specs/plans/NNN-slug/{tasks_tracking.json, progress.md}`. Do **not** write `.cursor/plans/{slug}.plan.md`. Does not use feature-plan-scaffold or CreatePlan.
+**Artifacts:** living `IMPLEMENTATION.md` + `specs/plans/NNN-slug/{tasks_tracking.json, progress.md}`. Does not use feature-plan-scaffold or CreatePlan.
 
 ## Stack gate (before implement / verify)
 
@@ -58,7 +58,7 @@ If the feature SPEC has `work_proofs: true`, or the user marks `[need-work-proof
 
 1. List proof beats under IMPLEMENTATION **§8.4**.
 2. Set `requires_screenshot: true` on the relevant integration/visual tasks in `tasks_tracking.json`.
-3. On `do`, capture under `artifacts/proofs/<feature-id>/<task-id>/` via screenshot capture (per tech pack / ARCHITECTURE), **Read** PNGs, fix if visuals fail. Use the **test-proof** skill. Do not mark those tasks `verified` until proofs pass.
+3. On `do`, capture under `artifacts/proofs/<feature-id>/<task-id>/` via the active tech pack’s proof capture command, **Read** PNGs, fix if visuals fail. Use the **test-proof** skill. Do not mark those tasks `verified` until proofs pass.
 
 ## Test ownership
 
@@ -66,7 +66,7 @@ If the feature SPEC has `work_proofs: true`, or the user marks `[need-work-proof
 | ---------------------- | ------------------------------------------------------ | -------------------------------------------------------------------- |
 | Integration journeys   | **`/qc-gen-full-test-flows`** (SPEC-only QC sub-agent) | Implementer (from §8.3; do not invent a parallel thin-IT list)       |
 | Unit                   | Implementer (§8.1)                                     | Implementer                                                          |
-| Widget                 | Implementer (§8.2)                                     | Implementer                                                          |
+| Component              | Implementer (§8.2)                                     | Implementer                                                          |
 | Regression (§7 suites) | Listed in IMPLEMENTATION                               | Run on `do` per [test-tiers](../../../specs/contracts/test-tiers.md) |
 
 Use stack testing skills under the active tech pack `skills/` (see pack SKILL.md / ARCHITECTURE) when writing tests.
@@ -78,7 +78,7 @@ Use stack testing skills under the active tech pack `skills/` (see pack SKILL.md
 3. Load living knowledge for affected features; explore the app source tree (per ARCHITECTURE) via Grep (and any sibling feature IMPLEMENTATION maps). For remakes, find the **reference** surface named in the intent.
 4. Ask **at most 1–2** questions only when the answer changes the task list significantly. Otherwise record assumptions under Approach / Scope mapped.
 5. **Invoke `/qc-gen-full-test-flows`** on this SPEC (read that skill; spawn SPEC-only QC sub-agent). Embed the returned flows under IMPLEMENTATION **§8.3**.
-6. Write living `IMPLEMENTATION.md` beside that `SPEC.md` with `status: draft` and `spec: <path>`, following [specs/plans/\_template/IMPLEMENTATION.md](../../../specs/plans/_template/IMPLEMENTATION.md):
+6. Write living `IMPLEMENTATION.md` beside that `SPEC.md` with `status: draft` and `spec: <path>`, following [specs/plans/_template/IMPLEMENTATION.md](../../../specs/plans/_template/IMPLEMENTATION.md):
    - **Guidance skills** (unnumbered, above §1) — list the guideline and best-practice skills that fit the surfaces this plan will touch, each with why. Leave the list empty when none fit. Do not list harness skills (`test-proof`, feature pack, `/qc-gen-full-test-flows`, this skill).
    - **1. Approach** — repo how + build order
    - **2. Scope mapped / Non-Goals**
@@ -87,16 +87,17 @@ Use stack testing skills under the active tech pack `skills/` (see pack SKILL.md
    - **5. Implied work** (each line → task)
    - **6. Reference match** (remake only; omit greenfield)
    - **7. Affected features** (regression suite paths)
-   - **8. Test plan** — §8.1 unit, §8.2 widget (self), §8.3 QC flows, §8.4 journey/intercept/proofs + regression pointer to §7
+   - **8. Test plan** — §8.1 unit, §8.2 component (self), §8.3 QC flows, §8.4 journey/intercept/proofs + regression pointer to §7
    - **9. Exit criteria**
 7. Pick the next free `NNN` under `specs/plans/` (skip `_template`). Create `specs/plans/NNN-slug/`.
 8. Write `tasks_tracking.json` from the template. Set `feature_id` to the slug, `spec_path` and `implementation_path` to the living feature files. Build tasks from:
    - Interface / code work areas
    - Each **Implied work** line
    - Each **Reference match** row (when present)
-   - Unit / widget items that need their own verification task
+   - Unit / component items that need their own verification task
    - QC integration journey(s) — prefer **one** (or few) tier-2 task(s) covering primary + side variants; multiple `acceptance_ref` when ACs are asserted inside the journey
-     Assign `depends_on`, `acceptance_ref`, `tier` (0–3 per [test-tiers](../../../specs/contracts/test-tiers.md)), `device`, `requires_screenshot`, `test_refs`, all `status: todo`. This is the first implementation queue: if the plan changes visible UI, set `requires_screenshot: true` on one proof-bearing task (also when `work_proofs` / `[need-work-proofs]`). Non-UI work stays `false`. Do not set it on every task.
+     Assign `depends_on`, `acceptance_ref`, `tier` (0–3; the active pack defines each level in [test-tiers](../../../specs/contracts/test-tiers.md)), optional pack-defined `device` (leave `null` when the pack has no device targets), `requires_screenshot`, `test_refs`, all `status: todo`. This is the first implementation queue: if the plan changes visible UI, set `requires_screenshot: true` on one proof-bearing task (also when `work_proofs` / `[need-work-proofs]`). Non-UI work stays `false`. Do not set it on every task.
+
 9. Write empty `progress.md` from the template if missing.
 10. **Stop.** Do not edit the app source tree. Tell the user to review living IMPLEMENTATION (Guidance skills / Approach / Test plan / Exit criteria) and set `status: approved` before `do`.
 
@@ -113,13 +114,13 @@ Follow harness-core + session-startup loading rules:
    1. Select next task (`in_progress`, else first `todo` whose `depends_on` are all `verified`). If none remain, exit the loop.
    2. Set that task to `in_progress`.
    3. Implement only files required for that task. Re-read SPEC Out-of-Scope / ACs and IMPLEMENTATION **Non-Goals**, **Exit criteria**, and **Test plan** so verification matches the plan.
-   4. Write unit/widget as planned in §8.1–8.2. Implement integration from **§8.3 QC flows only** — do not invent a parallel thin one-action IT list. Assert **UI + model**; include **intercept** when listed.
-   5. Run verification via the **test-proof** skill / `scripts/verify.sh` (and `--integration` when tier ≥ 2). Capture proofs when `requires_screenshot`. Re-run **§7 Affected features** suites when this task may affect them. For journey ITs: see [Integration journeys](../../../specs/contracts/test-tiers.md#integration-journeys).
+   4. Write unit/component tests as planned in §8.1–8.2. Implement integration from **§8.3 QC flows only** — do not invent a parallel thin one-action IT list. Assert **UI + model**; include **intercept** when listed.
+   5. Run verification via the **test-proof** skill / `scripts/verify.sh` (and the pack’s test command for the task’s tier when above the gate). Capture proofs when `requires_screenshot`. Re-run **§7 Affected features** suites when this task may affect them. For journey ITs: see [Integration journeys](../../../specs/contracts/test-tiers.md#integration-journeys).
    6. Meet [definition-of-done](../../../specs/contracts/definition-of-done.md) before setting `verified`. Do not weaken asserts to greenwash.
    7. Append a `feature-impl` entry to the feature `change-log.json` (`plan` = plan slug, `tier` from the task). Same-session edits of that unfinished entry use the last-entry mutability rule.
    8. Append `progress.md`. Summarize and name the next task.
    9. If the task ends `blocked`, **stop the loop** and report to the human.
-5. When the loop ends with no runnable todos left, run **Merge into feature knowledge**. If `specs/plans/NNN-slug/todo-adjustments.md` is missing, copy [specs/plans/\_template/todo-adjustments.md](../../../specs/plans/_template/todo-adjustments.md) into the plan folder. Do not overwrite a file that is already there. Then report that the queue finished (list any remaining `blocked`) and name `todo-adjustments.md`. Confirm IMPLEMENTATION **Exit criteria** were covered by verified tasks. The folder stays as history; an adjustment (below) may still append tasks.
+5. When the loop ends with no runnable todos left, run **Merge into feature knowledge**. If `specs/plans/NNN-slug/todo-adjustments.md` is missing, copy [specs/plans/_template/todo-adjustments.md](../../../specs/plans/_template/todo-adjustments.md) into the plan folder. Do not overwrite a file that is already there. Then report that the queue finished (list any remaining `blocked`) and name `todo-adjustments.md`. Confirm IMPLEMENTATION **Exit criteria** were covered by verified tasks. The folder stays as history; an adjustment (below) may still append tasks.
 
 If implementation reveals a SPEC or IMPLEMENTATION problem during `do`: write **Proposed spec delta** or **Proposed implementation delta** in `progress.md`, set task `blocked` if needed, and ask the human. Do not edit approved SPEC/IMPLEMENTATION on that path unless instructed. Finished-plan **Adjustment** and a human `/enhance-and-fixbug` checkbox are that instruction; they are not this mid-flight path.
 
@@ -163,15 +164,14 @@ When a plan queue has no remaining runnable todos (all `verified`, or finished w
 
 1. Identify target feature pack folder(s) from Affected features / code touched (the folder that contains each `SPEC.md`).
 2. **Update** living `SPEC.md` ACs / scope / notes if product behavior changed (agent merge — do this; do not only propose unless conflict with human-owned contracts). When product behavior/ACs/flows change, **bump** living SPEC frontmatter `version:` (semver: PATCH clarify; MINOR additive/changed behavior; MAJOR breaking reshape). Skip bump for formatting-only. Record the bump in `change-log.json` `spec_impact`. See `/create-spec` living SPEC version rules.
-3. **Update** living `IMPLEMENTATION.md` when entry/widget/test paths moved or new primary surfaces appeared; append navigation/lookalike lessons under `experience.md` `## Source discovery` when useful. Record path/map changes in `impl_impact` when the SPEC is unchanged.
+3. **Update** living `IMPLEMENTATION.md` when entry/component/test paths moved or new primary surfaces appeared; append navigation/lookalike lessons under `experience.md` `## Source discovery` when useful. Record path/map changes in `impl_impact` when the SPEC is unchanged.
 4. **Append** to feature `experience.md` (or `common-experience.md` if cross-cutting) only if a lesson would help a future agent.
 5. Leave `specs/plans/NNN-slug/` in place as history (do not delete). Do not write `applied-fixes-and-improvements.md`.
 6. **Feature knowledge skill** — only when every task is `verified`. Skip when the queue stopped with non-runnable `blocked` tasks. `<leaf>` is the folder that contains `SPEC.md`. If `.agents/skills/feature-<leaf>/SKILL.md` is missing, copy [`.agents/skill-templates/feature-<leaf>/SKILL.md`](../skill-templates/feature-<leaf>/SKILL.md) there. Replace `<leaf>` with that slug. Fill the title, the description (feature name and pack path), and the four load paths under that pack (`<pack>`). If the skill file already exists, leave it. If two packs share the same leaf name, stop and ask. Do not create this skill on path, respec, or a blocked stop.
 
 ## Anti-patterns
 
-- Do not call CreatePlan or write under `~/.cursor/plans/` for new product plans
-- Do not write a parallel `.cursor/plans/{slug}.plan.md`
+- Do not call CreatePlan for new product plans
 - Do not invent scope beyond SPEC + IMPLEMENTATION implied work
 - Do not invent an adjustment from the chat when `todo-adjustments.md` is only the note. Do not overwrite asks already written in that file
 - Do not list harness skills under **Guidance skills**, and do not load a skill on `do` that the section does not name

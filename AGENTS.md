@@ -19,11 +19,12 @@ against [ARCHITECTURE.md](ARCHITECTURE.md) and `specs/contracts/*`. First-time p
 | `specs/features/` | Living feature packs. A pack is the folder with `SPEC.md`: `specs/features/<name>/` or `specs/features/<group>/<name>/` (`SPEC.md`, `IMPLEMENTATION.md`, `change-log.json`, `experience.md`). The group folder has no `SPEC.md`. |
 | `specs/contracts/` | DoD, test tiers, UI, layers, domain |
 | `specs/fixes-and-enhancements/` | Bug / enhance checklists |
+| `design/` | Docs for `/ui-design` (`README.md`, `_template/design-notes.md`). The workspace itself comes from the tech pack (e.g. Flutter `lib/design/`) |
 | `docs/` | Human background (WORKFLOW, …) |
 | `scripts/` | `init.sh`, `verify.sh` |
 | `qc_test/` | QC campaign history (`/qc-test` only). Mirrors the pack: `qc_test/<name>/` or `qc_test/<group>/<name>/`. |
 | `artifacts/proofs/` | Screenshots / verify logs |
-| `.cursor/rules/` | Always-on harness rules |
+| `.agents/rules/` | Always-on rules (source of truth; `.cursor/rules` and `.claude/rules` are symlinks) |
 | `.agents/skills/` | Workflow + `feature-<name>` (Cursor loads when needed) |
 | `.agents/skill-templates/feature-<leaf>/SKILL.md` | Template for a feature knowledge skill. Not loaded by Cursor. Copied to `.agents/skills/feature-<leaf>/` when a spec-implementer queue is fully verified |
 
@@ -31,6 +32,7 @@ against [ARCHITECTURE.md](ARCHITECTURE.md) and `specs/contracts/*`. First-time p
 
 Humans + agents develop in this loop (detail: [docs/WORKFLOW.md](docs/WORKFLOW.md)):
 
+0. **UI design (optional, first step)** — `/ui-design` designs screens and keeps the design notes (intent, behavior, changes). Standalone: no other skill reads it. After the design is approved, `/ui-design update-prd` updates the PRD feature doc.
 1. **Intent** — write `specs/todo-plan.md`
 2. **Product SPEC** — `/create-spec draft` writes `specs/features/<name>/SPEC.md` → human sets `status: approved`
 3. **Implementation plan** — `/spec-implementer specs/features/<name>/SPEC.md` writes living IMPLEMENTATION + a plan queue → human approves IMPLEMENTATION
@@ -71,12 +73,14 @@ Cross-cutting: `specs/features/common-experience.md`. Ignore `specs/_old/`.
 
 ## Rules
 
-Always-on: `.cursor/rules/` (harness core, session load map, contract pointers).
+Always-on: `.agents/rules/` (harness core, session load map, contract pointers).
 
 1. **WIP = 1** — one `tasks_tracking.json` task (or one enhance checkbox) at a time.
 2. **Human-owned** — do not edit ARCHITECTURE, contracts, or approved SPEC/IMPLEMENTATION unless instructed. A finished-plan `todo-adjustments.md` ask and an `/enhance-and-fixbug` checkbox that changes product behavior count as that instruction.
 3. **Minimal diff** — only files required for the active task.
 4. **No unverified claims** — `"verified"` / done only after DoD (`scripts/verify.sh` + proofs when required).
+5. **Rules & skills live in `.agents/`** — edit only `.agents/rules/` and `.agents/skills/`. `.cursor/` and `.claude/` are symlinks to them; never add or edit files there directly.
+6. **Follow-ups go to `todo.md`** — open decisions and deferred work from implementing go in the feature pack's `todo.md` as `- [ ]` bullets, not only in chat. See `.agents/rules/harness-core.md`.
 
 ## Git & safety
 

@@ -20,6 +20,9 @@ Every pack under `.agents/skills/tech-spec-packs/<pack-id>/` (except meta skills
     verify.sh
   skills/                  # stack-specific agent skills only (not feature-*)
   base-project/            # portable app tree (base shell + one template feature)
+                           #   + optional design workspace shell (no features). Its path is set by
+                           #   the stack: root design/ (React) or lib/design/ (Flutter); record it
+                           #   in SKILL.md
 ```
 
 **Pack = `base-project/` + PACK_STRUCTURE meta files** (ARCHITECTURE, contracts, scripts,
@@ -38,6 +41,9 @@ invariants, product-only schedule/goal rules). Same writing style as harness
    `specs/contracts/` / `scripts/`.
 3. Copy pack `common-experience.md` → `specs/features/common-experience.md` (overwrite).
 4. Leave `skills/` under the pack path.
-5. Never overwrite harness-owned files from `base-project/` (`AGENTS.md`, starter
+5. Design docs: if the root has no `design/README.md`, copy harness `design/README.md` and
+   `design/_template/` from the base spec repo (never overwrite). The pack's `base-project/design/`
+   shell is copied with the rest of `base-project/`.
+6. Never overwrite harness-owned files from `base-project/` (`AGENTS.md`, starter
    `README.md`, `docs/`, product `specs/` except the overlays above, `.agents/`, `.cursor/`,
    `qc_test/`, `artifacts/`).

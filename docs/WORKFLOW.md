@@ -9,6 +9,7 @@ Short how-to. Agent index: [AGENTS.md](../AGENTS.md). First-init / tech packs: [
 | Artifact | Owner | Agents may |
 | --- | --- | --- |
 | `specs/todo-plan.md` | Human | Read; clear after successful `/create-spec draft` or `/implementer` |
+| `specs/todo-concerns.md` | Human | Read; add concerns noticed while working. Move an item to `fixes-and-enhancements/` or a plan adjustment when it is ready; do not implement from it directly |
 | `specs/plans/NNN-slug/todo-adjustments.md` | Human writes asks | Create the note when the queue finishes; clear it back to the note after a successful adjust |
 | Living `specs/features/<name>/SPEC.md` while `draft` | Agent drafts, human reviews | Rewrite via `/create-spec draft\|respec` |
 | Living SPEC when `approved` | Human | Edit when explicitly instructed, including a finished-plan adjust or an `/enhance-and-fixbug` checkbox that changes product behavior. Mid-flight: propose a delta in `progress.md` |
@@ -34,6 +35,17 @@ A feature pack is the folder that contains `SPEC.md`. Default is `specs/features
 Product SPECs can be drafted before a tech pack; do not run `do` until a pack is plugged in (see README).
 
 When the screen already exists, `/mirror-spec` writes the living SPEC from that behavior and stops for approval. After the SPEC is approved, it writes a reference-match IMPLEMENTATION and plan queue and stops again. Guidance skills are the guideline skills that match the surfaces that plan will touch. It does not edit app source unless you say to approve the implementation and finish.
+
+## 2a. UI design (`/ui-design`, optional, first step)
+
+Design comes before the SPEC. Flow: draft the PRD feature → `/ui-design` → look at the UI, adjust → once you are happy, `/ui-design update-prd` → the PRD feature doc now matches the design → write or update the SPEC later (`/create-spec`, `/implementer`).
+
+- `/ui-design <description>` designs from a description.
+- `/ui-design @docs/PRD/<actor>/<feature>.md [notes]` designs a new feature from its PRD draft.
+- `/ui-design @<SPEC.md> [notes]` changes an existing feature. The agent also reads its IMPLEMENTATION, experience, and prior design notes.
+- `/ui-design update-prd @<design-notes or PRD>` is run only when you say the design is okay. It shows the delta, then writes the design decisions into the PRD.
+
+Each iteration updates the feature's `design-notes.md` (feature intent, screens and states, behavior, notes and decisions, changes, PRD/SPEC impact, integration), so the information stays beside the UI code. The skill is standalone: `/create-spec`, `/spec-implementer`, `/implementer`, and `/mirror-spec` do not read it, and you point them at the notes yourself. Where the workspace lives and how it runs comes from the tech pack's `skills/ui-design/` (for `nestjs-react`, the React project in `design/`; a Flutter pack would use `lib/design/`).
 
 ## 3. Common change (`/implementer`)
 

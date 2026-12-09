@@ -38,6 +38,7 @@ Copies `base-project/*` → harness root, then overlays `ARCHITECTURE.md`,
 | `qc-mindset-mobile-ui-ux` | Mobile UI/UX QC audit |
 | `shadcn-ui-flutter` | Adding/extending shadcn-style shared widgets |
 | `prepare-release` | Store screenshots / release graphics |
+| `flutter-fix-and-verify` | QC lessons; tiers, devices, Mobile MCP, proof, strings, commands are in `contracts/test-tiers.md` |
 
 Path: `.agents/skills/tech-spec-packs/flutter-getx/skills/<name>/`
 

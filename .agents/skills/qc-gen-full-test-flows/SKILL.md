@@ -4,8 +4,8 @@ description: >
   Spawn a senior-QC sub-agent that reads APP-SPEC.md (whole-app context) plus an
   abstract feature SPEC.md and optional prior qc_test
   test-flows.md history, then returns stronger integration test flows (primary
-  journey, side variants, intercept, overflow). No IMPLEMENTATION, app source tree (per ARCHITECTURE), ARCH,
-  or top-level integration_test/*.dart. Used by /spec-implementer when planning
+  journey, side variants, intercept, overflow). No IMPLEMENTATION, the app source tree, ARCH,
+  or top-level stable regression test files. Used by /spec-implementer when planning
   and by /qc-test before execute&fix;
   may be invoked standalone with a feature SPEC path. Does not execute tests.
 disable-model-invocation: true
@@ -13,7 +13,7 @@ disable-model-invocation: true
 
 # QC gen full test flows
 
-Generate **integration / real-user test flows** from product SPECs (+ prior QC campaign flows when present). Does **not** write unit/widget plans (that is `/spec-implementer`). Does **not** run the app or fix bugs.
+Generate **integration / real-user test flows** from product SPECs (+ prior QC campaign flows when present). Does **not** write unit/component plans (that is `/spec-implementer`). Does **not** run the app or fix bugs.
 
 **Before spawning the QC sub-agent:** main agent must Read the active tech pack’s UI/UX mindset skill (e.g. `tech-spec-packs/<pack>/skills/qc-mindset-*/SKILL.md`) when present for UI/UX mindset (clipping/overflow, legibility, gesture/scroll, interactive controls). Paste that mindset into the sub-agent prompt. SPEC ACs + Flow quality still win for scope — use the mindset to enrich expects on **touched** UI (long labels, drag/scroll, secondary actions), not to invent screens or a full every-control audit outside the feature SPEC.
 
@@ -43,9 +43,9 @@ Campaign history layout: [qc_test/README.md](../../../qc_test/README.md) (load w
 
 ## Hard isolation
 
-1. **Context = APP-SPEC + feature SPEC + prior `test-flows.md` only** (when history exists). Pass those contents (or instruct the sub-agent to Read **only** those paths). Do **not** attach `IMPLEMENTATION.md`, `app source tree (per ARCHITECTURE)`, `ARCHITECTURE.md`, feature experience packs, `common-experience.md`, **top-level stable regression suites (per ARCHITECTURE / tech pack)**, prior `plan.md`, or prior campaign `integration_test.dart`.
+1. **Context = APP-SPEC + feature SPEC + prior `test-flows.md` only** (when history exists). Pass those contents (or instruct the sub-agent to Read **only** those paths). Do **not** attach `IMPLEMENTATION.md`, `the app source tree`, `ARCHITECTURE.md`, feature experience packs, `common-experience.md`, **the stable regression suites**, prior `plan.md`, or prior campaign test file.
 2. Sub-agent persona: **senior QC** + UI/UX mindset from the active tech pack’s UI/UX mindset skill (e.g. `tech-spec-packs/<pack>/skills/qc-mindset-*/SKILL.md`) when present, testing as a user would from the SPECs (+ prior campaign flows).
-3. Sub-agent must **not** invent controller/widget/file names. Prefer SPEC language (screens, flows, entities, ACs). No Dart / finders / `RenderFlex` API jargon in the output — product-language expects only.
+3. Sub-agent must **not** invent component/service/file names. Prefer SPEC language (screens, flows, entities, ACs). No framework code, selectors/finders, or API jargon in the output — product-language expects only.
 4. Main agent may **not** “helpfully” enrich the QC prompt with codebase hints. Exception: paste **pack UI/UX mindset** (UI/UX only — not stack testing skill examples / codebase).
 5. **Authority:** Feature SPEC ACs and flows win for the feature under test. APP-SPEC supplies vocabulary, shell navigation, and cross-feature handoffs — do not invent scope that appears in neither file. Prior flows are coverage memory — do not weaken them; go deeper or elsewhere. UI/UX mindset sharpens expects; it does not expand product scope.
 
@@ -76,11 +76,11 @@ Use the Task / sub-agent tool with a prompt that:
 Same shape as [Integration journeys](../../../specs/contracts/test-tiers.md#integration-journeys) — **generate only**, do not execute (execution belongs to [`/qc-test`](../qc-test/SKILL.md)):
 
 1. **Primary journey (≥1)** — real-user path with **complex, realistic data** (nested/multi-item/multi-day/long labels where the SPEC allows — not one empty row). Mid-journey mutations users actually do. Assert **UI + model**. Natural exit from the SPEC.
-2. **Helpers** — name reusable steps for **this** domain (`createParent(…)`, `assertItemVisible`, …) as _conceptual_ steps; no Dart.
+2. **Helpers** — name reusable steps for **this** domain (`createParent(…)`, `assertItemVisible`, …) as _conceptual_ steps; no code.
 3. **Side variants** — same journey with divergences (re-do after edits/deletes, alternate paths). Do not ship only thin one-action cases.
 4. **Intercept** — when the journey hands off to another feature/surface named in the feature SPEC or APP-SPEC, deep-check matching names/fields/hierarchy for **that** handoff only.
 5. At least one **long-string / overflow** expectation on touched UI when lists/titles exist (align with pack UI/UX mindset zero-clipping / legibility).
-6. When the journey uses drag, scroll, sheets, or secondary controls named by the SPEC, include brief expects from the UI/UX mindset (gesture completeness, scroll clears chrome, controls tappable / double-tap safe) — product language, not Flutter APIs.
+6. When the journey uses drag, scroll, sheets, or secondary controls named by the SPEC, include brief expects from the UI/UX mindset (gesture completeness, scroll clears chrome, controls tappable / double-tap safe) — product language, not framework APIs.
 7. Cover **most common** user flows from feature SPEC User Flows + ACs — not every edge. Use APP-SPEC for realistic entry/prerequisites. Edge cases in SPEC may appear as brief expects inside a journey when critical.
 8. Map each flow to **AC-ids** it asserts (feature SPEC ids).
 
@@ -130,7 +130,7 @@ prior_runs: <paths or none>
 
 ## Out of scope for IT (notes for implementer)
 
-- <edges better as unit/widget, if obvious from SPEC only>
+- <edges better as unit/component, if obvious from SPEC only>
 ```
 
 Omit “What’s new / Carried” sections when there is no prior history.
@@ -139,11 +139,11 @@ Omit “What’s new / Carried” sections when there is no prior history.
 
 - Skipping Read of the active tech pack’s UI/UX mindset skill (e.g. `tech-spec-packs/<pack>/skills/qc-mindset-*/SKILL.md`) when present before spawn
 - Omitting `specs/APP-SPEC.md` from the QC context
-- Reading or citing `app source tree (per ARCHITECTURE)`, IMPLEMENTATION, `docs/PRD/`, or top-level stable regression suites (per ARCHITECTURE / tech pack)
-- Feeding prior `plan.md` or dart into the QC sub-agent
+- Reading or citing `the app source tree`, IMPLEMENTATION, `docs/PRD/`, or the stable regression suites
+- Feeding prior `plan.md` or campaign test code into the QC sub-agent
 - Only happy-path / empty fixtures
 - Near-duplicate of a prior campaign when history was provided
 - Many thin one-action flows as the only coverage
 - Inventing product scope beyond APP-SPEC + feature SPEC (including forcing a full every-control UI audit the SPEC never requires)
 - Executing tests, writing `tasks_tracking.json`, or marking tasks verified
-- Writing Dart / Flutter finder code in the output
+- Writing framework test code / selectors in the output

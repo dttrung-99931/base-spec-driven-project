@@ -63,6 +63,12 @@ Schema: [../PACK_STRUCTURE.md](../PACK_STRUCTURE.md).
   services/models and a minimal shell that can open that feature)
 - Template-related unit / widget / integration tests that still apply after the strip
 - Source `.gitignore`, `.fvmrc` (or stack pin), and similar portable tooling files
+- **Design workspace shell** when the source has one, at the path the stack uses: root `design/`
+  for a React web app (config, `package.json`, `src/App.tsx`, `main.tsx`, `index.css`), or
+  `lib/design/` for Flutter (its shell files). Copy it into `base-project/` at that same relative
+  path. Shell only: no feature folders (`design/src/features/*`, `lib/design/<feature>/`), no
+  `design-notes.md`, no product screens. Tech-specified, so it lives in the pack, not in the
+  harness docs.
 
 ### PACK_STRUCTURE meta
 
@@ -79,9 +85,10 @@ Schema: [../PACK_STRUCTURE.md](../PACK_STRUCTURE.md).
 - Other product features (screens/controllers not required by the template)
 - Source product `specs/` trees (living feature SPECs, plans, fix todos); **except** reading
   `common-experience.md` to **filter** general lessons into the pack file
-- QC campaign product history; release/demo seeds; `lib/design/`
+- QC campaign product history; release/demo seeds; product feature folders under any design
+  workspace (`design/src/features/*`, `lib/design/<feature>/`); `design-notes.md` files
 - `feature-*` skills; harness-core workflow skills (`create-spec`, `mirror-spec`, `spec-implementer`,
-  `implementer`, `qc-*`, `enhance-and-fixbug`, `test-proof`)
+  `implementer`, `qc-*`, `enhance-and-fixbug`, `test-proof`, `ui-design`)
 - **`e2e-testing`** when extracting from Flutter apps (unless the user explicitly asks)
 - Gitignored / build artifacts; `.git`; machine-local paths
 
@@ -92,13 +99,16 @@ Schema: [../PACK_STRUCTURE.md](../PACK_STRUCTURE.md).
 2. **Discover** — open source `AGENTS.md`, `ARCHITECTURE.md`, README, `scripts/init.sh` /
    `verify.sh`, and relevant contract *concepts* (read for understanding only). Also read
    source `specs/features/common-experience.md` (if present) and mark which bullets are
-   **stack-general** vs **product-domain**. Note stack tags, layer rules, verify/IT recipes.
+   **stack-general** vs **product-domain**. Note stack tags, layer rules, verify/IT recipes. Note
+   where the stack keeps its design workspace, if any: root `design/` for a React web app,
+   `lib/design/` for Flutter, or none.
 3. Create `out/<pack-id>/` with `contracts/`, `scripts/`, `skills/`, `base-project/`.
 4. **Extract `base-project/`**
    - From source git: list tracked files (`git -C <source> ls-files`).
    - Copy allowed paths into `base-project/` (platforms, pubspec, lib core/config/shared,
      template feature, minimal shell, needed tests/assets/tooling).
-   - Remove or never copy other `lib/features/*`, design/release/demo trees, product specs.
+   - Remove or never copy other `lib/features/*`, release/demo trees, product specs. Copy a
+     design shell only as described under Include.
    - Wire a **minimal shell entry** that opens the template feature; stub or thin-wire only
      hard deps the template needs to compile/run as a demo.
    - Anonymize package/display names when the source product name would leak into a
@@ -110,10 +120,16 @@ Schema: [../PACK_STRUCTURE.md](../PACK_STRUCTURE.md).
    - Write pack **`common-experience.md`**: header + **only** general/stack bullets from
      source (rewrite wording if needed to drop product-only framing). Omit domain-only notes.
    - Copy allowed stack skills → `skills/<skill-name>/`.
+   - Record the design workspace path in `SKILL.md` and `MANIFEST.md` (`design/`, `lib/design/`,
+     or `none`).
+   - If the pack has a design shell: write `skills/ui-design/SKILL.md` with the stack half of
+     `/ui-design` (workspace path, run/build commands, shared-UI rules, how a feature moves
+     into the app). The workflow half is the harness skill `.agents/skills/ui-design/`; do not copy it.
    - Write `SKILL.md` (stack summary, skill index, when to load each skill, verify/IT recipes).
    - Write `MANIFEST.md` (pack id, stack tags, anonymized source kind, date, template
      feature, include/exclude — note common-experience filter — no machine-local paths).
-6. **Sanity-check** — no gitignored junk under `base-project/`; only template (+ deps) under
+6. **Sanity-check** — no gitignored junk under `base-project/`; no design feature folders or
+   `design-notes.md` under the design shell; only template (+ deps) under
    features; no `/Users/...` paths; no source product SPEC trees; `common-experience.md` has
    no product-domain-only lessons; `e2e-testing` absent unless requested.
 7. **Handoff** — pack path + remind user to `/use-tech-spec-pack <pack-id>` (plugs

@@ -36,6 +36,7 @@ Schema: [../PACK_STRUCTURE.md](../PACK_STRUCTURE.md).
    - `.cursor/`
    - `qc_test/`
    - `artifacts/`
+   - `design/README.md` and `design/_template/` (harness design docs; see step 4, last bullet)
 4. **Stack overlays:**
    - Copy `<pack>/ARCHITECTURE.md` → project root `ARCHITECTURE.md` (overwrite stub).
    - Copy `<pack>/contracts/*` → `specs/contracts/` (overwrite matching files). Leave
@@ -45,6 +46,13 @@ Schema: [../PACK_STRUCTURE.md](../PACK_STRUCTURE.md).
      PACK_STRUCTURE `scripts/` over any `scripts/` that came from `base-project/`.
    - Copy `<pack>/common-experience.md` → `specs/features/common-experience.md` (overwrite).
      If the pack omits the file, leave the harness stub untouched and note in the handoff.
+   - **Design docs:** the pack's `base-project/design/` (if present) is the stack's design
+     workspace shell (at the path the pack's `SKILL.md` records: root `design/` or `lib/design/`)
+     and is copied with step 2. Harness docs `design/README.md` and `design/_template/` stay at the
+     repo root for every stack and are not in the pack: if `design/README.md` is missing at the root,
+     copy `design/README.md` and `design/_template/` from the base spec repo's `design/`
+     (sibling `../base-spec-driven-project/design/`). Never overwrite an existing file. If that
+     folder is not found, note in the handoff that the design docs must be copied by hand.
 5. Do **not** copy or symlink `skills/` into `.agents/skills/` root — agents load from the
    pack path (see pack `SKILL.md` / ARCHITECTURE).
 6. Handoff: pack plugged (incl. common-experience); suggest `bash scripts/init.sh`;

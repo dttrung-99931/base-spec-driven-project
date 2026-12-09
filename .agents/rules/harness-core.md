@@ -10,6 +10,7 @@ alwaysApply: true
 3. **Minimal diff:** Only files required for the active task. No drive-by refactors or new packages without asking.
 4. **No unverified claims:** Do not mark `"verified"` / done until [definition-of-done.md](specs/contracts/definition-of-done.md) is met (`scripts/verify.sh` green + proofs Read when required). Use the `/test-proof` skill.
 5. **Change log:** After a finished unit of work that affects a feature, append to that feature pack’s `change-log.json` (beside its `SPEC.md`; flat `specs/features/<feature>/` or grouped `specs/features/<group>/<feature>/`). Choose `type` by **intent**, not only by skill:
+6. **Follow-ups to `todo.md`:** Open decisions and deferred work found while implementing go in the feature pack's `todo.md` as `- [ ]` bullets (create the file if missing), not only in chat or `experience.md`. Tick a bullet only when it is done and verified.
    - `feature-impl` — `/spec-implementer` shipping from a feature plan
    - `update` — `/implementer`, **or** an enhance / desired-new-behavior item from `/enhance-and-fixbug` (or a direct prompt enhance)
    - `bugfix` — correcting broken/incorrect behavior via `/enhance-and-fixbug`, QC fail-fix, or a direct prompt bug fix
@@ -25,6 +26,7 @@ alwaysApply: true
 | QC IT flows from SPEC only | `/qc-gen-full-test-flows` (also called by `/spec-implementer`) |
 | Bug / enhance checkbox list | `/enhance-and-fixbug` |
 | Verify + screenshot proof | `/test-proof` |
+| UI design + feature design notes (first step, standalone) | `/ui-design` → human approves the design → `/ui-design update-prd` → SPEC later |
 | Full feature/flow QC test&fix | `/qc-test` (flows via `/qc-gen-full-test-flows`; history under `qc_test/`) |
 
 Living feature overview: the pack folder that contains `SPEC.md` (`specs/features/<name>/` or `specs/features/<group>/<name>/`). QC campaigns mirror the pack (`qc_test/<name>/` or `qc_test/<group>/<name>/`; see `qc_test/README.md` — load only for `/qc-test`). Ignore `specs/_old/`. Human guide: [docs/WORKFLOW.md](docs/WORKFLOW.md). Index: [AGENTS.md](AGENTS.md). First-init tech packs: [README.md](README.md).

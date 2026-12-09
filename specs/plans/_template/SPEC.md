@@ -7,7 +7,7 @@ source: specs/todo-plan.md
 
 # Feature Spec: <Feature Title>
 
-Product-only. **Zero** Dart / Flutter widgets / GetX / Hive / storage libraries. Describe *what* and *why*, never *how* it is coded. Framework types → generics (`String (Nullable)`, `ISO-8601 Timestamp`).
+Product-only. **Zero** framework / UI-library / state / storage library names. Describe *what* and *why*, never *how* it is coded. Framework types → generics (`String (Nullable)`, `ISO-8601 Timestamp`).
 
 Codebase map, implied work, and test tasks belong in `IMPLEMENTATION.md` (via `/spec-implementer`).
 

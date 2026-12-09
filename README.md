@@ -20,7 +20,7 @@ scripts/            init + verify (stubs until /use-tech-spec-pack)
 qc_test/            QC campaign history
 artifacts/proofs/
 .agents/skills/     workflow skills + tech-spec-packs/
-.cursor/rules/      always-on harness rules
+.agents/rules/      always-on rules (.cursor/ and .claude/ symlink to .agents/)
 ```
 
 ## Quick start

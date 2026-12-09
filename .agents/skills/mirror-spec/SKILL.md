@@ -54,4 +54,4 @@ Stop. Do not edit the app source tree. Do not run `/spec-implementer do` unless 
 - Do not set IMPLEMENTATION `status: approved` unless the user says to
 - Do not omit the Guidance skills section. An empty list is valid when no guideline skill fits
 - Do not load a guidance skill during the plan pass; listing it is enough until `do`
-- Do not write `.cursor/plans/{slug}.plan.md`
+- Do not call CreatePlan or write a parallel plan file
