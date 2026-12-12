@@ -27,6 +27,7 @@ alwaysApply: true
 | Bug / enhance checkbox list | `/enhance-and-fixbug` |
 | Verify + screenshot proof | `/test-proof` |
 | UI design + feature design notes (first step, standalone) | `/ui-design` → human approves the design → `/ui-design update-prd` → SPEC later |
+| Test the user's manual / IDE edits (uncommitted) | `/test-manual-changes` |
 | Full feature/flow QC test&fix | `/qc-test` (flows via `/qc-gen-full-test-flows`; history under `qc_test/`) |
 
 Living feature overview: the pack folder that contains `SPEC.md` (`specs/features/<name>/` or `specs/features/<group>/<name>/`). QC campaigns mirror the pack (`qc_test/<name>/` or `qc_test/<group>/<name>/`; see `qc_test/README.md` — load only for `/qc-test`). Ignore `specs/_old/`. Human guide: [docs/WORKFLOW.md](docs/WORKFLOW.md). Index: [AGENTS.md](AGENTS.md). First-init tech packs: [README.md](README.md).

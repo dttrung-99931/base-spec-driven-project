@@ -15,7 +15,7 @@
 - Authored `ARCHITECTURE.md` + `contracts/*` (PACK_STRUCTURE schema; not a dump of source product specs)
 - Authored pack `scripts/init.sh`, `verify.sh`
 - Authored `common-experience.md` — **stack-general** lessons only (filtered from source common-experience; no product-domain notes)
-- Stack skills: flutter-comprehensive-test-skill, flutter-testing-skill, clean-ui-ux, qc-mindset-mobile-ui-ux, shadcn-ui-flutter, prepare-release, ui-design
+- Stack skills: flutter-comprehensive-test-skill, flutter-testing-skill, clean-ui-ux, qc-mindset-mobile-ui-ux, shadcn-ui-flutter, prepare-release (versioned release workflow), ui-design, test-manual-changes, flutter-web-drive, flutter-ui-design
 - Design shell: `base-project/lib/design/` (main, placeholder home, README) and `base-project/test/design/design_shell_overflow_test.dart`
 
 ## Excluded

@@ -1,6 +1,7 @@
 {
   "imgBack": "06-finish-task.png",
   "imgMain": "03-hour-calendar-adjust.png",
+  "logo": "../assets/icons/app_icon.png",
   "theme": {
     "primary": "#7C3AED",
     "accent": "#6366F1",

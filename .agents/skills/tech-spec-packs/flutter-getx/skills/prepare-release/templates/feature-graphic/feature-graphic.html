@@ -60,6 +60,17 @@
       background: color-mix(in srgb, var(--primary) 14%, transparent);
       border: 2px solid color-mix(in srgb, var(--primary) 40%, transparent);
     }
+    /* Optional logo (config.logo): drawn instead of the placeholder box.
+       Icon art usually has padding, so the box is larger than the 44px slot
+       and pulled back with a negative margin to keep the layout unchanged. */
+    .brand-mark.has-logo {
+      width: 64px;
+      height: 64px;
+      margin: -10px;
+      border: 0;
+      border-radius: 0;
+      background: center / contain no-repeat;
+    }
     .brand-name {
       font-weight: 800;
       font-size: 28px;
@@ -185,6 +196,12 @@
       document.getElementById('headline').textContent = p.get('headline') || 'Your headline';
       document.getElementById('sub').textContent =
         p.get('sub') || 'Short description of what the app does.';
+      const logo = p.get('logo');
+      if (logo) {
+        const mark = document.querySelector('.brand-mark');
+        mark.classList.add('has-logo');
+        mark.style.backgroundImage = 'url("' + logo + '")';
+      }
       const imgBack = p.get('imgBack') || '';
       const imgMain = p.get('imgMain') || '';
       if (imgBack) document.getElementById('imgBack').src = imgBack;

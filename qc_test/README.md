@@ -3,6 +3,8 @@
 Versioned integration **campaigns** for `/qc-test`. Load only when running `/qc-test`
 (or collecting prior flows for `/qc-gen-full-test-flows`).
 
+The campaign root is `qc_test/` unless the active tech pack names another. The `flutter-getx` pack uses `integration_test/qc_test/` because Flutter device tests must live under `integration_test/`.
+
 Campaign layout mirrors the feature pack (stack-neutral folder; stack tooling comes from the tech pack):
 
 ```text

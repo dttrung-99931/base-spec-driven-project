@@ -39,6 +39,9 @@ Copies `base-project/*` → harness root, then overlays `ARCHITECTURE.md`,
 | `shadcn-ui-flutter` | Adding/extending shadcn-style shared widgets |
 | `prepare-release` | Store screenshots / release graphics |
 | `ui-design` | `/ui-design`: the `lib/design/` sandbox, run and overflow-gate commands, porting |
+| `test-manual-changes` | `/test-manual-changes`: Flutter change-kind table, widget / unit / journey recipes, commands |
+| `flutter-web-drive` | Run the app or design sandbox in a browser (Playwright MCP) and drive Flutter web (fallback only) |
+| `flutter-ui-design` | Art direction, tokens, states and rendered proof for Flutter UI design (routes into `ui-design` for `/ui-design`) |
 | `flutter-fix-and-verify` | QC lessons; tiers, devices, Mobile MCP, proof, strings, commands are in `contracts/test-tiers.md` |
 
 Path: `.agents/skills/tech-spec-packs/flutter-getx/skills/<name>/`

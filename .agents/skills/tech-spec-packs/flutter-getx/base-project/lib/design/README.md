@@ -18,6 +18,8 @@ Workflow: the `/ui-design` skill (`.agents/skills/ui-design/`). Flutter rules: t
 fvm flutter run -t lib/design/main.dart -d <device-id>
 ```
 
+Check designs on an Android emulator or iOS simulator by default. Flutter web is a fallback only (see `flutter-web-drive`).
+
 ## Overflow gate (agents)
 
 After any design UI change:

@@ -56,6 +56,15 @@ One review, for a complex change to an existing feature or for repo work that is
 3. `/implementer do`. No new feature folder unless a feature changes. When it does, patch living IMPLEMENTATION (and SPEC + version when product ACs change) and append `change-log.json` (`type: update`).
 4. Adjust a finished plan: write the asks in that plan’s `todo-adjustments.md`, then tell the agent to adjust it. This can be a later chat. The agent reads that file and does not invent asks from the chat. If the file is only the note, it stops. One `ADJUSTMENTS.md` heading per concern; later tweaks on it append or update bullets and add a task. Update the living (and plan) SPEC / IMPLEMENTATION to match the ask, summarize the delta, then implement. `progress.md` points once at `ADJUSTMENTS.md`. Before `verified`, re-run `scripts/verify.sh` and the plan’s existing tests. Screenshot only when the adjustment is a big UI change or you asked for proof; the original UI queue still has one proof task. After a successful adjust, the inbox returns to the note.
 
+## 3a. Manual edits (`/test-manual-changes`)
+
+Use it after you edit the app by hand (IDE) and want those edits pinned by tests before you commit. The agent inventories the uncommitted diff, groups it into change units, writes the lowest-tier test that proves each one, runs coupled regression, and reports. It does not change your values and does not commit.
+
+```
+/test-manual-changes                 # all uncommitted changes
+/test-manual-changes <path> [...]    # only these files
+```
+
 ## 4. Bug / enhancement list
 
 Checklists in `specs/fixes-and-enhancements/<feature>/todo.md` or `todo-common.md`.
@@ -83,5 +92,10 @@ bash scripts/verify.sh --fast
 Exact stack gates come from the plugged-in tech pack’s scripts and contracts.
 
 ## 7. Folder map
+
+`docs/` is human background (this guide, the PRD, the technical design). `specs/` is agent harness material: contracts, feature packs, plans, fix checklists. Agents skim `docs/` for context, but follow `specs/contracts/` and `ARCHITECTURE.md`.
+
+After a fix or a plan merge, keep living docs in step: a changed entry point or test path updates the feature's `IMPLEMENTATION.md`; a recurring mistake or easy-to-miss behavior goes in `experience.md` (not a copy of an AC); finished work appends `change-log.json` by intent (`feature-impl`, `update`, `bugfix`).
+
 
 See [AGENTS.md — Directory map](../AGENTS.md#directory-map) and [README.md](../README.md).

@@ -79,15 +79,13 @@
       border-radius: 30px;
       overflow: hidden;
       background: #fff;
-      aspect-ratio: 9 / 19.5;
-      height: auto;
     }
     .phone-screen img {
       display: block;
       width: 100%;
-      height: 100%;
-      /* fill so bottom chrome (FAB) is not cropped */
-      object-fit: fill;
+      /* Natural aspect ratio: box follows the screenshot, so nothing is
+         stretched or cropped (bottom chrome / FAB stay intact). */
+      height: auto;
     }
   </style>
 </head>

@@ -35,6 +35,8 @@ fvm flutter test test/design/design_shell_overflow_test.dart # overflow gate; ru
 
 Do not rely on screenshots alone for overflow. A failing gate means the widget is not done.
 
+Run target: check designs on an **Android emulator / iOS simulator by default** (mobile layout, fonts and touch match the real app). Use a device already online; if none is, say so rather than falling back silently. Flutter web is a fallback only when the user asks or no device exists, because its rendering and input differ. Drive and screenshot the emulator with Mobile MCP.
+
 ## Rules
 
 1. Mock data only, inside the design folder. No Hive, no services, no controllers.

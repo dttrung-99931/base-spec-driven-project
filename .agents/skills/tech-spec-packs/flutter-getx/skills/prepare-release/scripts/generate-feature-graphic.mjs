@@ -126,6 +126,14 @@ async function main() {
     throw new Error('config must set imgBack and imgMain filenames');
   }
 
+  // Optional brand logo, path relative to the config file.
+  const logoPath = config.logo
+    ? path.resolve(path.dirname(opts.config), config.logo)
+    : null;
+  if (logoPath && !fs.existsSync(logoPath)) {
+    throw new Error(`config.logo not found: ${logoPath}`);
+  }
+
   const locales = localesFor(opts.locale, config);
   const { width, height } = sizeForStore('play', 'featureGraphic');
   const browser = pickBrowser();
@@ -134,6 +142,7 @@ async function main() {
     '/fg': FG_HTML_DIR,
     '/fonts': FONTS_DIR,
     '/screenshots': opts.screenshots,
+    ...(logoPath ? { '/logo': path.dirname(logoPath) } : {}),
   });
 
   // HTML links ../fonts/fonts.css → from /fg/feature-graphic.html resolves to /fonts/
@@ -164,6 +173,7 @@ async function main() {
         chips: (copy.chips || []).join('|'),
         imgBack: `/screenshots/${locale}/${imgBackFile}`,
         imgMain: `/screenshots/${locale}/${imgMainFile}`,
+        ...(logoPath ? { logo: `/logo/${path.basename(logoPath)}` } : {}),
         primary: theme.primary,
         accent: theme.accent,
         textDark: theme.textDark,

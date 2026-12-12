@@ -17,7 +17,7 @@ Skip lower levels when they are not needed: a flow-only bug may be integration o
 | ----------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | Unit/widget | `test/` (host, no `-d`)                                        | `fvm flutter test <file>`                                                                                                      |
 | Integration | `integration_test/`                                            | `fvm flutter test -d <device-id> integration_test/<file>.dart` or `bash scripts/verify.sh --integration <file> -d <device-id>` |
-| QC campaign | `qc_test/<feature>/v<version>/qc_test_N/integration_test.dart` | `fvm flutter test -d <device-id> <that file>` (must live under `qc_test/` so the plugin instruments the device)                |
+| QC campaign | `integration_test/qc_test/<feature>/v<version>/qc_test_N/integration_test.dart` | `fvm flutter test -d <device-id> <that file>` (must live under `integration_test/qc_test/` so the device test runner picks it up)                |
 
 Regression prefers `test/...` and top-level `integration_test/...` (plus the active QC campaign file). The sandbox may block Flutter: run with full permissions. Do not rely on multiple `--name` filters in one command.
 
@@ -25,7 +25,7 @@ Regression prefers `test/...` and top-level `integration_test/...` (plus the act
 
 | Token / device                  | Target              | If missing                                                                                                  |
 | ------------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `2` / `2a` / `android-emulator` | Android emulator    | Launch via `fvm flutter emulators` + `--launch <id>` (prefer phone AVD); stop only if no AVD / launch fails |
+| `2` / `2a` / `android-emulator` | Android emulator    | **Stop** and tell the user no emulator is online; the user starts one in their terminal (`fvm flutter emulators --launch <id>`, prefer phone AVD). Never launch one from the agent shell (the AVD is killed when that shell exits) |
 | `2ar` / `android-device`        | Real Android device | Stop; tell the user to connect a real device — never launch an emulator                                     |
 | `2m` / `macos`                  | macOS               | Stop if unavailable                                                                                         |
 | `2w` / `web`                    | Web (Chrome)        | Stop if unavailable                                                                                         |

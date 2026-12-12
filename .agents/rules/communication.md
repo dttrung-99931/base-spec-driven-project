@@ -6,6 +6,6 @@ alwaysApply: true
 # Communication
 
 - Keep answers brief. Overview first; the user will ask for details.
-- Short answer first, then details. For a bug fix: the cause, then the brief fix.
+- Short answer first, then brief details. For a bug fix: the cause, then the brief fix.
 - While working, say little. Give overviews, not step-by-step narration, to save output tokens.
 - Ask when requirements are unclear. Don't guess.
