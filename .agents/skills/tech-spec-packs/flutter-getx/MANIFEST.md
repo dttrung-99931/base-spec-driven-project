@@ -15,7 +15,8 @@
 - Authored `ARCHITECTURE.md` + `contracts/*` (PACK_STRUCTURE schema; not a dump of source product specs)
 - Authored pack `scripts/init.sh`, `verify.sh`
 - Authored `common-experience.md` — **stack-general** lessons only (filtered from source common-experience; no product-domain notes)
-- Stack skills: flutter-comprehensive-test-skill, flutter-testing-skill, clean-ui-ux, qc-mindset-mobile-ui-ux, shadcn-ui-flutter, prepare-release
+- Stack skills: flutter-comprehensive-test-skill, flutter-testing-skill, clean-ui-ux, qc-mindset-mobile-ui-ux, shadcn-ui-flutter, prepare-release, ui-design
+- Design shell: `base-project/lib/design/` (main, placeholder home, README) and `base-project/test/design/design_shell_overflow_test.dart`
 
 ## Excluded
 
@@ -23,7 +24,8 @@
 - Source product `specs/` (living SPECs, plans, fix todos), QC campaign history
 - Product-domain common-experience bullets (e.g. Daily goal span, working-weekday schedule pins)
 - `e2e-testing`, `feature-*` skills, harness-core workflow skills
-- `lib/design/`, release/demo seeds
+- Design: product feature folders under `lib/design/` and their `design-notes.md` (the shell `lib/design/main.dart`, placeholder home, and overflow test are included)
+- release/demo seeds
 - Gitignored / build artifacts (`.dart_tool`, `build`, `.git`)
 - Machine-local absolute paths
 

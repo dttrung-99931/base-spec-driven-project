@@ -45,7 +45,7 @@ Trailing text is the user's notes for this iteration ("make the SKU table denser
    - Show every state the feature needs: loading, empty, error, populated.
    - One screen per file; each file names its source (PRD/SPEC section) in a top comment.
 3. **Record** the design in the feature's `design-notes.md` on **every** iteration, not only at the end (format below). The code shows how it looks; the notes keep what the code cannot: why, how it behaves, what changed.
-4. **Show** the user how to see the result (the pack's run command; do not start a long-running server unless asked) and iterate on their feedback. Do not touch the PRD, `specs/`, or the app source while iterating.
+4. **Show and prove.** Tell the user how to see the result (the pack's run command), and iterate on their feedback. When the design work for this iteration is done, run the workspace (starting a server or emulator is fine), capture a proof screenshot of every screen and state built or changed, save them under `artifacts/proofs/design_<feature>/`, and Read each PNG to check it before reporting. List the screenshot paths in the reply. If screenshots cannot be captured, say why and what is missing. Do not touch the PRD, `specs/`, or the app source while iterating.
 5. **Update the PRD** only when the user says so (`update-prd`): show the delta, apply it to the PRD feature doc, mark those entries applied in the notes, and remind that the SPEC is a separate step.
 6. Never edit an approved SPEC or IMPLEMENTATION, `ARCHITECTURE.md`, or `specs/contracts/*`.
 
