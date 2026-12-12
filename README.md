@@ -20,7 +20,7 @@ scripts/            init + verify (stubs until /use-tech-spec-pack)
 qc_test/            QC campaign history
 artifacts/proofs/
 .agents/skills/     workflow skills + tech-spec-packs/
-.agents/rules/      always-on rules (.cursor/ and .claude/ symlink to .agents/)
+.agents/rules/      always-on rules as .md (.claude/rules symlinks here; .cursor/rules holds .mdc symlinks to each file)
 ```
 
 ## Quick start

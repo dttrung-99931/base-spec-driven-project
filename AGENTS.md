@@ -24,7 +24,7 @@ against [ARCHITECTURE.md](ARCHITECTURE.md) and `specs/contracts/*`. First-time p
 | `scripts/` | `init.sh`, `verify.sh` |
 | `qc_test/` | QC campaign history (`/qc-test` only). Mirrors the pack: `qc_test/<name>/` or `qc_test/<group>/<name>/`. |
 | `artifacts/proofs/` | Screenshots / verify logs |
-| `.agents/rules/` | Always-on rules (source of truth; `.cursor/rules` and `.claude/rules` are symlinks) |
+| `.agents/rules/` | Always-on rules, `.md` (source of truth). `.claude/rules` is a symlink to it; `.cursor/rules/` holds one `.mdc` symlink per rule file |
 | `.agents/skills/` | Workflow + `feature-<name>` (Cursor loads when needed) |
 | `.agents/skill-templates/feature-<leaf>/SKILL.md` | Template for a feature knowledge skill. Not loaded by Cursor. Copied to `.agents/skills/feature-<leaf>/` when a spec-implementer queue is fully verified |
 
@@ -80,7 +80,7 @@ Always-on: `.agents/rules/` (harness core, session load map, contract pointers).
 2. **Human-owned** — do not edit ARCHITECTURE, contracts, or approved SPEC/IMPLEMENTATION unless instructed. A finished-plan `todo-adjustments.md` ask and an `/enhance-and-fixbug` checkbox that changes product behavior count as that instruction.
 3. **Minimal diff** — only files required for the active task.
 4. **No unverified claims** — `"verified"` / done only after DoD (`scripts/verify.sh` + proofs when required).
-5. **Rules & skills live in `.agents/`** — edit only `.agents/rules/` and `.agents/skills/`. `.cursor/` and `.claude/` are symlinks to them; never add or edit files there directly.
+5. **Rules & skills live in `.agents/`** — edit only `.agents/rules/` and `.agents/skills/`. `.claude/rules` and `.claude/skills` are symlinks to them, and `.cursor/skills` is a symlink. `.cursor/rules/` holds only `<name>.mdc` symlinks to `.agents/rules/<name>.md`, one per rule file (`ln -s ../../.agents/rules/<name>.md .cursor/rules/<name>.mdc`). When you add a rule file, add its link too. Never write rule content under `.cursor/`.
 6. **Follow-ups go to `todo.md`** — open decisions and deferred work from implementing go in the feature pack's `todo.md` as `- [ ]` bullets, not only in chat. See `.agents/rules/harness-core.md`.
 
 ## Git & safety
