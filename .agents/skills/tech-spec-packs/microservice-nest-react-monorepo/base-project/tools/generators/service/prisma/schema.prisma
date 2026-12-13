@@ -1,0 +1,18 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("{{FEATURE_NAME}}_DATABASE_URL")
+}
+
+model {{FeatureName}} {
+  id          String   @id @default(uuid())
+  title       String
+  description String   @default("")
+  status      String   @default("open")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

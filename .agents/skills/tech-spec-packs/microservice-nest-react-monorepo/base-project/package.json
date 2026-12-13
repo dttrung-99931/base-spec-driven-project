@@ -1,0 +1,43 @@
+{
+  "name": "base-microservice-nestjs-project",
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "dev": "turbo run dev --ui=tui",
+    "design": "cd design && pnpm run dev",
+    "test": "turbo run test",
+    "test:int": "turbo run test:int",
+    "test:e2e": "turbo run test:e2e",
+    "gen:service": "tsx tools/generators/gen-service.ts",
+    "contracts:lint": "buf lint",
+    "contracts:breaking": "buf breaking --against '.git#branch=main'",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@bufbuild/buf": "^1.50.0",
+    "@nestjs/cli": "^11",
+    "@types/node": "^22.13.10",
+    "eslint": "^9.22.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^15.4.3",
+    "prettier": "^3.5.3",
+    "tsx": "^4.19.3",
+    "turbo": "^2.11.11",
+    "typescript": "^5.8.2"
+  },
+  "lint-staged": {
+    "*.{ts,js,mjs,cjs}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml}": [
+      "prettier --write"
+    ]
+  }
+}

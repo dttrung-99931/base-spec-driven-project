@@ -1,0 +1,17 @@
+{
+  "extends": "@packages/tsconfig/react.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "baseUrl": ".",
+    "paths": {
+      "#atoms/*": ["./src/atoms/*"],
+      "#lib/*": ["./src/lib/*"],
+      "#hooks/*": ["./src/hooks/*"]
+    },
+    "moduleResolution": "Bundler",
+    "resolvePackageJsonImports": true,
+    "skipLibCheck": true
+  },
+  "include": ["src"],
+  "exclude": ["node_modules", "dist"]
+}

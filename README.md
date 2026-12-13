@@ -74,6 +74,7 @@ Verify / init: [docs/WORKFLOW.md](docs/WORKFLOW.md).
 | Pack | Notes |
 | --- | --- |
 | `flutter-getx` | Flutter + GetX; see pack `MANIFEST.md` / `base-project/` |
+| `microservice-nest-react-monorepo` | NestJS microservices + React (Vite, Turborepo monorepo); see pack `MANIFEST.md` / `base-project/` |
 | _(more)_ | Extract or hand-author per schema below |
 
 - Schema: [.agents/skills/tech-spec-packs/PACK_STRUCTURE.md](.agents/skills/tech-spec-packs/PACK_STRUCTURE.md)

@@ -1,0 +1,7 @@
+@import '@packages/ui/global.css';
+
+html,
+body,
+#root {
+  min-height: 100%;
+}

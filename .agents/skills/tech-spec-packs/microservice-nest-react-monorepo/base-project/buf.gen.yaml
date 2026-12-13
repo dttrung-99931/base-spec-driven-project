@@ -1,0 +1,12 @@
+version: v2
+plugins:
+  - local: protoc-gen-ts_proto
+    out: packages/contracts/generated
+    opt:
+      - esModuleInterop=true
+      - outputServices=grpc-js
+      - env=node
+      - useExactTypes=false
+      - nestJs=true
+      - addGrpcMetadata=true
+      - exportCommonSymbols=false

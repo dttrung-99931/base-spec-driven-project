@@ -1,0 +1,32 @@
+{
+  "name": "design-workspace",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview",
+    "dev:all": "turbo run dev",
+    "build:all": "turbo run build",
+    "typecheck:all": "turbo run typecheck"
+  },
+  "dependencies": {
+    "@packages/ui": "file:../packages/ui",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.14",
+    "@types/node": "^22.13.10",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.0.14",
+    "turbo": "^2.11.11",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.1"
+  }
+}

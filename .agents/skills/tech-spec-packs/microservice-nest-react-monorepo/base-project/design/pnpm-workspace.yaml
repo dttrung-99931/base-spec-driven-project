@@ -1,0 +1,3 @@
+# Makes design/ its own pnpm and Turborepo root, so it is not part of the repo workspace (apps/*, packages/*, tools/*).
+packages:
+  - 'apps/*'

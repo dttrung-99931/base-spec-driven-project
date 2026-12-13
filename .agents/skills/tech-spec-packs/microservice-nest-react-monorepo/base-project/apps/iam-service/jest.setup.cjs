@@ -1,0 +1,10 @@
+process.env.NODE_ENV ??= 'test';
+process.env.IAM_DATABASE_URL ??= 'postgresql://iam:iam@localhost:5432/iam?schema=public';
+process.env.REDIS_URL ??= 'redis://localhost:6379';
+process.env.IAM_GRPC_HOST ??= '127.0.0.1';
+process.env.IAM_GRPC_PORT ??= '50051';
+process.env.IAM_HTTP_PORT ??= '3001';
+process.env.JWT_SECRET ??= 'test-jwt-secret-key!!';
+process.env.JWT_EXPIRES_IN ??= '7d';
+process.env.ADMIN_EMAIL ??= 'admin@example.com';
+process.env.ADMIN_PASSWORD ??= 'admin123';

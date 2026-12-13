@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres-iam:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: iam
+          POSTGRES_PASSWORD: iam
+          POSTGRES_DB: iam
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U iam -d iam"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      postgres-merchant:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: merchant
+          POSTGRES_PASSWORD: merchant
+          POSTGRES_DB: merchant
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U merchant -d merchant"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm turbo run lint
+
+      - name: Typecheck
+        run: pnpm turbo run typecheck
+
+      - name: Unit tests
+        run: pnpm turbo run test
+
+      - name: Contract lint
+        run: pnpm contracts:lint
+
+      - name: Contract breaking
+        run: pnpm contracts:breaking
+        continue-on-error: true
+
+      - name: Integration tests
+        run: pnpm turbo run test:int
+        env:
+          IAM_DATABASE_URL: postgresql://iam:iam@localhost:5432/iam?schema=public
+          MERCHANT_DATABASE_URL: postgresql://merchant:merchant@localhost:5433/merchant?schema=public
+          REDIS_URL: redis://localhost:6379
+          JWT_SECRET: test-jwt-secret-key!!
+          ADMIN_EMAIL: admin@example.com
+          ADMIN_PASSWORD: admin123
+
+      - name: E2E tests
+        run: pnpm turbo run test:e2e
+        env:
+          IAM_DATABASE_URL: postgresql://iam:iam@localhost:5432/iam?schema=public
+          MERCHANT_DATABASE_URL: postgresql://merchant:merchant@localhost:5433/merchant?schema=public
+          REDIS_URL: redis://localhost:6379
+          JWT_SECRET: test-jwt-secret-key!!
+          ADMIN_EMAIL: admin@example.com
+          ADMIN_PASSWORD: admin123

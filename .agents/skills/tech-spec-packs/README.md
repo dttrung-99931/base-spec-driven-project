@@ -18,8 +18,9 @@ contracts, scripts, skills, stack-general `common-experience.md`). Schema:
 | Pack | Stack |
 | --- | --- |
 | [`flutter-getx`](flutter-getx/SKILL.md) | Flutter + GetX (+ hive_ce, shadcn_ui, FVM) |
+| [`microservice-nest-react-monorepo`](microservice-nest-react-monorepo/SKILL.md) | NestJS microservices + React (Vite, Turborepo monorepo) |
 
-Future examples: `microservice-nest-react-monorepo`, … — add via extract or hand-author.
+Future examples: … — add via extract or hand-author.
 
 ## Rules
 

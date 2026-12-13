@@ -1,0 +1,15 @@
+node_modules
+dist
+coverage
+.turbo
+*.tsbuildinfo
+.env
+.env.local
+.env.*.local
+*.log
+.DS_Store
+apps/*/prisma/migrations/**/migration_lock.toml.bak
+**/generated
+.idea
+.vscode/*
+!.vscode/extensions.json

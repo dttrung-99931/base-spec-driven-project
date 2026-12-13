@@ -1,0 +1,54 @@
+syntax = "proto3";
+
+package merchant.v1;
+
+service MerchantService {
+  rpc SubmitApplication(SubmitApplicationRequest) returns (MerchantApplication);
+  rpc GetMyApplication(GetMyApplicationRequest) returns (MerchantApplication);
+  rpc ListApplications(ListApplicationsRequest) returns (ListApplicationsResponse);
+  rpc ApproveApplication(ApproveApplicationRequest) returns (MerchantApplication);
+  rpc RejectApplication(RejectApplicationRequest) returns (MerchantApplication);
+}
+
+message MerchantApplication {
+  string id = 1;
+  string user_id = 2;
+  string store_name = 3;
+  string description = 4;
+  string phone = 5;
+  string address = 6;
+  string status = 7;
+  string rejection_reason = 8;
+  string created_at = 9;
+  string updated_at = 10;
+}
+
+message SubmitApplicationRequest {
+  string user_id = 1;
+  string store_name = 2;
+  string description = 3;
+  string phone = 4;
+  string address = 5;
+}
+
+message GetMyApplicationRequest {
+  string user_id = 1;
+}
+
+message ListApplicationsRequest {
+  string status = 1;
+  int32 page_size = 2;
+}
+
+message ListApplicationsResponse {
+  repeated MerchantApplication applications = 1;
+}
+
+message ApproveApplicationRequest {
+  string id = 1;
+}
+
+message RejectApplicationRequest {
+  string id = 1;
+  string reason = 2;
+}

@@ -1,0 +1,49 @@
+services:
+  postgres-iam:
+    image: postgres:16-alpine
+    container_name: ms-postgres-iam
+    environment:
+      POSTGRES_USER: iam
+      POSTGRES_PASSWORD: iam
+      POSTGRES_DB: iam
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_iam_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U iam -d iam']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres-merchant:
+    image: postgres:16-alpine
+    container_name: ms-postgres-merchant
+    environment:
+      POSTGRES_USER: merchant
+      POSTGRES_PASSWORD: merchant
+      POSTGRES_DB: merchant
+    ports:
+      - '5433:5432'
+    volumes:
+      - postgres_merchant_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U merchant -d merchant']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: ms-redis
+    ports:
+      - '6379:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_iam_data:
+  postgres_merchant_data:

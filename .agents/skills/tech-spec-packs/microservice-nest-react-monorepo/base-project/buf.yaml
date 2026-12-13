@@ -1,0 +1,13 @@
+version: v2
+modules:
+  - path: packages/contracts/proto
+lint:
+  use:
+    - STANDARD
+  except:
+    # Task is reused as Create/Get response for a thin template API.
+    - RPC_REQUEST_RESPONSE_UNIQUE
+    - RPC_RESPONSE_STANDARD_NAME
+breaking:
+  use:
+    - FILE
