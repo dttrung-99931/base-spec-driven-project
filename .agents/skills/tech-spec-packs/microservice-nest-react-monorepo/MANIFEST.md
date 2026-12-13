@@ -16,7 +16,7 @@
 - Authored `ARCHITECTURE.md` + `contracts/*` (PACK_STRUCTURE schema; not a dump of source product specs)
 - Authored pack `scripts/init.sh`, `verify.sh`
 - Authored `common-experience.md` — **header stub only** (source had no `specs/features/common-experience.md`; no product-domain notes invented)
-- `base-project/design/` — standalone React + Vite design workspace shell (no feature screens), root `design` script, ESLint ignore `design/**`
+- `base-project/design/` — Turborepo design monorepo shell: root holds only turbo (no app), starter app `apps/web/` (React + Vite, no feature screens), root `design` script, ESLint ignore `design/**`
 - Stack skills: `nestjs-best-practices`, `frontend-design`, `ui-design`
 
 ## Excluded
