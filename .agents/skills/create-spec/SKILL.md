@@ -78,7 +78,7 @@ Skip bump for formatting-only edits. Note a behavior-driven bump in that feature
 
 1. Resolve inbox: argument path if given, else `specs/todo-plan.md`. If missing or empty (only header / no intent), stop and ask the user to write intent. Note whether `[need-work-proofs]` is present. Infer the **feature slug** from a `slug: …` line, the title, or ask once if ambiguous. The pack is `specs/features/<group>/<feature>/` when the inbox or the user names a group; otherwise `specs/features/<feature>/`.
 2. If that pack already has an **approved** SPEC, stop — use `respec` only when the user asks, or `/implementer` for a change to an existing feature. Search both pack shapes before treating the feature as new.
-3. Once-per-chat globals if not done yet; then **always** read living knowledge for affected features (product consistency: routes, entity names, overlapping ACs).
+3. Once-per-chat globals if not done yet; then **always** read living knowledge for affected features (product consistency: routes, entity names, overlapping ACs). If the feature's own pack folder already has a `todo.md`, read its **Notes for SPEC** section and fold those notes into the SPEC. Leave its other sections alone.
 4. Ask **at most 1–2** questions only when the answer changes scope significantly. Otherwise state assumptions under **Assumptions**.
 5. Ensure that pack folder exists. Write `SPEC.md` with `status: draft`, `version: 0.0.1`, and `work_proofs: true` when marked, following [specs/plans/_template/SPEC.md](../../../specs/plans/_template/SPEC.md):
    - **1. Goal & Scope** (In-Scope, Out-of-Scope, Assumptions)
@@ -91,6 +91,7 @@ Skip bump for formatting-only edits. Note a behavior-driven bump in that feature
    - **8. Acceptance Criteria** (`AC-1`… Given-When-Then)
 6. Before saving: scan and strip framework jargon / language-specific types / architecture assumptions.
 7. If missing, create empty `change-log.json` as `{ "entries": [] }`.
+   After the SPEC is saved, remove the **Notes for SPEC** section from that `todo.md` (only notes you folded in), and delete the file if no section is left. Say in the summary which notes moved.
 8. **Clear the inbox file** used for draft (rewrite `specs/todo-plan.md` to the short header-only template, or empty the alternate path).
 9. **Stop.** Do not edit the app source tree (per ARCHITECTURE). Do not create a plan folder. Do not write `IMPLEMENTATION.md` or `tasks_tracking.json`. Tell the user to review SPEC and set `status: approved`, then run `/spec-implementer` with that pack’s `SPEC.md`.
 

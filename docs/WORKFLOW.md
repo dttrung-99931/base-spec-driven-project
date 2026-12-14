@@ -17,6 +17,7 @@ Short how-to. Agent index: [AGENTS.md](../AGENTS.md). First-init / tech packs: [
 | Living IMPLEMENTATION when `approved` | Human | Same as approved SPEC. Mid-flight: propose a delta in `progress.md` |
 | Update-plan `IMPLEMENTATION.md` | Same draft/approved split | `/implementer` path\|respec; patch living IMPLEMENTATION on `do`, do not replace it |
 | `specs/features/<name>/change-log.json` | Agent | Append-only (`feature-impl` / `update` / `bugfix`); last entry editable in the session that wrote it |
+| `specs/features/<name>/todo.md` | Agent drafts; human may add | Feature-level follow-ups as `- [ ]` bullets, in up to four sections, keeping only those with content: **Notes for SPEC** and **Notes for IMPLEMENTATION** (written before those docs exist), **Open decisions** (questions and deferred work), and **Scale system** (how the feature grows later: current state, steps, trigger for each). Template: `specs/features/_template/todo.md`. The file can exist before the pack has a `SPEC.md`, to hold notes for a feature that is not specified yet. Tick only when done and verified |
 | `ARCHITECTURE.md`, `specs/contracts/*` | Human | Not edit unless instructed |
 | `tasks_tracking.json`, `progress.md`, app code, tests | Agent (per task) | Update within WIP=1 |
 | `artifacts/proofs/` | Generated | Create; gitignored |

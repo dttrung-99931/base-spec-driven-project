@@ -75,7 +75,7 @@ Use stack testing skills under the active tech pack `skills/` (see pack SKILL.md
 
 1. Resolve SPEC path (the given path, or the pack that contains that feature’s `SPEC.md`). If `status` is not `approved`, stop and ask the human to approve (or finish `/create-spec`).
 2. If a living `IMPLEMENTATION.md` already exists in that feature folder, **stop** and point the user at `/implementer`.
-3. Load living knowledge for affected features; explore the app source tree (per ARCHITECTURE) via Grep (and any sibling feature IMPLEMENTATION maps). For remakes, find the **reference** surface named in the intent.
+3. Load living knowledge for affected features; explore the app source tree (per ARCHITECTURE) via Grep (and any sibling feature IMPLEMENTATION maps). For remakes, find the **reference** surface named in the intent. If the pack has a `todo.md`, read its **Notes for IMPLEMENTATION** section and carry those notes into `IMPLEMENTATION.md` (Approach, Implied work, Non-Goals, Codebase map). Read its **Scale system** section too: use it to shape Approach and Non-Goals (for example a swappable seam), and leave that section in `todo.md`.
 4. Ask **at most 1–2** questions only when the answer changes the task list significantly. Otherwise record assumptions under Approach / Scope mapped.
 5. **Invoke `/qc-gen-full-test-flows`** on this SPEC (read that skill; spawn SPEC-only QC sub-agent). Embed the returned flows under IMPLEMENTATION **§8.3**.
 6. Write living `IMPLEMENTATION.md` beside that `SPEC.md` with `status: draft` and `spec: <path>`, following [specs/plans/_template/IMPLEMENTATION.md](../../../specs/plans/_template/IMPLEMENTATION.md):
@@ -99,6 +99,7 @@ Use stack testing skills under the active tech pack `skills/` (see pack SKILL.md
      Assign `depends_on`, `acceptance_ref`, `tier` (0–3; the active pack defines each level in [test-tiers](../../../specs/contracts/test-tiers.md)), optional pack-defined `device` (leave `null` when the pack has no device targets), `requires_screenshot`, `test_refs`, all `status: todo`. This is the first implementation queue: if the plan changes visible UI, set `requires_screenshot: true` on one proof-bearing task (also when `work_proofs` / `[need-work-proofs]`). Non-UI work stays `false`. Do not set it on every task.
 
 9. Write empty `progress.md` from the template if missing.
+   After `IMPLEMENTATION.md` is written, remove the **Notes for IMPLEMENTATION** section from the pack's `todo.md` (only notes you carried over), and delete the file if no section is left. Leave **Scale system** and **Open decisions**. Say in the summary which notes moved.
 10. **Stop.** Do not edit the app source tree. Tell the user to review living IMPLEMENTATION (Guidance skills / Approach / Test plan / Exit criteria) and set `status: approved` before `do`.
 
 While IMPLEMENTATION is `draft`, `respec` may rewrite it. After `approved`, never edit IMPLEMENTATION.md unless the user explicitly instructs (propose delta in `progress.md`).
