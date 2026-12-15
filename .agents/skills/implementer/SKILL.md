@@ -65,7 +65,7 @@ Apply **session-startup loading rules** (conditional).
 3. Ask **at most 1–2** questions only when the answer changes the task list significantly.
 4. Pick the next free `NNN` under `specs/plans/` (skip `_template`). Create `specs/plans/NNN-slug/`.
 5. Write plan `SPEC.md` as the **raw todo content** (not the 8-section product template). Frontmatter may include `status: draft`, `type: update`, and `feature: <name>` when a feature is affected. Omit `feature` for a repo task.
-6. Write plan `IMPLEMENTATION.md` with `status: draft` (concrete approach for **this change**), following [specs/plans/\_template/IMPLEMENTATION.md](../../../specs/plans/_template/IMPLEMENTATION.md) as useful. Fill **Guidance skills** the same way as `/spec-implementer`: list the guideline and best-practice skills that fit the surfaces this change will touch; empty when none fit. Invoke `/qc-gen-full-test-flows` only when the change needs new/changed integration journeys against a living feature SPEC (not the raw todo SPEC).
+6. Write plan `IMPLEMENTATION.md` with `status: draft` (concrete approach for **this change**), following [specs/plans/\_template/IMPLEMENTATION.md](../../../specs/plans/_template/IMPLEMENTATION.md) as useful. Fill **Guidance skills** the same way as `/spec-implementer`: list the guideline and best-practice skills that fit the surfaces this change will touch; empty when none fit. Invoke `/qc-gen-full-test-flows` only when the change needs new/changed integration journeys against a living feature SPEC (not the raw todo SPEC). When a living feature will mock or lack something from a feature that is not built, add a brief **Cross-feature** note as `/spec-implementer` does.
 7. Write `tasks_tracking.json`: `feature_id` = plan slug; `implementation_path` = **this plan folder’s** IMPLEMENTATION. `spec_path` = the living feature SPEC when tasks cite that feature’s ACs; otherwise the plan `SPEC.md`. Leave `acceptance_ref` empty when the SPEC has no `AC-n` lines. Assign `depends_on`, `tier`, etc. This is the first implementation queue: if the plan changes visible UI, set `requires_screenshot: true` on one proof-bearing task (also when `work_proofs` / `[need-work-proofs]`). Non-UI work stays `false`. Do not set it on every task.
 8. Write empty `progress.md` if missing.
 9. Clear the inbox when it was `specs/todo-plan.md` (or the alternate path after copy).
@@ -79,7 +79,7 @@ Same WIP=1 loop as `/spec-implementer do`, with these differences:
 2. When a living feature actually changes, append a change-log entry with `type: update` and `plan` = plan slug. Same-session last-entry mutability applies. A repo task that touches no feature does **not** append a change-log.
 3. When paths or behavior of a living feature change, **patch** that feature’s `IMPLEMENTATION.md` (and living SPEC + version bump when product ACs/flows change). Do **not** replace the living IMPLEMENTATION with the plan copy. Do **not** create a feature pack for a repo-only task.
 4. Record SPEC changes in `spec_impact`; implementation-only map/path changes in `impl_impact`.
-5. When the queue finishes, leave the plan folder as history. If `todo-adjustments.md` is missing, copy [specs/plans/\_template/todo-adjustments.md](../../../specs/plans/_template/todo-adjustments.md) into the plan folder. Do not overwrite a file that is already there. Name that path in the finish report. An adjustment (below) may still append tasks.
+5. When the queue finishes, leave the plan folder as history. If `todo-adjustments.md` is missing, copy [specs/plans/\_template/todo-adjustments.md](../../../specs/plans/_template/todo-adjustments.md) into the plan folder. Do not overwrite a file that is already there. Name that path in the finish report. When every task is `verified` and a living feature is affected, run **Cross-feature close-out** (defined in `/spec-implementer`). An adjustment (below) may still append tasks.
 
 ## Adjustment
 
@@ -106,7 +106,7 @@ The loop is: the user writes asks in `todo-adjustments.md` and prompts, you impl
 Later adjustments in that plan do not add another progress entry. Detail stays in `ADJUSTMENTS.md`.
 
 7. Implement the new task now (WIP = 1). Before `verified`, re-run the **whole plan** gate, not only the new task’s tests: `bash scripts/verify.sh`, plus the plan’s existing `test_refs` and §7 affected suites (original tasks and earlier adjustments). A later adjustment does this again. Do not mark `verified` if an earlier plan test fails. If a task ends `blocked`, leave `todo-adjustments.md` as written and stop.
-8. After every ask from that inbox is `verified`, rewrite `todo-adjustments.md` back to the template note. Leave `ADJUSTMENTS.md` in place.
+8. After every ask from that inbox is `verified`, rewrite `todo-adjustments.md` back to the template note. Leave `ADJUSTMENTS.md` in place. Then run **Cross-feature close-out** again when a living feature is affected.
 
 ## Mode: `respec <slug>`
 

@@ -36,6 +36,7 @@ If [ARCHITECTURE.md](../../../ARCHITECTURE.md) (or `scripts/verify.sh` / stack c
 | Living implementation    | `specs/features/<feature>/IMPLEMENTATION.md`                                                         |
 | Plan queue               | `specs/plans/NNN-slug/{tasks_tracking.json, progress.md}`                                            |
 | Adjustment inbox         | `specs/plans/NNN-slug/todo-adjustments.md` (note created when the queue finishes; human writes asks) |
+| Cross-feature follow-ups | `specs/features/todo-cross-feature.md` (see Cross-feature close-out)                                 |
 | Shipped adjustments      | `specs/plans/NNN-slug/ADJUSTMENTS.md` (written only after an adjust that reads the inbox)            |
 | Feature change log       | `specs/features/<feature>/change-log.json`                                                           |
 | Templates                | `specs/plans/_template/{IMPLEMENTATION.md,tasks_tracking.json,progress.md,todo-adjustments.md}`      |
@@ -80,6 +81,7 @@ Use stack testing skills under the active tech pack `skills/` (see pack SKILL.md
 5. **Invoke `/qc-gen-full-test-flows`** on this SPEC (read that skill; spawn SPEC-only QC sub-agent). Embed the returned flows under IMPLEMENTATION **§8.3**.
 6. Write living `IMPLEMENTATION.md` beside that `SPEC.md` with `status: draft` and `spec: <path>`, following [specs/plans/_template/IMPLEMENTATION.md](../../../specs/plans/_template/IMPLEMENTATION.md):
    - **Guidance skills** (unnumbered, above §1) — list the guideline and best-practice skills that fit the surfaces this plan will touch, each with why. Leave the list empty when none fit. Do not list harness skills (`test-proof`, feature pack, `/qc-gen-full-test-flows`, this skill).
+   - **Cross-feature** (unnumbered, below Guidance skills) — one line per thing this feature mocks or lacks because another feature (or part of one) is not built: the trigger feature slug, what is mocked, and what the trigger must provide. Leave empty when none. Do not read `todo-cross-feature.md` here.
    - **1. Approach** — repo how + build order
    - **2. Scope mapped / Non-Goals**
    - **3. Codebase map**
@@ -121,7 +123,7 @@ Follow harness-core + session-startup loading rules:
    7. Append a `feature-impl` entry to the feature `change-log.json` (`plan` = plan slug, `tier` from the task). Same-session edits of that unfinished entry use the last-entry mutability rule.
    8. Append `progress.md`. Summarize and name the next task.
    9. If the task ends `blocked`, **stop the loop** and report to the human.
-5. When the loop ends with no runnable todos left, run **Merge into feature knowledge**. If `specs/plans/NNN-slug/todo-adjustments.md` is missing, copy [specs/plans/_template/todo-adjustments.md](../../../specs/plans/_template/todo-adjustments.md) into the plan folder. Do not overwrite a file that is already there. Then report that the queue finished (list any remaining `blocked`) and name `todo-adjustments.md`. Confirm IMPLEMENTATION **Exit criteria** were covered by verified tasks. The folder stays as history; an adjustment (below) may still append tasks.
+5. When the loop ends with no runnable todos left, run **Merge into feature knowledge**. When every task is `verified`, then run **Cross-feature close-out**. If `specs/plans/NNN-slug/todo-adjustments.md` is missing, copy [specs/plans/_template/todo-adjustments.md](../../../specs/plans/_template/todo-adjustments.md) into the plan folder. Do not overwrite a file that is already there. Then report that the queue finished (list any remaining `blocked`) and name `todo-adjustments.md`. Confirm IMPLEMENTATION **Exit criteria** were covered by verified tasks. The folder stays as history; an adjustment (below) may still append tasks.
 
 If implementation reveals a SPEC or IMPLEMENTATION problem during `do`: write **Proposed spec delta** or **Proposed implementation delta** in `progress.md`, set task `blocked` if needed, and ask the human. Do not edit approved SPEC/IMPLEMENTATION on that path unless instructed. Finished-plan **Adjustment** and a human `/enhance-and-fixbug` checkbox are that instruction; they are not this mid-flight path.
 
@@ -157,7 +159,7 @@ The loop is: the user writes asks in `todo-adjustments.md` and prompts, you impl
 Later adjustments in that plan do not add another progress entry. Detail stays in `ADJUSTMENTS.md`.
 
 7. Implement the new task now (WIP = 1). Before `verified`, re-run the **whole plan** gate: `bash scripts/verify.sh`, plus existing `test_refs` and §7 affected suites (original tasks and earlier adjustments). A later adjustment does this again. Do not mark `verified` if an earlier plan test fails. If a task ends `blocked`, leave `todo-adjustments.md` as written and stop.
-8. After every ask from that inbox is `verified`, rewrite `todo-adjustments.md` back to the template note. Leave `ADJUSTMENTS.md` in place.
+8. After every ask from that inbox is `verified`, rewrite `todo-adjustments.md` back to the template note. Leave `ADJUSTMENTS.md` in place. Then run **Cross-feature close-out** again.
 
 ## Merge into feature knowledge
 
@@ -170,8 +172,19 @@ When a plan queue has no remaining runnable todos (all `verified`, or finished w
 5. Leave `specs/plans/NNN-slug/` in place as history (do not delete). Do not write `applied-fixes-and-improvements.md`.
 6. **Feature knowledge skill** — only when every task is `verified`. Skip when the queue stopped with non-runnable `blocked` tasks. `<leaf>` is the folder that contains `SPEC.md`. If `.agents/skills/feature-<leaf>/SKILL.md` is missing, copy [`.agents/skill-templates/feature-<leaf>/SKILL.md`](../../skill-templates/feature-<leaf>/SKILL.md) there. Replace `<leaf>` with that slug. Fill the title, the description (feature name and pack path), and the four load paths under that pack (`<pack>`). If the skill file already exists, leave it. If two packs share the same leaf name, stop and ask. Do not create this skill on path, respec, or a blocked stop.
 
+## Cross-feature close-out
+
+Runs once when `do` ends with every task `verified` (skip on a blocked stop), and again after an adjustment is `verified`. `/implementer` runs the same block, when a living feature is affected. It uses [specs/features/todo-cross-feature.md](../../../specs/features/todo-cross-feature.md): one `##` section per **trigger feature** (the slug of the feature whose implementation unblocks the work), with `- [ ]` entries. Do not read or write this file in any other mode. Skip a step that has nothing to do.
+
+Entry format: `- [ ] **<dependent-slug>** — pack: <path>; plan: specs/plans/NNN-slug/. Now: <what is mocked or missing>. Needs from <trigger>: <what it must provide>. Touches: <SPEC section or AC>.`
+
+1. **Resolve (this feature is a trigger).** Find the section named after this feature's leaf slug. For each entry whose "Needs" this plan delivered (when unsure, ask), append it to the dependent plan's `todo-adjustments.md` as an ask under a `### From <this feature> (YYYY-MM-DD)` heading, below the existing note comment. Keep the entry's Now / Needs / Touches text. Then delete the entry here, and delete the section when it is empty. No exact section but one that looks like this feature (for example `inventory` for `inventory-management`): ask before moving. If the dependent's plan folder is missing, leave the entry and say so.
+2. **Note (this feature depends on others).** For each line in this feature's IMPLEMENTATION **Cross-feature** note that still holds after the build, add an entry under the trigger feature's section (create it if missing). Fill the dependent's pack path and this plan's folder. Skip an entry that is already there.
+3. **Tell the user, briefly:** what moved into which plan (one line each) and what was noted. Say nothing when neither happened. When anything moved, ask whether to adjust that feature now. If yes, follow **Adjustment** for that plan (its `todo-adjustments.md` already holds the ask). If no, finish. The user can adjust later.
+
 ## Anti-patterns
 
+- Do not read or write `todo-cross-feature.md` outside **Cross-feature close-out**. Do not move an entry into a plan folder that does not exist
 - Do not call CreatePlan for new product plans
 - Do not invent scope beyond SPEC + IMPLEMENTATION implied work
 - Do not invent an adjustment from the chat when `todo-adjustments.md` is only the note. Do not overwrite asks already written in that file

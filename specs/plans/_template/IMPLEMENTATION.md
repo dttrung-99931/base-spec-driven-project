@@ -20,6 +20,14 @@ Before `do`, load each skill below if it is not already loaded this session.
 
 ---
 
+## Cross-feature
+
+One line per thing this feature mocks or lacks because another feature (or part of one) is not built yet. When the queue finishes, `/spec-implementer` turns each line into an entry in `specs/features/todo-cross-feature.md`. Leave the list empty when none.
+
+- `{trigger-feature-slug}` — {what is mocked or missing here} → {what the trigger must provide}
+
+---
+
 ## 1. Approach
 
 Brief how + build order in this repo (layers to touch, reuse vs new, sequencing). Not product flows (those stay in SPEC).

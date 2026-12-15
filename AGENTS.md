@@ -17,6 +17,7 @@ against [ARCHITECTURE.md](ARCHITECTURE.md) and `specs/contracts/*`. First-time p
 | `specs/todo-plan.md` | Raw intent → `/create-spec` |
 | `specs/plans/` | Plan queues (`tasks_tracking.json`, `progress.md`; update plans also hold raw SPEC + plan IMPLEMENTATION). When the queue finishes, `todo-adjustments.md` is the human inbox. `ADJUSTMENTS.md` records shipped adjustments after an adjust prompt |
 | `specs/features/` | Living feature packs. A pack is the folder with `SPEC.md`: `specs/features/<name>/` or `specs/features/<group>/<name>/` (`SPEC.md`, `IMPLEMENTATION.md`, `change-log.json`, `experience.md`). The group folder has no `SPEC.md`. |
+| `specs/features/todo-cross-feature.md` | Follow-ups one feature needs from another that is not built yet, one section per trigger feature. `/spec-implementer` and `/implementer` write it and move entries to `todo-adjustments.md` when the trigger ships |
 | `specs/contracts/` | DoD, test tiers, UI, layers, domain |
 | `specs/fixes-and-enhancements/` | Bug / enhance checklists |
 | `design/` | Docs for `/ui-design` (`README.md`, `_template/design-notes.md`). The workspace itself comes from the tech pack (e.g. Flutter `lib/design/`) |
@@ -82,6 +83,7 @@ Always-on: `.agents/rules/` (harness core, session load map, contract pointers).
 4. **No unverified claims** — `"verified"` / done only after DoD (`scripts/verify.sh` + proofs when required).
 5. **Rules & skills live in `.agents/`** — edit only `.agents/rules/` and `.agents/skills/`. `.claude/rules` and `.claude/skills` are symlinks to them, and `.cursor/skills` is a symlink. `.cursor/rules/` holds only `<name>.mdc` symlinks to `.agents/rules/<name>.md`, one per rule file (`ln -s ../../.agents/rules/<name>.md .cursor/rules/<name>.mdc`). When you add a rule file, add its link too. Never write rule content under `.cursor/`.
 6. **Follow-ups go to `todo.md`** — open decisions and deferred work from implementing go in the feature pack's `todo.md` as `- [ ]` bullets, not only in chat. See `.agents/rules/harness-core.md`.
+7. **Cross-feature follow-ups go to `specs/features/todo-cross-feature.md`** — what a feature mocks or lacks because another feature is not built. Only `/spec-implementer` and `/implementer` read and write it. See `.agents/rules/harness-core.md`.
 
 ## Git & safety
 
