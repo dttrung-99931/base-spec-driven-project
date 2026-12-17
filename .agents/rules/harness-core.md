@@ -1,11 +1,11 @@
 ---
-description: Spec-driven harness core — WIP=1, human-owned boundaries, no unverified claims.
+description: Spec-driven harness core — one task at a time, human-owned boundaries, no unverified claims.
 alwaysApply: true
 ---
 
 # Harness core
 
-1. **WIP = 1:** One task from an active `tasks_tracking.json` (or one enhance checkbox) at a time. Finish, verify, record proof before the next. `/spec-implementer do` and `/implementer do` still loop sequentially.
+1. **One task `in_progress` at a time:** One task from an active `tasks_tracking.json` (or one enhance checkbox). Finish, verify, record proof before the next. `/spec-implementer do` and `/implementer do` run all tasks one after another and report once at the end. `do-one` runs a single task and reports.
 2. **Human-owned:** Do not edit `ARCHITECTURE.md`, `specs/contracts/*`, or an **approved** living/plan `SPEC.md` / `IMPLEMENTATION.md` unless the user explicitly instructs. A finished-plan `todo-adjustments.md` ask (adjust prompt) and an `/enhance-and-fixbug` checkbox that changes product behavior count as that instruction: update those docs, show the delta, then implement. Draft SPEC may be rewritten via `/create-spec draft|respec`. Draft IMPLEMENTATION via `/spec-implementer` or `/implementer` path|respec. Mid-flight `do` and QC fail-fix do not rewrite an approved SPEC.
 3. **Minimal diff:** Only files required for the active task. No drive-by refactors or new packages without asking.
 4. **No unverified claims:** Do not mark `"verified"` / done until [definition-of-done.md](specs/contracts/definition-of-done.md) is met (`scripts/verify.sh` green + proofs Read when required). Use the `/test-proof` skill.

@@ -4,7 +4,7 @@ description: >
   Common change: a reviewed plan that is not a new feature. Default inbox is
   specs/todo-plan.md (or path/inline arg). Writes plan-folder SPEC.md (raw
   todo), IMPLEMENTATION.md, tasks_tracking.json; executes with do
-  (WIP=1). Patches a living feature only when the change affects one. No
+  (all tasks) or do-one (one task). Patches a living feature only when the change affects one. No
   feature folder for repo tasks (app icon, enable a platform, tooling).
   Explicit invocation. Prefer /enhance-and-fixbug for quick checklist fixes.
 disable-model-invocation: true
@@ -12,16 +12,15 @@ disable-model-invocation: true
 
 # Implementer
 
-**Common change.** Reviewed plan for work that is not a new feature: a complex change to an existing feature, or a repo task (app icon, enable a platform, tooling). Quick checklists stay on `/enhance-and-fixbug`. New features use `/create-spec` + `/spec-implementer` (two reviews). Modes: `[todo]`, `do`, `respec` <slug>.
+**Common change.** Reviewed plan for work that is not a new feature: a complex change to an existing feature, or a repo task (app icon, enable a platform, tooling). Quick checklists stay on `/enhance-and-fixbug`. New features use `/create-spec` + `/spec-implementer` (two reviews). Modes: `[todo]`, `do` (all tasks), `do-one` (one task), `respec` <slug>.
 
 ```
 /implementer                 # specs/todo-plan.md → specs/plans/NNN-slug/ (no app source)
 /implementer path/to.md      # alternate inbox file
-/implementer do              # implement / verify queue (WIP=1)
+/implementer do              # run ALL tasks one after another; one report at the end (or at the first blocked task)
+/implementer do-one          # run ONE task, then report and stop
 /implementer respec <slug>   # refresh plan IMPLEMENTATION + non-verified tasks
 ```
-
-Aliases for `do`: `do all`, `run all tasks`, `finish all` — still **WIP = 1** per task.
 
 One review: set `status: approved` on the plan-folder `IMPLEMENTATION.md`, then `do`.
 
@@ -71,11 +70,11 @@ Apply **session-startup loading rules** (conditional).
 9. Clear the inbox when it was `specs/todo-plan.md` (or the alternate path after copy).
 10. **Stop.** Do not edit the app source tree. Tell the user to review plan IMPLEMENTATION (including **Guidance skills**) and set `status: approved` before `do`.
 
-## Mode: `do`
+## Mode: `do` / `do-one`
 
-Same WIP=1 loop as `/spec-implementer do`, with these differences:
+Same loop and `do` vs `do-one` behavior as `/spec-implementer`, with these differences:
 
-1. Active queue is a plan whose **plan-folder** IMPLEMENTATION is `approved` (raw plan SPEC does not need the product 8-section form). Before the loop, load **Guidance skills** from that plan IMPLEMENTATION if not already loaded this session. Same stop rule as `/spec-implementer do` when a needed skill is missing.
+1. Active queue is a plan whose **plan-folder** IMPLEMENTATION is `approved` (raw plan SPEC does not need the product 8-section form). **Status gate:** run `grep -m1 '^status:'` on that IMPLEMENTATION (always from disk, never from memory or an `@` attachment); if it is not `approved`, stop and ask. If it is, use its content from this message's attachment when present, else read the file. Always read `tasks_tracking.json` from disk. Before the loop, load **Guidance skills** from that plan IMPLEMENTATION if not already loaded this session. Same stop rule as `/spec-implementer do` when a needed skill is missing.
 2. When a living feature actually changes, append a change-log entry with `type: update` and `plan` = plan slug. Same-session last-entry mutability applies. A repo task that touches no feature does **not** append a change-log.
 3. When paths or behavior of a living feature change, **patch** that feature’s `IMPLEMENTATION.md` (and living SPEC + version bump when product ACs/flows change). Do **not** replace the living IMPLEMENTATION with the plan copy. Do **not** create a feature pack for a repo-only task.
 4. Record SPEC changes in `spec_impact`; implementation-only map/path changes in `impl_impact`.
@@ -89,7 +88,7 @@ The loop is: the user writes asks in `todo-adjustments.md` and prompts, you impl
 
 1. Read `specs/plans/NNN-slug/todo-adjustments.md`. If it is only the note, stop and ask the user to write the adjustments there. Do not invent them from the chat. Do not create `ADJUSTMENTS.md`.
 2. If product behavior or the UI contract in the living or plan SPEC / IMPLEMENTATION must change to honor the ask, edit those docs now. Bump living SPEC `version` when ACs, flows, or scope change. Record the change in `change-log.json` (`type: update`, `spec_impact` / `impl_impact`) when a feature pack is affected. In the same turn, summarize that SPEC/IMPLEMENTATION delta for the user, then implement. Do not ask whether to update the SPEC.
-3. Implement in this turn. Do not wait for `/implementer do`. One concern in the inbox is one task. If the inbox lists several concerns, implement them one at a time (WIP = 1).
+3. Implement in this turn. Do not wait for `/implementer do`. One concern in the inbox is one task. If the inbox lists several concerns, implement them one at a time.
 4. `ADJUSTMENTS.md`: one `###` heading per concern, not per request.
    - Same concern (same screen or thread): keep that heading. Append a bullet for the new ask, and extend the task-id range. If the new ask replaces an earlier bullet (weight, padding, copy), update that bullet so the entry matches the current result.
    - A different concern: append a new heading. Do not rewrite an earlier concern.
@@ -105,7 +104,7 @@ The loop is: the user writes asks in `todo-adjustments.md` and prompts, you impl
 
 Later adjustments in that plan do not add another progress entry. Detail stays in `ADJUSTMENTS.md`.
 
-7. Implement the new task now (WIP = 1). Before `verified`, re-run the **whole plan** gate, not only the new task’s tests: `bash scripts/verify.sh`, plus the plan’s existing `test_refs` and §7 affected suites (original tasks and earlier adjustments). A later adjustment does this again. Do not mark `verified` if an earlier plan test fails. If a task ends `blocked`, leave `todo-adjustments.md` as written and stop.
+7. Implement the new task now (one `in_progress` at a time). Before `verified`, re-run the **whole plan** gate, not only the new task’s tests: `bash scripts/verify.sh`, plus the plan’s existing `test_refs` and §7 affected suites (original tasks and earlier adjustments). A later adjustment does this again. Do not mark `verified` if an earlier plan test fails. If a task ends `blocked`, leave `todo-adjustments.md` as written and stop.
 8. After every ask from that inbox is `verified`, rewrite `todo-adjustments.md` back to the template note. Leave `ADJUSTMENTS.md` in place. Then run **Cross-feature close-out** again when a living feature is affected.
 
 ## Mode: `respec <slug>`

@@ -158,7 +158,7 @@ Create the directory if missing. Write PNGs there (gitignored via `artifacts/*`)
 | **Enhance** (tier ≥ 1) | Write tests that assert the **desired new behavior** first (they must fail against current code). Then implement until they pass.                |
 | **Tier 0**             | No new tests; edit code; still run coupled regression when needed.                                                                               |
 
-Per item (WIP = 1):
+Per item (one at a time):
 
 1. Choose which levels are needed, as long as the tier ceiling is met. Tier 0: skip to step 5 (edit code), then regression.
 2. **Write** only those tests for this change (tier ≥ 1). Open an existing test file only to match its harness or add a case for **this** item.

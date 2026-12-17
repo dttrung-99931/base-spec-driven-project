@@ -5,7 +5,7 @@ Stack & layout: [ARCHITECTURE.md](ARCHITECTURE.md). Conventions: [README.md](REA
 
 ## Overview
 
-Product SPECs and plans live under `specs/`. Agents implement one task at a time (WIP = 1)
+Product SPECs and plans live under `specs/`. Agents implement one task at a time
 against [ARCHITECTURE.md](ARCHITECTURE.md) and `specs/contracts/*`. First-time project setup
 (including tech pack) is human-owned — see [README.md](README.md).
 
@@ -37,7 +37,7 @@ Humans + agents develop in this loop (detail: [docs/WORKFLOW.md](docs/WORKFLOW.m
 1. **Intent** — write `specs/todo-plan.md`
 2. **Product SPEC** — `/create-spec draft` writes `specs/features/<name>/SPEC.md` → human sets `status: approved`
 3. **Implementation plan** — `/spec-implementer specs/features/<name>/SPEC.md` writes living IMPLEMENTATION + a plan queue → human approves IMPLEMENTATION
-4. **Build** — `/spec-implementer do` (WIP = 1; verify via `/test-proof`; append `change-log.json`)
+4. **Build** — `/spec-implementer do` (all tasks, one at a time, one report at the end; `do-one` for a single task; verify via `/test-proof`; append `change-log.json`)
 5. **Existing behavior** — `/mirror-spec` writes a living SPEC from a screen that already exists, then a reference-match IMPLEMENTATION. It does not rebuild the screen. `do` runs only when you say to finish.
 6. **Common change** — `/implementer` (plan-folder SPEC + IMPLEMENTATION) → approve → `do`. No new feature folder unless a feature changes.
 7. **Fixes / enhances** — checklists in `specs/fixes-and-enhancements/` → `/enhance-and-fixbug` (`bugfix` or `update` by intent, `plan: null`). A checkbox that changes product behavior updates living SPEC and IMPLEMENTATION, then the code.
@@ -45,7 +45,7 @@ Humans + agents develop in this loop (detail: [docs/WORKFLOW.md](docs/WORKFLOW.m
 9. **Manual edits** — `/test-manual-changes` inventories the user's uncommitted hand edits, pins their values with the lowest tier that proves them, and reports. It never reverts or restyles those edits.
 
 Ownership: human owns ARCHITECTURE, contracts, and **approved** SPEC/IMPLEMENTATION, and writes asks in `todo-adjustments.md` and `specs/fixes-and-enhancements/`.
-Agents own `tasks_tracking.json`, `progress.md`, `change-log.json`, code/tests within WIP = 1. The agent creates the `todo-adjustments.md` note when a queue finishes and clears it back to that note after a successful adjust. A finished-plan adjust, and an `/enhance-and-fixbug` checkbox that changes product behavior, are explicit instructions to update living SPEC and IMPLEMENTATION (show the delta, then implement). Mid-flight `do` still proposes a delta instead of rewriting an approved SPEC.
+Agents own `tasks_tracking.json`, `progress.md`, `change-log.json`, code/tests, one task at a time. The agent creates the `todo-adjustments.md` note when a queue finishes and clears it back to that note after a successful adjust. A finished-plan adjust, and an `/enhance-and-fixbug` checkbox that changes product behavior, are explicit instructions to update living SPEC and IMPLEMENTATION (show the delta, then implement). Mid-flight `do` still proposes a delta instead of rewriting an approved SPEC.
 
 ## Stack & Architecture
 
@@ -77,7 +77,7 @@ Cross-cutting: `specs/features/common-experience.md`. Ignore `specs/_old/`.
 
 Always-on: `.agents/rules/` (harness core, session load map, contract pointers).
 
-1. **WIP = 1** — one `tasks_tracking.json` task (or one enhance checkbox) at a time.
+1. **One task `in_progress` at a time** — one `tasks_tracking.json` task (or one enhance checkbox).
 2. **Human-owned** — do not edit ARCHITECTURE, contracts, or approved SPEC/IMPLEMENTATION unless instructed. A finished-plan `todo-adjustments.md` ask and an `/enhance-and-fixbug` checkbox that changes product behavior count as that instruction.
 3. **Minimal diff** — only files required for the active task.
 4. **No unverified claims** — `"verified"` / done only after DoD (`scripts/verify.sh` + proofs when required).

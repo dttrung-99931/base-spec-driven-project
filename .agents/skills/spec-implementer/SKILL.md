@@ -3,22 +3,21 @@ name: spec-implementer
 description: >
   From an approved living feature SPEC.md, write living IMPLEMENTATION.md and a
   plan folder (tasks_tracking.json; calls /qc-gen-full-test-flows for
-  IT; authors unit/component itself), then execute the queue with do (WIP=1). Modes:
-  <path-to-SPEC>, do, respec <slug>. Explicit invocation after /create-spec.
+  IT; authors unit/component itself), then execute the queue: do runs all tasks, do-one runs a single task. Modes:
+  <path-to-SPEC>, do, do-one, respec <slug>. Explicit invocation after /create-spec.
 disable-model-invocation: true
 ---
 
 # Spec Implementer
 
-Turn an approved **new-feature** product SPEC into a living IMPLEMENTATION and a plan queue, then execute it. Modes: `<path-to-SPEC.md>`, `do`, `respec` <slug>.
+Turn an approved **new-feature** product SPEC into a living IMPLEMENTATION and a plan queue, then execute it. Modes: `<path-to-SPEC.md>`, `do` (all tasks), `do-one` (one task), `respec` <slug>.
 
 ```
 /spec-implementer specs/features/<feature>/SPEC.md   # write living IMPLEMENTATION + plan queue (no app source)
-/spec-implementer do                                 # implement / verify queue (WIP=1), loop until done/blocked
+/spec-implementer do                                 # run ALL tasks one after another; one report at the end (or at the first blocked task)
+/spec-implementer do-one                             # run ONE task, then report and stop
 /spec-implementer respec <slug>                      # refresh IMPLEMENTATION + non-verified tasks
 ```
-
-Aliases for `do`: `do all`, `run all tasks`, `finish all` — still **WIP = 1** per task.
 
 Requires explicit invocation. Product SPEC comes from **`/create-spec`**. Common changes use **`/implementer`**. Bug/enhance checklists use **enhance-and-fixbug**.
 
@@ -74,12 +73,12 @@ Use stack testing skills under the active tech pack `skills/` (see pack SKILL.md
 
 ## Mode: `<path-to-SPEC.md>` (plan)
 
-1. Resolve SPEC path (the given path, or the pack that contains that feature’s `SPEC.md`). If `status` is not `approved`, stop and ask the human to approve (or finish `/create-spec`).
+1. Resolve SPEC path (the given path, or the pack that contains that feature’s `SPEC.md`). **Status gate:** run `grep -m1 '^status:' <SPEC path>` (always from disk, never from memory or an `@` attachment). If it is not `approved`, stop and ask the human to approve (or finish `/create-spec`). If it is, use the SPEC content from this message's attachment when present, else read the file.
 2. If a living `IMPLEMENTATION.md` already exists in that feature folder, **stop** and point the user at `/implementer`.
 3. Load living knowledge for affected features; explore the app source tree (per ARCHITECTURE) via Grep (and any sibling feature IMPLEMENTATION maps). For remakes, find the **reference** surface named in the intent. If the pack has a `todo.md`, read its **Notes for IMPLEMENTATION** section and carry those notes into `IMPLEMENTATION.md` (Approach, Implied work, Non-Goals, Codebase map). Read its **Scale system** section too: use it to shape Approach and Non-Goals (for example a swappable seam), and leave that section in `todo.md`.
 4. Ask **at most 1–2** questions only when the answer changes the task list significantly. Otherwise record assumptions under Approach / Scope mapped.
 5. **Invoke `/qc-gen-full-test-flows`** on this SPEC (read that skill; spawn SPEC-only QC sub-agent). Embed the returned flows under IMPLEMENTATION **§8.3**.
-6. Write living `IMPLEMENTATION.md` beside that `SPEC.md` with `status: draft` and `spec: <path>`, following [specs/plans/_template/IMPLEMENTATION.md](../../../specs/plans/_template/IMPLEMENTATION.md):
+6. Write living `IMPLEMENTATION.md` beside that `SPEC.md` with `status: draft` and `spec: <path>`, following [specs/plans/\_template/IMPLEMENTATION.md](../../../specs/plans/_template/IMPLEMENTATION.md):
    - **Guidance skills** (unnumbered, above §1) — list the guideline and best-practice skills that fit the surfaces this plan will touch, each with why. Leave the list empty when none fit. Do not list harness skills (`test-proof`, feature pack, `/qc-gen-full-test-flows`, this skill).
    - **Cross-feature** (unnumbered, below Guidance skills) — one line per thing this feature mocks or lacks because another feature (or part of one) is not built: the trigger feature slug, what is mocked, and what the trigger must provide. Leave empty when none. Do not read `todo-cross-feature.md` here.
    - **1. Approach** — repo how + build order
@@ -106,14 +105,16 @@ Use stack testing skills under the active tech pack `skills/` (see pack SKILL.md
 
 While IMPLEMENTATION is `draft`, `respec` may rewrite it. After `approved`, never edit IMPLEMENTATION.md unless the user explicitly instructs (propose delta in `progress.md`).
 
-## Mode: `do`
+## Mode: `do` / `do-one`
+
+`do` loops over every runnable task. `do-one` runs the loop body (step 4) once, for the next runnable task only. Both use the same steps; they differ in when they report.
 
 Follow harness-core + session-startup loading rules:
 
-1. Locate active plan (`tasks_tracking.json` under `specs/plans/`). Prefer the plan that has `in_progress` tasks, else the latest with runnable `todo`s whose living SPEC + IMPLEMENTATION (from `spec_path` / `implementation_path`) are both `approved`. If IMPLEMENTATION (or SPEC) is not `approved`, stop and ask.
+1. Locate active plan (`tasks_tracking.json` under `specs/plans/`). Prefer the plan that has `in_progress` tasks, else the latest with runnable `todo`s whose living SPEC + IMPLEMENTATION (from `spec_path` / `implementation_path`) are both `approved`. **Status gate:** run `grep -m1 '^status:'` on the SPEC and on the IMPLEMENTATION (always from disk, never from memory or an `@` attachment). If either is not `approved`, stop and ask. If both are, use their content from this message's attachments when present, else read the files. Always read `tasks_tracking.json` from disk.
 2. Load living feature knowledge for affected features **only if** not already loaded this session.
 3. Before the loop, load each skill under that IMPLEMENTATION **Guidance skills** if it is not already loaded this session. Apply them inside the approved SPEC, **Non-Goals**, and contracts. Do not load that list again on later tasks. If the section is absent, do not invent a list. If a task needs a skill that is not listed, write **Proposed implementation delta** in `progress.md`, set the task `blocked`, and stop. Do not load it silently.
-4. **Loop** (still WIP = 1 — never two tasks in parallel):
+4. **Loop** (one task at a time, never two in parallel):
    1. Select next task (`in_progress`, else first `todo` whose `depends_on` are all `verified`). If none remain, exit the loop.
    2. Set that task to `in_progress`.
    3. Implement only files required for that task. Re-read SPEC Out-of-Scope / ACs and IMPLEMENTATION **Non-Goals**, **Exit criteria**, and **Test plan** so verification matches the plan.
@@ -121,9 +122,9 @@ Follow harness-core + session-startup loading rules:
    5. Run verification via the **test-proof** skill / `scripts/verify.sh` (and the pack’s test command for the task’s tier when above the gate). Capture proofs when `requires_screenshot`. Re-run **§7 Affected features** suites when this task may affect them. For journey ITs: see [Integration journeys](../../../specs/contracts/test-tiers.md#integration-journeys).
    6. Meet [definition-of-done](../../../specs/contracts/definition-of-done.md) before setting `verified`. Do not weaken asserts to greenwash.
    7. Append a `feature-impl` entry to the feature `change-log.json` (`plan` = plan slug, `tier` from the task). Same-session edits of that unfinished entry use the last-entry mutability rule.
-   8. Append `progress.md`. Summarize and name the next task.
-   9. If the task ends `blocked`, **stop the loop** and report to the human.
-5. When the loop ends with no runnable todos left, run **Merge into feature knowledge**. When every task is `verified`, then run **Cross-feature close-out**. If `specs/plans/NNN-slug/todo-adjustments.md` is missing, copy [specs/plans/_template/todo-adjustments.md](../../../specs/plans/_template/todo-adjustments.md) into the plan folder. Do not overwrite a file that is already there. Then report that the queue finished (list any remaining `blocked`) and name `todo-adjustments.md`. Confirm IMPLEMENTATION **Exit criteria** were covered by verified tasks. The folder stays as history; an adjustment (below) may still append tasks.
+   8. Append `progress.md`. In `do`, do not report; go straight to the next task. In `do-one`, stop here: summarize the task and name the next one.
+   9. If the task ends `blocked`, **stop the loop** and report to the human (both modes).
+5. When the loop ends with no runnable todos left (in `do-one`, only when that task was the last), run **Merge into feature knowledge**. When every task is `verified`, then run **Cross-feature close-out**. If `specs/plans/NNN-slug/todo-adjustments.md` is missing, copy [specs/plans/\_template/todo-adjustments.md](../../../specs/plans/_template/todo-adjustments.md) into the plan folder. Do not overwrite a file that is already there. Then give **one** report for the run: that the queue finished (list tasks verified and any remaining `blocked`) and name `todo-adjustments.md`. Confirm IMPLEMENTATION **Exit criteria** were covered by verified tasks. The folder stays as history; an adjustment (below) may still append tasks.
 
 If implementation reveals a SPEC or IMPLEMENTATION problem during `do`: write **Proposed spec delta** or **Proposed implementation delta** in `progress.md`, set task `blocked` if needed, and ask the human. Do not edit approved SPEC/IMPLEMENTATION on that path unless instructed. Finished-plan **Adjustment** and a human `/enhance-and-fixbug` checkbox are that instruction; they are not this mid-flight path.
 
@@ -142,7 +143,7 @@ The loop is: the user writes asks in `todo-adjustments.md` and prompts, you impl
 
 1. Read `specs/plans/NNN-slug/todo-adjustments.md`. If it is only the note, stop and ask the user to write the adjustments there. Do not invent them from the chat. Do not create `ADJUSTMENTS.md`.
 2. If product behavior or the UI contract in the living SPEC or IMPLEMENTATION must change to honor the ask, edit those docs now. Bump living SPEC `version` when ACs, flows, or scope change. Record the change in `change-log.json` (`type: update`, `spec_impact` / `impl_impact`). In the same turn, summarize that SPEC/IMPLEMENTATION delta for the user, then implement. Do not ask whether to update the SPEC.
-3. Implement in this turn. Do not wait for `/spec-implementer do`. One concern in the inbox is one task. If the inbox lists several concerns, implement them one at a time (WIP = 1).
+3. Implement in this turn. Do not wait for `/spec-implementer do`. One concern in the inbox is one task. If the inbox lists several concerns, implement them one at a time.
 4. `ADJUSTMENTS.md`: one `###` heading per concern, not per request.
    - Same concern (same screen or thread): keep that heading. Append a bullet for the new ask, and extend the task-id range. If the new ask replaces an earlier bullet (weight, padding, copy), update that bullet so the entry matches the current result.
    - A different concern: append a new heading. Do not rewrite an earlier concern.
@@ -158,7 +159,7 @@ The loop is: the user writes asks in `todo-adjustments.md` and prompts, you impl
 
 Later adjustments in that plan do not add another progress entry. Detail stays in `ADJUSTMENTS.md`.
 
-7. Implement the new task now (WIP = 1). Before `verified`, re-run the **whole plan** gate: `bash scripts/verify.sh`, plus existing `test_refs` and §7 affected suites (original tasks and earlier adjustments). A later adjustment does this again. Do not mark `verified` if an earlier plan test fails. If a task ends `blocked`, leave `todo-adjustments.md` as written and stop.
+7. Implement the new task now (one `in_progress` at a time). Before `verified`, re-run the **whole plan** gate: `bash scripts/verify.sh`, plus existing `test_refs` and §7 affected suites (original tasks and earlier adjustments). A later adjustment does this again. Do not mark `verified` if an earlier plan test fails. If a task ends `blocked`, leave `todo-adjustments.md` as written and stop.
 8. After every ask from that inbox is `verified`, rewrite `todo-adjustments.md` back to the template note. Leave `ADJUSTMENTS.md` in place. Then run **Cross-feature close-out** again.
 
 ## Merge into feature knowledge
