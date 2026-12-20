@@ -42,6 +42,7 @@ Copies `base-project/*` → harness root, then overlays `ARCHITECTURE.md`,
 | `test-manual-changes` | `/test-manual-changes`: Flutter change-kind table, widget / unit / journey recipes, commands |
 | `flutter-web-drive` | Run the app or design sandbox in a browser (Playwright MCP) and drive Flutter web (fallback only) |
 | `flutter-ui-design` | Art direction, tokens, states and rendered proof for Flutter UI design (routes into `ui-design` for `/ui-design`) |
+| `flutter-mobile-test-on-macos` | Check the mobile layout with no emulator: macOS integration test at phone size + render-to-PNG proof (backup; `/autowork`, cross-layout checks) |
 | `flutter-fix-and-verify` | QC lessons; tiers, devices, Mobile MCP, proof, strings, commands are in `contracts/test-tiers.md` |
 
 Path: `.agents/skills/tech-spec-packs/flutter-getx/skills/<name>/`
@@ -54,5 +55,7 @@ bash scripts/verify.sh
 bash scripts/verify.sh --fast
 bash scripts/verify.sh --integration integration_test/settings_integration_test.dart -d <device>
 ```
+
+Run time limits (rule `test-time-limits`): per-test timeout flag is `fvm flutter test <file> --timeout 30s`.
 
 Manifest: [MANIFEST.md](MANIFEST.md).

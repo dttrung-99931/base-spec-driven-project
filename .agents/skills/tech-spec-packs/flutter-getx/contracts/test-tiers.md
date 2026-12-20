@@ -21,6 +21,19 @@ Skip lower levels when they are not needed: a flow-only bug may be integration o
 
 Regression prefers `test/...` and top-level `integration_test/...` (plus the active QC campaign file). The sandbox may block Flutter: run with full permissions. Do not rely on multiple `--name` filters in one command.
 
+## Choosing a tier when none is given
+
+Applies to an enhance, update or bug fix when the user gives no tier. Pick by how big the change is:
+
+- **Tier 0 or 1 (default):** logic, copy, spacing, color, a single widget, or a bug that a unit or widget test can reproduce.
+- **Tier 2:** a behavior change across screens, a navigation or gesture flow, a re-layout, moved or added or removed widgets, persistence or scheduling changes, or a bug a widget test cannot reproduce.
+- **Tier 3 plus a proof screenshot:** a new screen, a big visual change, or an explicit visual-check ask. This waives the usual `p` suffix.
+- **When unsure,** go one tier up.
+- **Report the tier** in the final message: which one and why. If you stayed below the size's tier, give the reason.
+- **An explicit tier from the user wins.** Say in the report what was skipped as a result.
+
+For a cross-layout UI change, apply this to the other layout too (rule `ui-cross-layout-regression`). Run time limits: rule `test-time-limits`.
+
 ## Tier 2 device suffixes
 
 | Token / device                  | Target              | If missing                                                                                                  |
