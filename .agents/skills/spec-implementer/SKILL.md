@@ -119,7 +119,7 @@ Follow harness-core + session-startup loading rules:
    2. Set that task to `in_progress`.
    3. Implement only files required for that task. Re-read SPEC Out-of-Scope / ACs and IMPLEMENTATION **Non-Goals**, **Exit criteria**, and **Test plan** so verification matches the plan.
    4. Write unit/component tests as planned in §8.1–8.2. Implement integration from **§8.3 QC flows only** — do not invent a parallel thin one-action IT list. Assert **UI + model**; include **intercept** when listed.
-   5. Run verification via the **test-proof** skill / `scripts/verify.sh` (and the pack’s test command for the task’s tier when above the gate). Capture proofs when `requires_screenshot`. Re-run **§7 Affected features** suites when this task may affect them. For journey ITs: see [Integration journeys](../../../specs/contracts/test-tiers.md#integration-journeys).
+   5. Run verification via the **test-proof** skill / `scripts/verify.sh` (and the pack’s test command for the task’s tier when above the gate). Capture proofs when `requires_screenshot`. Re-run **§7 Affected features** suites when this task may affect them, and only those: never a whole app's e2e/Playwright suite or suites of unrelated features. If an unrelated suite fails, add a `todo.md` bullet and leave its tests, proofs and todo untouched. For journey ITs: see [Integration journeys](../../../specs/contracts/test-tiers.md#integration-journeys).
    6. Meet [definition-of-done](../../../specs/contracts/definition-of-done.md) before setting `verified`. Do not weaken asserts to greenwash.
    7. Append a `feature-impl` entry to the feature `change-log.json` (`plan` = plan slug, `tier` from the task). Same-session edits of that unfinished entry use the last-entry mutability rule.
    8. Append `progress.md`. In `do`, do not report; go straight to the next task. In `do-one`, stop here: summarize the task and name the next one.
@@ -159,7 +159,7 @@ The loop is: the user writes asks in `todo-adjustments.md` and prompts, you impl
 
 Later adjustments in that plan do not add another progress entry. Detail stays in `ADJUSTMENTS.md`.
 
-7. Implement the new task now (one `in_progress` at a time). Before `verified`, re-run the **whole plan** gate: `bash scripts/verify.sh`, plus existing `test_refs` and §7 affected suites (original tasks and earlier adjustments). A later adjustment does this again. Do not mark `verified` if an earlier plan test fails. If a task ends `blocked`, leave `todo-adjustments.md` as written and stop.
+7. Implement the new task now (one `in_progress` at a time). Before `verified`, re-run the **whole plan** gate: `bash scripts/verify.sh`, plus existing `test_refs` and §7 affected suites (original tasks and earlier adjustments). Run only those suites: never a whole app's e2e/Playwright suite or suites of unrelated features. If an unrelated suite fails, add a `todo.md` bullet and leave its tests, proofs and todo untouched. A later adjustment does this again. Do not mark `verified` if an earlier plan test fails. If a task ends `blocked`, leave `todo-adjustments.md` as written and stop.
 8. After every ask from that inbox is `verified`, rewrite `todo-adjustments.md` back to the template note. Leave `ADJUSTMENTS.md` in place. Then run **Cross-feature close-out** again.
 
 ## Merge into feature knowledge
