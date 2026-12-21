@@ -126,7 +126,14 @@ Follow harness-core + session-startup loading rules:
    9. If the task ends `blocked`, **stop the loop** and report to the human (both modes).
 5. When the loop ends with no runnable todos left (in `do-one`, only when that task was the last), run **Merge into feature knowledge**. When every task is `verified`, then run **Cross-feature close-out**. If `specs/plans/NNN-slug/todo-adjustments.md` is missing, copy [specs/plans/\_template/todo-adjustments.md](../../../specs/plans/_template/todo-adjustments.md) into the plan folder. Do not overwrite a file that is already there. Then give **one** report for the run: that the queue finished (list tasks verified and any remaining `blocked`) and name `todo-adjustments.md`. Confirm IMPLEMENTATION **Exit criteria** were covered by verified tasks. The folder stays as history; an adjustment (below) may still append tasks.
 
-If implementation reveals a SPEC or IMPLEMENTATION problem during `do`: write **Proposed spec delta** or **Proposed implementation delta** in `progress.md`, set task `blocked` if needed, and ask the human. Do not edit approved SPEC/IMPLEMENTATION on that path unless instructed. Finished-plan **Adjustment** and a human `/enhance-and-fixbug` checkbox are that instruction; they are not this mid-flight path.
+When implementation touches the approved SPEC / IMPLEMENTATION during `do`, triage (applies to `/implementer do` too):
+
+- **SPEC update, not a conflict:** the plan's own change alters product behavior. Update the living SPEC and IMPLEMENTATION, bump `version`, and record `spec_impact`. Do not ask.
+- **Small mismatch:** one side is clearly more reasonable. Pick it yourself (adjust the SPEC, or adjust the change to match) and note the choice in `progress.md`.
+- **Big conflict:** it breaks an AC, `specs/contracts/`, or you see no reasonable fix. Write **Proposed spec delta** / **Proposed implementation delta** in `progress.md`, set the task `blocked`, and ask the human.
+- Any SPEC edit beyond the plan's own scope also needs the affected features' regression suites before `verified`.
+
+Finished-plan **Adjustment** and a human `/enhance-and-fixbug` checkbox are explicit instructions to edit the docs; they are not this path.
 
 ## Mode: `respec <slug>`
 

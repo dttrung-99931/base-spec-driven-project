@@ -16,6 +16,7 @@ alwaysApply: true
    - `update` — `/implementer`, **or** an enhance / desired-new-behavior item from `/enhance-and-fixbug` (or a direct prompt enhance)
    - `bugfix` — correcting broken/incorrect behavior via `/enhance-and-fixbug`, QC fail-fix, or a direct prompt bug fix
    `plan` is the plan slug for implementer skills, else `null`. Append-only except the last entry may be edited in the same session that appended it. A common change that touches no feature skips the log.
+6. **Bug found mid-plan:** Do not fix it by default. Add it as an unchecked item to `specs/fixes-and-enhancements/<feature>/todo.md` of the feature that has the bug (`todo-common.md` if shared), and put a one-line mention in the plan's `progress.md`. Fix it now only when it blocks the active task: minimal fix, `bugfix` entry in that feature's `change-log.json`, remove or tick the todo item, and run the coupled regression if the fix touches shared or other-feature code.
 
 ## Flow router
 

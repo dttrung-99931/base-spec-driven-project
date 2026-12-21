@@ -77,7 +77,7 @@ A failed Notion update does not stop the run. Record it in the final report and 
 | **Environment** | Dart/Flutter VM abort (`cpuinfo_macos`, Abort trap), stale deps, missing pod/gradle cache, sandbox denial | Run `bash scripts/init.sh` if deps look stale. Rerun with full shell permissions. This is not a task block. |
 | **Device** | No device online, emulator not booted | Use the mobile layout backup for layout-only checks. Defer the other device-only tasks (see above). Do not launch an emulator. |
 | **Code** | Test fails, analyzer error, screenshot shows wrong UI | Fix and rerun. Make up to **3 attempts**, each with a one-line note of what changed. If still red, mark the task `blocked` with the last error and the 3 attempts. |
-| **Contract** | The task would contradict an AC or invariant, or the plan is not approved | Skip the task and name the conflict. Do not change an approved SPEC. |
+| **Contract** | The task would contradict an AC or invariant in a big way with no reasonable fix, or the plan is not approved | Skip the task and name the conflict. Small SPEC mismatches follow the triage in `/spec-implementer` (decide, note in `progress.md`, list in the final report). |
 
 Before you call something a block, ask: would a fresh rerun with full permissions, or a different fix, pass? If yes, you have not finished trying.
 
