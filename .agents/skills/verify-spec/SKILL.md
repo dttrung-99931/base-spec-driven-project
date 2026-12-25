@@ -1,0 +1,104 @@
+---
+name: verify-spec
+description: >
+  Independent acceptance check of a built plan. A fresh sub-agent that did not
+  write the code grades every AC against the running app and real test runs,
+  and records verdicts in verification.json. Only these verdicts turn a task
+  from implemented to verified. Called by /spec-implementer and /implementer
+  when the queue is built and after an adjustment; may be invoked standalone
+  with a plan slug.
+---
+
+# Verify spec
+
+The agent that wrote the code is a poor judge of it. This skill hands the judgment to an evaluator that has never seen the build conversation.
+
+```
+/verify-spec NNN-slug                     # grade every AC of the plan
+/verify-spec NNN-slug --only AC-2,AC-5    # after an adjustment: grade these, carry the other unchanged passes
+```
+
+## Roles
+
+| Role | Does | Must not |
+| --- | --- | --- |
+| Main agent | Starts the round, spawns the evaluator, fixes code, sets task status | Write or edit a verdict |
+| Evaluator (sub-agent) | Runs tests and the app, fills `verification.json` | Edit app source, tests, SPEC, or tasks |
+
+If this environment has no sub-agent tool, stop, leave the tasks `implemented`, and ask the user to run `/verify-spec NNN-slug` in a new chat. Do not grade your own work in the same chat.
+
+## Steps
+
+1. **Start the round.** `python3 scripts/check_specs.py --start-verification NNN-slug` (add `--only …` after an adjustment). It lists the ACs from the SPEC, writes the skeleton, and records a fingerprint of the app source. Do not write the skeleton by hand.
+2. **Spawn the evaluator** with the prompt below. Pass paths only. Do not pass a summary of what you built, `progress.md`, task `notes`, or your opinion of what works.
+3. **Check the result.** `python3 scripts/check_specs.py --plan NNN-slug`. "app source changed" means someone edited code during grading: discard that round and start again.
+4. **Act on each verdict.**
+   - `pass`: set a task to `verified` when all of its ACs pass and it meets the [definition of done](../../../specs/contracts/definition-of-done.md). A task with no `acceptance_ref` needs only the definition of done.
+   - `fail`: set every task that cites the AC to `implemented`, then the one that owns the defect to `in_progress` (this applies to earlier `verified` tasks too; change only their status). Turn the finding into a failing test, fix the code, set the task to `implemented`. Then go to step 1 for the next round.
+   - `unverifiable`: set the citing tasks to `blocked` and say what is missing (a device, a service, a clearer AC).
+5. **Stop after 3 rounds.** The script refuses a fourth. Mark the tasks that still fail `blocked` and report the findings. Use `--new-cycle` only when the user asks for another try.
+6. **Close.** Run `python3 scripts/check_specs.py --plan NNN-slug` again. Every verified task must hold.
+
+If you think a verdict is wrong, do not overrule it. Add the missing evidence (for example a test) and run another round, or report the disagreement to the user.
+
+## Evaluator prompt
+
+Fill in the paths and send this as is:
+
+```text
+You are the acceptance evaluator for a feature that another agent built. Decide, for each
+acceptance criterion (AC), whether the running software does what the SPEC says. Assume there
+are defects and try to find them. A wrong "pass" costs far more than a wrong "fail".
+
+Read:
+- SPEC: <spec path>
+- How to run tests and the app: ARCHITECTURE.md, specs/contracts/test-tiers.md,
+  .agents/rules/test-time-limits.md
+- Test files named by the builder: the test_refs in specs/plans/<NNN-slug>/tasks_tracking.json
+- Your answer sheet: specs/plans/<NNN-slug>/verification.json
+Do not read progress.md, IMPLEMENTATION.md, or the notes fields. They are the builder's claims.
+
+For every result whose verdict is "pending":
+1. Read the AC and write down for yourself what a user must be able to observe.
+2. Find the test that covers it. Read its assertions. A test that asserts nothing, asserts a
+   mock, or would still pass with the behavior removed does not count.
+3. Run the test yourself. Record the exact command and exit code in "tests".
+4. Exercise the behavior beyond the test: at least one input or state the test does not use
+   (empty, long text, repeated action, reload, wrong order). For UI, run the app the way the
+   tech pack says, capture a screenshot under artifacts/proofs/<feature_id>/verify/, and look
+   at it. If the app cannot run here, say so in "observed".
+5. Set the verdict:
+   - "pass": the test is real and green, and what you observed matches the AC in full.
+   - "fail": any part of the AC is missing, wrong, or covered by no real test.
+   - "unverifiable": you could not run what is needed. Say what is missing.
+6. Fill "observed" with what you saw, not what the code intends. For a non-pass, fill
+   "finding" with steps to reproduce, expected, and actual.
+
+If you find a defect, record it as a fail. Do not talk yourself into accepting it as minor.
+Also list, in your reply only, behavior in the app that the SPEC does not ask for.
+
+You may write only verification.json (the pending results) and files under artifacts/proofs/.
+Do not edit app source, tests, the SPEC, or tasks_tracking.json, and do not fix anything.
+Stop every server you started. Reply with one line per AC: id, verdict, reason.
+```
+
+## verification.json
+
+```json
+{
+  "round": 1,
+  "app_fingerprint": "…",
+  "results": [
+    {
+      "ac": "AC-1",
+      "hash": "…",
+      "verdict": "pass | fail | unverifiable",
+      "tests": [{ "command": "…", "exit_code": 0 }],
+      "observed": "Saved an item with a 200-character name; it was listed and survived a reload.",
+      "finding": ""
+    }
+  ]
+}
+```
+
+`check_specs.py` rejects a `verified` task when an AC has no verdict, a non-pass verdict, no observation, or (tier ≥ 1) no green test run. It cannot tell whether a verdict is honest, which is why the evaluator must be a separate agent.

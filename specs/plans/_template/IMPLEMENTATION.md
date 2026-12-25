@@ -47,6 +47,24 @@ Map SPEC In-Scope / Out-of-Scope to implementation boundaries:
 
 ---
 
+## Spec delta (change to a living feature only)
+
+Omit for a new feature and for a repo task. The ACs this change adds, modifies, or removes in the living SPEC. Approving this plan approves this delta. `do` applies it to the living SPEC and may not change any other AC.
+
+**ADDED**
+
+- **AC-n (<Scenario Name>):** Given …, When …, Then …
+
+**MODIFIED**
+
+- **AC-n** — before: … → after: …
+
+**REMOVED**
+
+- **AC-n** — why
+
+---
+
 ## 3. Codebase map (paths to reuse / gaps)
 
 - {Existing files/patterns to reuse}
@@ -137,10 +155,10 @@ Paste QC output here. Prefer **one** (or few) primary journey task(s) with multi
 - Overflow / long-string check on touched UI.
 - **Regression:** re-run suites listed in §7; fix failures in the same pass.
 - **Reference match** (only if §6 exists): assert or journey per table row.
-- **Work proofs** (only if requirement has `[need-work-proofs]` or a task sets `requires_screenshot`): capture under `artifacts/proofs/<feature-id>/<task-id>/`, **Read** PNGs, fix visuals before `verified`.
+- **Work proofs** (only if requirement has `[need-work-proofs]` or a task sets `requires_screenshot`): capture under `artifacts/proofs/<feature-id>/<task-id>/`, **Read** PNGs, fix visuals before `implemented`.
 
 ---
 
 ## 9. Exit criteria
 
-Done when: {one line — Test plan buckets green; reference match walked; proofs when marked; §7 regression suites pass}.
+Done when: {one line — Test plan buckets green; reference match walked; proofs when marked; §7 regression suites pass; `/verify-spec` passes every AC}.

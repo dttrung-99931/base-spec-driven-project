@@ -29,6 +29,9 @@ Every pack under `.agents/skills/tech-spec-packs/<pack-id>/` (except meta skills
 skills, SKILL.md, MANIFEST.md, `common-experience.md`). Do not ship `BASE_PROJECT.md` as the
 scaffold source of truth — the tree under `base-project/` is the scaffold.
 
+**`scripts/verify.sh`** must run `python3 scripts/check_specs.py` (harness-owned, do not copy it into the pack) and,
+after a green full run, delete `artifacts/proofs/.verify-nudge-pending`.
+
 **`common-experience.md`:** only **general / stack** lessons (layout, shared handlers, Rx,
 tests, i18n patterns, …). Drop product-domain notes (feature names as the lesson, domain
 invariants, product-only schedule/goal rules). Same writing style as harness
@@ -45,5 +48,6 @@ invariants, product-only schedule/goal rules). Same writing style as harness
    `design/_template/` from the base spec repo (never overwrite). The pack's `base-project/design/`
    shell is copied with the rest of `base-project/`.
 6. Never overwrite harness-owned files from `base-project/` (`AGENTS.md`, starter
-   `README.md`, `docs/`, product `specs/` except the overlays above, `.agents/`, `.cursor/`,
+   `README.md`, `docs/`, product `specs/` except the overlays above, `.agents/`, `.claude/`,
+   `.cursor/`, `scripts/check_specs.py`, `scripts/hooks/`, `scripts/tests/`,
    `qc_test/`, `artifacts/`).

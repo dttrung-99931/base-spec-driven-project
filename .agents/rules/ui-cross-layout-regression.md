@@ -1,3 +1,8 @@
+---
+description: When a UI change for one layout (desktop or mobile) must be tested on the other.
+alwaysApply: true
+---
+
 # UI cross-layout regression
 
 The app has separate desktop and mobile layouts. A change meant for one can break the other.

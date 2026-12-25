@@ -53,7 +53,11 @@ app.*.map.json
 # Agent work proof (generated screenshots / verify logs)
 artifacts/*
 !artifacts/proofs/
+artifacts/proofs/*
 !artifacts/proofs/.gitkeep
 
 # Legacy path (keep ignore if any local leftovers)
 .cursor/work-proofs/
+
+# Python (harness scripts)
+__pycache__/

@@ -22,10 +22,11 @@ against [ARCHITECTURE.md](ARCHITECTURE.md) and `specs/contracts/*`. First-time p
 | `specs/fixes-and-enhancements/` | Bug / enhance checklists |
 | `design/` | Docs for `/ui-design` (`README.md`, `_template/design-notes.md`). The workspace itself comes from the tech pack (e.g. Flutter `lib/design/`) |
 | `docs/` | Human background (WORKFLOW, …) |
-| `scripts/` | `init.sh`, `verify.sh` |
+| `scripts/` | `init.sh`, `verify.sh` (from the tech pack). `check_specs.py` checks plans against SPECs; `hooks/` holds the Claude Code verify reminder; `tests/` tests both |
 | `qc_test/` | QC campaign history (`/qc-test` only). Mirrors the pack: `qc_test/<name>/` or `qc_test/<group>/<name>/`. |
 | `artifacts/proofs/` | Screenshots / verify logs |
 | `.agents/rules/` | Always-on rules, `.md` (source of truth). `.claude/rules` is a symlink to it; `.cursor/rules/` holds one `.mdc` symlink per rule file |
+| `.agents/references/` | Steps shared by several skills (adjustment, git checkpoint). Read only when a skill says so |
 | `.agents/skills/` | Workflow + `feature-<name>` (Cursor loads when needed) |
 | `.agents/skill-templates/feature-<leaf>/SKILL.md` | Template for a feature knowledge skill. Not loaded by Cursor. Copied to `.agents/skills/feature-<leaf>/` when a spec-implementer queue is fully verified |
 
@@ -37,16 +38,17 @@ Humans + agents develop in this loop (detail: [docs/WORKFLOW.md](docs/WORKFLOW.m
 1. **Intent** — write `specs/todo-plan.md`
 2. **Product SPEC** — `/create-spec draft` writes `specs/features/<name>/SPEC.md` → human sets `status: approved`
 3. **Implementation plan** — `/spec-implementer specs/features/<name>/SPEC.md` writes living IMPLEMENTATION + a plan queue → human approves IMPLEMENTATION
-4. **Build** — `/spec-implementer do` (all tasks, one at a time, one report at the end; `do-one` for a single task; verify via `/test-proof`; append `change-log.json`)
+4. **Build** — `/spec-implementer do` (all tasks, one at a time, one report at the end; `do-one` for a single task; verify via `/test-proof`; append `change-log.json`). Tasks end as `implemented`
+   - **Independent check** — `do` ends with `/verify-spec`: a fresh sub-agent grades every AC, up to 3 fix rounds. Only its passes make a task `verified`
 5. **Existing behavior** — `/mirror-spec` writes a living SPEC from a screen that already exists, then a reference-match IMPLEMENTATION. It does not rebuild the screen. `do` runs only when you say to finish.
 6. **Common change** — `/implementer` (plan-folder SPEC + IMPLEMENTATION) → approve → `do`. No new feature folder unless a feature changes.
 7. **Fixes / enhances** — checklists in `specs/fixes-and-enhancements/` → `/enhance-and-fixbug` (`bugfix` or `update` by intent, `plan: null`). A checkbox that changes product behavior updates living SPEC and IMPLEMENTATION, then the code.
 8. **QC** — optional `/qc-test` for deeper integration campaigns. Fail-fix matches the current SPEC; it does not rewrite it.
 9. **Manual edits** — `/test-manual-changes` inventories the user's uncommitted hand edits, pins their values with the lowest tier that proves them, and reports. It never reverts or restyles those edits.
-10. **Unattended run** — `/autowork [tasks | @file | /skill args]` does the task list alone with proof for each task, keeps the Mac awake, and sleeps it when finished. It picks the recommended option for ambiguities and logs them.
+10. **Unattended run** — `/autowork [tasks | @file | /skill args]` does the task list alone with proof for each task, keeps the Mac awake, and sleeps it when finished. It picks the recommended option for ambiguities and logs them. In a clean git repo it works on its own branch with one commit per task, and never pushes.
 
 Ownership: human owns ARCHITECTURE, contracts, and **approved** SPEC/IMPLEMENTATION, and writes asks in `todo-adjustments.md` and `specs/fixes-and-enhancements/`.
-Agents own `tasks_tracking.json`, `progress.md`, `change-log.json`, code/tests, one task at a time. The agent creates the `todo-adjustments.md` note when a queue finishes and clears it back to that note after a successful adjust. A finished-plan adjust, and an `/enhance-and-fixbug` checkbox that changes product behavior, are explicit instructions to update living SPEC and IMPLEMENTATION (show the delta, then implement). Mid-flight `do` still proposes a delta instead of rewriting an approved SPEC.
+Agents own `tasks_tracking.json`, `progress.md`, `change-log.json`, code/tests, one task at a time. The agent creates the `todo-adjustments.md` note when a queue finishes and clears it back to that note after a successful adjust. A finished-plan adjust, and an `/enhance-and-fixbug` checkbox that changes product behavior, are explicit instructions to update living SPEC and IMPLEMENTATION (show the delta, then implement). Mid-flight `do` changes only the ACs listed in the approved plan's **Spec delta**; for any other AC it proposes a delta.
 
 ## Stack & Architecture
 
@@ -58,6 +60,8 @@ Agents own `tasks_tracking.json`, `progress.md`, `change-log.json`, code/tests, 
 bash scripts/init.sh
 bash scripts/verify.sh
 bash scripts/verify.sh --fast
+python3 scripts/check_specs.py                 # plans vs SPECs (verify.sh runs it too)
+python3 scripts/check_specs.py --delta NNN-slug # how the ACs changed since approval
 ```
 
 ## Domain knowledge
@@ -81,7 +85,7 @@ Always-on: `.agents/rules/` (harness core, session load map, contract pointers).
 1. **One task `in_progress` at a time** — one `tasks_tracking.json` task (or one enhance checkbox).
 2. **Human-owned** — do not edit ARCHITECTURE, contracts, or approved SPEC/IMPLEMENTATION unless instructed. A finished-plan `todo-adjustments.md` ask and an `/enhance-and-fixbug` checkbox that changes product behavior count as that instruction.
 3. **Minimal diff** — only files required for the active task.
-4. **No unverified claims** — `"verified"` / done only after DoD (`scripts/verify.sh` + proofs when required).
+4. **No unverified claims** — the builder marks a plan task `"implemented"` (`scripts/verify.sh` + proofs when required); `"verified"` only after a `/verify-spec` pass. `scripts/check_specs.py` rejects it otherwise.
 5. **Rules & skills live in `.agents/`** — edit only `.agents/rules/` and `.agents/skills/`. `.claude/rules` and `.claude/skills` are symlinks to them, and `.cursor/skills` is a symlink. `.cursor/rules/` holds only `<name>.mdc` symlinks to `.agents/rules/<name>.md`, one per rule file (`ln -s ../../.agents/rules/<name>.md .cursor/rules/<name>.mdc`). When you add a rule file, add its link too. Never write rule content under `.cursor/`.
 6. **Follow-ups go to `todo.md`** — open decisions and deferred work from implementing go in the feature pack's `todo.md` as `- [ ]` bullets, not only in chat. See `.agents/rules/harness-core.md`.
 7. **Cross-feature follow-ups go to `specs/features/todo-cross-feature.md`** — what a feature mocks or lacks because another feature is not built. Only `/spec-implementer` and `/implementer` read and write it. See `.agents/rules/harness-core.md`.

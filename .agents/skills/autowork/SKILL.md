@@ -49,6 +49,8 @@ echo $! > "${TMPDIR:-/tmp}/autowork-caffeinate.pid"
 
 `-t 43200` (12 h) is a safety cap so a crashed session cannot hold the Mac awake forever. Check the PID file first; if a previous run left one, `kill` that PID before starting a new one.
 
+**Git checkpoint.** Follow `.agents/references/git-checkpoint.md`: a branch for this run and one commit per finished task, so the user can roll back one task. Invoking `/autowork` is the permission to commit on that branch, never to push. If the tree has uncommitted changes, include them in the question batch.
+
 **Baseline check.** Before the first task, run `bash scripts/verify.sh` once (with full shell permissions, see the environment rule below). Record the result. A failure that was already there is not caused by a task, so note it and do not chase it as a block.
 
 ## 3. Work, one task at a time (WIP = 1)
@@ -60,6 +62,8 @@ For each task: do it following the repo's normal rules (`AGENTS.md`, `harness-co
 - Tier ≥ 2 work: the integration run per `specs/contracts/test-tiers.md`. If no device is online, do not launch an emulator. Use the **mobile layout backup** below when the need is only to see or check the mobile layout. Otherwise mark only that task `blocked: no device`, and run the device-free tasks first. Come back to device tasks at the end.
 
 **Mobile layout backup (no emulator online).** An emulator or device is always preferred. When none is online and the task only needs the mobile layout checked (overflow, responsive branch, a flow at phone width, a mobile screenshot), use the tech pack's no-device layout backup if it has one (`flutter-getx`: `flutter-mobile-test-on-macos`). Label the proof "mobile layout on macOS (backup, no emulator)". A task that depends on touch gestures, safe areas, keyboard insets or Android behavior stays `blocked: no device`.
+
+A plan task also needs `/verify-spec`, which the driver runs when its queue is built. For ad-hoc tasks, spawn one fresh sub-agent at the end with the task list and the diff, and have it try to disprove each "done"; list its findings in the report.
 
 A task is done only with proof on disk. Record proof paths where the driver skill says (`tasks_tracking.json`, `change-log.json`), or in the final report for ad-hoc tasks. Never mark something done to keep moving.
 
@@ -77,7 +81,7 @@ A failed Notion update does not stop the run. Record it in the final report and 
 | **Environment** | Dart/Flutter VM abort (`cpuinfo_macos`, Abort trap), stale deps, missing pod/gradle cache, sandbox denial | Run `bash scripts/init.sh` if deps look stale. Rerun with full shell permissions. This is not a task block. |
 | **Device** | No device online, emulator not booted | Use the mobile layout backup for layout-only checks. Defer the other device-only tasks (see above). Do not launch an emulator. |
 | **Code** | Test fails, analyzer error, screenshot shows wrong UI | Fix and rerun. Make up to **3 attempts**, each with a one-line note of what changed. If still red, mark the task `blocked` with the last error and the 3 attempts. |
-| **Contract** | The task would contradict an AC or invariant in a big way with no reasonable fix, or the plan is not approved | Skip the task and name the conflict. Small SPEC mismatches follow the triage in `/spec-implementer` (decide, note in `progress.md`, list in the final report). |
+| **Contract** | The task would contradict an AC or invariant in a big way with no reasonable fix, or the plan is not approved | Skip the task and name the conflict. Small mismatches that leave every AC's meaning intact follow the triage in `/spec-implementer` (decide, note in `progress.md`, list in the final report). |
 
 Before you call something a block, ask: would a fresh rerun with full permissions, or a different fix, pass? If yes, you have not finished trying.
 
@@ -108,6 +112,8 @@ Do not end your turn while a runnable task remains. A text-only message ends the
    - done tasks, each with its proof path
    - blocked tasks, each with the reason, the number of attempts, and what is needed
    - tasks not started, with the stop condition that ended the run
+   - the branch, the starting commit, and the commit per task (or why there are no checkpoints)
+   - `/verify-spec` verdicts per AC, and the AC delta if any AC changed
    - decisions you made for the user (minor ambiguities), and the baseline `verify.sh` result
 4. Last action: `pmset sleepnow`.
 

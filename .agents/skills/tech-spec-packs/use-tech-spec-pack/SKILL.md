@@ -33,7 +33,9 @@ Schema: [../PACK_STRUCTURE.md](../PACK_STRUCTURE.md).
    - `docs/`
    - `specs/` (**except** contract overlays and `common-experience.md` in step 4)
    - `.agents/`
+   - `.claude/`
    - `.cursor/`
+   - `scripts/check_specs.py`, `scripts/hooks/`, `scripts/tests/`
    - `qc_test/`
    - `artifacts/`
    - `design/README.md` and `design/_template/` (harness design docs; see step 4, last bullet)

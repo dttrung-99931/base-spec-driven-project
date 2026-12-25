@@ -42,7 +42,7 @@ Stop. Do not write `IMPLEMENTATION.md`, a plan folder, or app source. Ask the us
 Run only after that feature’s SPEC is `approved`. Follow `/spec-implementer` path mode:
 
 1. Invoke `/qc-gen-full-test-flows` on that SPEC only. Embed the flows under IMPLEMENTATION §8.3.
-2. Write living `IMPLEMENTATION.md` with `status: draft`. It is a reference match: tasks lock the current screen. They do not rebuild it.
+2. Write living `IMPLEMENTATION.md` with `status: draft`. It is a reference match: tasks lock the current screen. They do not rebuild it. Tests here pass from the start, so set each task's `red` to `n/a: mirrors existing behavior`.
 3. **Guidance skills.** List the guideline and best-practice skills that match the surfaces this implementation will touch, each with why. Leave the list empty when none fit. Do not name a fixed set. Do not list harness skills (`test-proof`, the feature pack, `/qc-gen-full-test-flows`, `/create-spec`, `/spec-implementer`, this skill).
 4. Create the next `specs/plans/NNN-<slug>/` with `tasks_tracking.json` and `progress.md`.
 

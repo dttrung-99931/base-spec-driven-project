@@ -13,3 +13,8 @@ apps/*/prisma/migrations/**/migration_lock.toml.bak
 .idea
 .vscode/*
 !.vscode/extensions.json
+
+# Agent work proof (generated screenshots / verify logs)
+artifacts/proofs/**
+!artifacts/proofs/.gitkeep
+__pycache__/

@@ -17,8 +17,8 @@ while [[ $# -gt 0 ]]; do
       ;;
     -h|--help)
       echo "Usage: bash scripts/verify.sh [--fast]"
-      echo "  default  pnpm turbo run lint typecheck test && pnpm contracts:lint"
-      echo "  --fast   lint + typecheck only (skip unit tests and contracts:lint)"
+      echo "  default  pnpm turbo run lint typecheck test && pnpm contracts:lint && check_specs"
+      echo "  --fast   lint + typecheck + check_specs (skip unit tests and contracts:lint)"
       echo "BE integration/e2e need Docker — run explicitly:"
       echo "  pnpm --filter @repo/<service> test:int"
       echo "  pnpm --filter @repo/<service> test:e2e"
@@ -38,17 +38,21 @@ run_gate() {
   echo "=== [verify.sh] Starting verification gate ==="
 
   if [[ "$FAST" -eq 1 ]]; then
-    echo "[1/1] lint + typecheck (--fast)"
+    echo "[1/2] lint + typecheck (--fast)"
     pnpm turbo run lint typecheck
+    echo "[2/2] check_specs"
   else
-    echo "[1/2] lint + typecheck + unit tests"
+    echo "[1/3] lint + typecheck + unit tests"
     pnpm turbo run lint typecheck test
-    echo "[2/2] contracts:lint"
+    echo "[2/3] contracts:lint"
     pnpm contracts:lint
+    echo "[3/3] check_specs"
   fi
+  python3 scripts/check_specs.py
 
   echo "=== [verify.sh] ALL CHECKS PASSED ==="
-  rm -f artifacts/proofs/.verify-nudge-pending
+  # Clear the stop-hook edit marker (scripts/hooks/verify_nudge.py). --fast skips tests, so it does not count.
+  if [[ "$FAST" -eq 0 ]]; then rm -f artifacts/proofs/.verify-nudge-pending; fi
 }
 
 # Log while preserving the gate's exit code (pipefail is on).

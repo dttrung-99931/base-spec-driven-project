@@ -1,3 +1,8 @@
+---
+description: Hard time limits for test, build and proof runs, and what to do when one is hit.
+alwaysApply: true
+---
+
 # Test time limits
 
 A test or build run must never wait forever. Use these limits and enforce them with a real timeout, not by waiting.
@@ -14,5 +19,5 @@ A test or build run must never wait forever. Use these limits and enforce them w
 
 - **Stop and report.** Do not extend the limit, rerun the same command unchanged, or poll a background task. Report what ran, the last output, and the suspected cause (unbounded `pumpAndSettle`, endless animation, a stream that never completes, a hung build).
 - **Isolate first.** For a `pumpAndSettle` hang, switch to `pump(Duration)` before retrying.
-- **One retry at most**, and only after changing something.
+- **One retry at most** after a timeout, and only after changing something. A test that finishes and fails is not a timeout: keep fixing it (`/autowork` allows 3 attempts).
 - **Background runs need a hard `timeout`.** Anything that may exceed the 10 min Bash cap must be wrapped in `timeout`. Do not wait on it in a loop.

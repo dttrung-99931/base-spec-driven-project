@@ -12,7 +12,7 @@ Short how-to. Agent index: [AGENTS.md](../AGENTS.md). First-init / tech packs: [
 | `specs/todo-concerns.md` | Human | Read; add concerns noticed while working. Move an item to `fixes-and-enhancements/` or a plan adjustment when it is ready; do not implement from it directly |
 | `specs/plans/NNN-slug/todo-adjustments.md` | Human writes asks | Create the note when the queue finishes; clear it back to the note after a successful adjust |
 | Living `specs/features/<name>/SPEC.md` while `draft` | Agent drafts, human reviews | Rewrite via `/create-spec draft\|respec` |
-| Living SPEC when `approved` | Human | Edit when explicitly instructed, including a finished-plan adjust or an `/enhance-and-fixbug` checkbox that changes product behavior. Mid-flight: propose a delta in `progress.md` |
+| Living SPEC when `approved` | Human | Edit when explicitly instructed, including a finished-plan adjust or an `/enhance-and-fixbug` checkbox that changes product behavior. Mid-flight: only the ACs in the approved **Spec delta**; otherwise propose a delta in `progress.md` |
 | Living `IMPLEMENTATION.md` while `draft` | Agent drafts, human reviews | Rewrite via `/spec-implementer` path\|respec |
 | Living IMPLEMENTATION when `approved` | Human | Same as approved SPEC. Mid-flight: propose a delta in `progress.md` |
 | Update-plan `IMPLEMENTATION.md` | Same draft/approved split | `/implementer` path\|respec; patch living IMPLEMENTATION on `do`, do not replace it |
@@ -30,9 +30,9 @@ A feature pack is the folder that contains `SPEC.md`. Default is `specs/features
 1. Write intent in `specs/todo-plan.md`.
 2. `/create-spec draft` → review the pack `SPEC.md` (`specs/features/<name>/`, or `specs/features/<group>/<name>/` when the inbox names a group) → set `status: approved`.
 3. `/spec-implementer specs/features/<name>/SPEC.md` → review living IMPLEMENTATION, including **Guidance skills** → set `status: approved`.
-4. `/spec-implementer do` runs all tasks one after another and reports once at the end (`do-one` runs a single task and reports). Each verified task appends `change-log.json` (`type: feature-impl`). When every task is `verified`, copy `.agents/skill-templates/feature-<leaf>/SKILL.md` to `.agents/skills/feature-<leaf>/SKILL.md` (`<leaf>` is the folder that contains `SPEC.md`) and point it at that pack. Leave an existing skill in place. Skip the copy if the queue stopped on `blocked`.
+4. `/spec-implementer do` runs all tasks one after another and reports once at the end (`do-one` runs a single task and reports). Each task is test-first and ends as `implemented`. Then `/verify-spec` has a fresh sub-agent, which has not seen the build, grade every AC against real test runs and the running app. Failures go back for a fix, up to 3 rounds; passes become `verified`. Your report lists the verdict per AC. Each built task appends `change-log.json` (`type: feature-impl`). When every task is `verified`, copy `.agents/skill-templates/feature-<leaf>/SKILL.md` to `.agents/skills/feature-<leaf>/SKILL.md` (`<leaf>` is the folder that contains `SPEC.md`) and point it at that pack. Leave an existing skill in place. Skip the copy if the queue stopped on `blocked`.
 5. Mid-flight changes: Proposed delta in `progress.md` → human edits → `/create-spec respec` and/or `/spec-implementer respec`.
-6. Adjust a finished plan: write the asks in `specs/plans/NNN-slug/todo-adjustments.md` (created when the queue finishes), then tell the agent to adjust that plan. This can be a later chat. The agent reads that file and does not invent asks from the chat. If the file is only the note, it stops. The ask is an explicit product request: update living SPEC and IMPLEMENTATION to match it (bump SPEC `version` when ACs, flows, or scope change), summarize that doc delta, then implement in the same turn. Do not stop because the ask conflicts with the current approved AC. `ADJUSTMENTS.md` records shipped concerns, one heading each. `progress.md` gets one pointer only: `### YYYY-MM-DD — adjustments at ADJUSTMENTS.md`. Each tweak re-runs the full plan gate before `verified`. A small UI tweak does not capture screenshots; a big change or an explicit proof ask does. The original UI queue still has one proof task. After a successful adjust, the inbox returns to the note.
+6. Adjust a finished plan: write the asks in `specs/plans/NNN-slug/todo-adjustments.md` (created when the queue finishes), then tell the agent to adjust that plan. This can be a later chat. The agent reads that file and does not invent asks from the chat. If the file is only the note, it stops. The ask is an explicit product request: update living SPEC and IMPLEMENTATION to match it (bump SPEC `version` when ACs, flows, or scope change), summarize that doc delta, then implement in the same turn. Do not stop because the ask conflicts with the current approved AC. `ADJUSTMENTS.md` records shipped concerns, one heading each. `progress.md` gets one pointer only: `### YYYY-MM-DD — adjustments at ADJUSTMENTS.md`. Each tweak re-runs the full plan gate, and `/verify-spec` grades the ACs it touches. A small UI tweak does not capture screenshots; a big change or an explicit proof ask does. The original UI queue still has one proof task. After a successful adjust, the inbox returns to the note.
 
 Cross-feature follow-ups: when a feature is built before another feature it depends on (for example product detail shows a mock available quantity until inventory exists), `/spec-implementer` notes it in IMPLEMENTATION under **Cross-feature**, and when the queue finishes it adds an entry to `specs/features/todo-cross-feature.md` under the trigger feature. When the trigger feature is implemented and every task is `verified`, the agent moves its entries into each dependent plan's `todo-adjustments.md`, tells you briefly, and asks whether to adjust now. If you say no, nothing else happens; adjust later with `/implementer` (the adjust prompt). `/implementer` does the same after its queue and after an adjustment. `/create-spec` and `/enhance-and-fixbug` do not use this file.
 
@@ -56,7 +56,7 @@ Each iteration updates the feature's `design-notes.md` (feature intent, screens 
 One review, for a complex change to an existing feature or for repo work that is not a feature (app icon, enable a platform, tooling). Quick checklists stay on `/enhance-and-fixbug`.
 
 1. Write the change in `specs/todo-plan.md`.
-2. `/implementer` → review plan-folder `IMPLEMENTATION.md`, including **Guidance skills** → set `status: approved`.
+2. `/implementer` → review plan-folder `IMPLEMENTATION.md`, including **Spec delta** (the ACs this change adds, modifies, or removes) and **Guidance skills** → set `status: approved`.
 3. `/implementer do` (all tasks; `do-one` for a single task). No new feature folder unless a feature changes. When it does, patch living IMPLEMENTATION (and SPEC + version when product ACs change) and append `change-log.json` (`type: update`).
 4. Adjust a finished plan: write the asks in that plan’s `todo-adjustments.md`, then tell the agent to adjust it. This can be a later chat. The agent reads that file and does not invent asks from the chat. If the file is only the note, it stops. One `ADJUSTMENTS.md` heading per concern; later tweaks on it append or update bullets and add a task. Update the living (and plan) SPEC / IMPLEMENTATION to match the ask, summarize the delta, then implement. `progress.md` points once at `ADJUSTMENTS.md`. Before `verified`, re-run `scripts/verify.sh` and the plan’s existing tests. Screenshot only when the adjustment is a big UI change or you asked for proof; the original UI queue still has one proof task. After a successful adjust, the inbox returns to the note.
 
@@ -85,12 +85,22 @@ Tier tokens and proof rules: [specs/contracts/test-tiers.md](../specs/contracts/
 
 Before `"verified"` / done: [specs/contracts/definition-of-done.md](../specs/contracts/definition-of-done.md) and `/test-proof`.
 
+| Status | Set by | Means |
+| --- | --- | --- |
+| `implemented` | The building agent | Gate green, tests written first, proofs read |
+| `verified` | The main agent, from `/verify-spec` verdicts only | A separate evaluator passed every AC the task cites |
+| `blocked` | The main agent | Needs you: missing device, unclear AC, or still failing after 3 rounds |
+
+`scripts/check_specs.py` (run by `verify.sh`) rejects a `verified` task without a passing verdict. Plans without `"schema_version": 2` keep the old rules. In Claude Code, a Stop hook (`.claude/settings.json`) reminds the agent once when it edited app source and `verify.sh` has not passed since.
+
 ## 6. Commands
 
 ```bash
 bash scripts/init.sh
 bash scripts/verify.sh
 bash scripts/verify.sh --fast
+python3 scripts/check_specs.py --delta NNN-slug   # AC changes since you approved the SPEC
+python3 -m unittest discover -s scripts/tests     # after editing scripts/
 ```
 
 Exact stack gates come from the plugged-in tech pack’s scripts and contracts.

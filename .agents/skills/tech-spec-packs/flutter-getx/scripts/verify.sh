@@ -52,7 +52,7 @@ run_gate() {
   fi
 
   echo "[3/3] check_specs"
-  fvm dart run tool/check_specs.dart
+  python3 scripts/check_specs.py
 
   if [[ -n "$INTEGRATION_FILE" ]]; then
     if [[ -z "$DEVICE_ID" ]]; then
@@ -64,8 +64,8 @@ run_gate() {
   fi
 
   echo "=== [verify.sh] ALL CHECKS PASSED ==="
-  # Clear stop-hook edit marker so Ask/Q&A turns stay quiet after a green gate.
-  rm -f artifacts/proofs/.verify-nudge-pending
+  # Clear the stop-hook edit marker (scripts/hooks/verify_nudge.py). --fast skips tests, so it does not count.
+  if [[ "$FAST" -eq 0 ]]; then rm -f artifacts/proofs/.verify-nudge-pending; fi
 }
 
 # Log while preserving the gate's exit code (pipefail is on).
