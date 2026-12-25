@@ -283,7 +283,10 @@ def check_plan(plan, strict=False):
     verification = plan.verification()
     results = {r.get("ac"): r for r in (verification or {}).get("results", [])}
     for task in plan.tasks:
-        check_task(plan, task, by_id, results, errors, drift, warnings, strict)
+        if plan.modern or task.get("status") != "verified":
+            check_task(plan, task, by_id, results, errors, drift, warnings, strict)
+        else:  # work closed before these checks existed is history
+            check_task(plan, task, by_id, results, warnings, warnings, warnings, strict)
 
     if verification and plan.modern:
         for ac, result in results.items():

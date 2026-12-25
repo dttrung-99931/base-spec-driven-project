@@ -409,6 +409,16 @@ class CheckSpecs(unittest.TestCase):
         self.assertEqual(self.run_cli("--start", "001-f")[0], 0)
         self.assertEqual(self.run_cli("--plan", "001-f")[0], 0)
 
+    def test_closed_work_in_old_plans_never_fails(self):
+        done = {"id": "T-01", "acceptance_ref": ["AC-9"], "tier": 1, "status": "verified", "notes": "",
+                "requires_screenshot": True}
+        self.data = {"spec_path": "specs/features/f/SPEC.md", "tasks": [done]}
+        self.save()
+        self.assertEqual(self.run_cli(), (0, "check_specs: OK (1 plan(s))\n"))
+        self.data["tasks"].append({"id": "T-02", "acceptance_ref": ["AC-1"], "tier": 1, "status": "implemented"})
+        self.save()
+        self.assert_fails("T-02: implemented but notes is empty")
+
     def test_broken_json(self):
         self.write("specs/plans/001-f/tasks_tracking.json", "{")
         self.assert_fails("invalid JSON")
