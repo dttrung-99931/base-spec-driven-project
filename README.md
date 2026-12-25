@@ -1,10 +1,27 @@
 # Base spec
 
-**Coding agents that can't mark their own homework.**
+**You own `SPEC.md`. Agents own `IMPLEMENTATION.md` and the code.**
 
-You approve what to build. One agent builds it, test first. Another agent, which never saw the build, checks every requirement against real test runs and the running app.
+A spec-driven workflow for coding agents, in plain Markdown inside your repo. After building a login feature, it looks like this:
 
-A spec-driven workflow for coding agents. It lives in your repo as plain Markdown (`AGENTS.md` and `.agents/`), plus a few small Python scripts.
+```
+your-app/
+├── docs/PRD/login.md             🧑 you write what you want
+├── specs/
+│   ├── features/login/
+│   │   ├── SPEC.md               🧑 what it does      agent drafts, you approve
+│   │   ├── IMPLEMENTATION.md     🤖 how it is built   agent writes, you approve
+│   │   ├── experience.md         🤖 lessons for the next agent
+│   │   └── change-log.json       🤖 what changed and when
+│   └── plans/001-login/
+│       ├── tasks_tracking.json   🤖 tasks and their status
+│       └── verification.json     🔍 a separate agent's grade for each requirement
+└── src/, test/                   🤖 code and tests, test first
+```
+
+🧑 you own it · 🤖 the building agent · 🔍 an agent that never saw the build
+
+## How it works
 
 You write what you want, for example in `docs/PRD/login.md`:
 
