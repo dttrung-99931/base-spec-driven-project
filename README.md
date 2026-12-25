@@ -16,6 +16,9 @@ your-app/
 │   └── plans/001-login/
 │       ├── tasks_tracking.json   🤖 tasks and their status
 │       └── verification.json     🔍 a separate agent's grade for each requirement
+├── artifacts/proofs/login/       (local only, not committed)
+│   ├── T-04/01-login.png         🤖 screenshot of the finished screen
+│   └── verify/01-locked.png      🔍 what the separate agent saw
 └── src/, test/                   🤖 code and tests, test first
 ```
 
