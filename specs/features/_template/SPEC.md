@@ -6,4 +6,4 @@ status: living
 
 # Feature Spec: <Title>
 
-Living product truth. Prefer abstract `/create-spec` form (see `specs/plans/_template/SPEC.md`).
+Living product truth. Prefer abstract `/spec-feature` form (see `specs/plans/_template/SPEC.md`).

@@ -1,15 +1,15 @@
 ---
 name: flutter-fix-and-verify
 description: >
-  Flutter + GetX notes for the core workflow skills (/enhance-and-fixbug,
+  Flutter + GetX notes for the core workflow skills (/quick-fix,
   /test-proof, /qc-test). Tiers, device targets, Mobile MCP, proof, strings and
-  test commands live in contracts/test-tiers.md; this skill adds QC lessons.
+  test commands live in specs/contracts/test-tiers.md; this skill adds QC lessons.
   Load when a task runs on the flutter-getx pack.
 ---
 
 # Flutter fix & verify
 
-Tier meaning, device suffixes and resolution, Mobile MCP, screenshot proof, test locations/commands and the en/vi strings rule are in [contracts/test-tiers.md](../../contracts/test-tiers.md) (copied to `specs/contracts/test-tiers.md` when the pack is plugged in). Follow it.
+Tier meaning, device suffixes and resolution, Mobile MCP, screenshot proof, test locations/commands and the en/vi strings rule are in `specs/contracts/test-tiers.md`. Follow it.
 
 ## Integration journeys and QC
 

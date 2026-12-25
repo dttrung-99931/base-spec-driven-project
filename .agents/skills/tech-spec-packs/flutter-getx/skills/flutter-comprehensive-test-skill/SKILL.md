@@ -27,7 +27,7 @@ Follow these examples. They are the pattern, not files from the host `test/` tre
 - [Service](examples/service.md)
 - [Widget](examples/widget.md)
 - [Integration harness](examples/integration.md)
-- [Integration journey shape](examples/integration-journey.md) — required shape for new/changed feature ITs ([contract](../../../specs/contracts/test-tiers.md#integration-journeys))
+- [Integration journey shape](examples/integration-journey.md) — required shape for new/changed feature ITs ([contract](../../../../../../specs/contracts/test-tiers.md#integration-journeys))
 
 Login inputs that pass validation: phone `09882202201`, password `aa123345`.
 
@@ -51,7 +51,7 @@ Do not mount the production login route. Its binding creates the real service an
 
 ## Integration test
 
-For **new or changed feature screens**, write journeys (primary + side variants + intercept) per [examples/integration-journey.md](examples/integration-journey.md) and [Integration journeys](../../../specs/contracts/test-tiers.md#integration-journeys). Use [examples/integration.md](examples/integration.md) for binding / `pumpWidget` / snackbar harness rules. Do not replace a multi-step user journey with only thin one-action ITs.
+For **new or changed feature screens**, write journeys (primary + side variants + intercept) per [examples/integration-journey.md](examples/integration-journey.md) and [Integration journeys](../../../../../../specs/contracts/test-tiers.md#integration-journeys). Use [examples/integration.md](examples/integration.md) for binding / `pumpWidget` / snackbar harness rules. Do not replace a multi-step user journey with only thin one-action ITs.
 
 Run on an Android device or emulator:
 

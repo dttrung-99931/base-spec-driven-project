@@ -1,7 +1,7 @@
 ---
-name: enhance-and-fixbug
+name: quick-fix
 description: >
-  Quick fixes of an existing feature when the user invokes /enhance-and-fixbug
+  Quick fixes of an existing feature when the user invokes /quick-fix
   or says "fix these". For tier ≥ 1, use TDD: write/run failing tests first
   (reproduce the bug, or assert the desired enhance), then change production
   code until green. "- [ ]" defaults to tier 1. "- [ ]0" writes no new tests
@@ -26,7 +26,7 @@ description: >
 
 Quick bug fixes **and** enhancements of an existing feature (or cross-feature). Say each item's tier. For **tier ≥ 1**, start with **fail-first tests** (TDD), then fix/implement until green. Tier 0 may edit production code immediately.
 
-Runs when the user invokes `/enhance-and-fixbug` or says "fix these". Also loaded by [`/qc-test`](../qc-test/SKILL.md) **only when a campaign flow fails** (see **QC mode** below). Do not use feature-plan-scaffold. Do not invent a plan folder for quick fixes — use `/implementer` when the user wants a reviewed plan first. Fix checklists live under:
+Runs when the user invokes `/quick-fix` or says "fix these". Also loaded by [`/qc-test`](../qc-test/SKILL.md) **only when a campaign flow fails** (see **QC mode** below). Do not use feature-plan-scaffold. Do not invent a plan folder for quick fixes — use `/plan-change` when the user wants a reviewed plan first. Fix checklists live under:
 
 | List                   | Path                                             |
 | ---------------------- | ------------------------------------------------ |
@@ -37,7 +37,7 @@ Prefer the paths above. Legacy `specs/_old/fixes/` may still appear for old item
 
 ## Stack gate (before implement / verify)
 
-If [ARCHITECTURE.md](../../../ARCHITECTURE.md) (or `scripts/verify.sh` / stack contracts) still says **not configured**, **stop**. Tell the user to `/use-tech-spec-pack <pack-id>` (see [README.md](../../../README.md)). Do not invent a stack.
+If [ARCHITECTURE.md](../../../ARCHITECTURE.md) (or `scripts/verify.sh` / stack contracts) still says **not configured**, **stop**. Tell the user to `/base-spec init <pack-id>`. Do not invent a stack.
 
 ## QC mode (from `/qc-test`)
 
@@ -70,14 +70,14 @@ Apply **session-startup loading rules** (conditional — skip ARCH/full contract
 
 ## Change-log type (required)
 
-Do **not** default every `/enhance-and-fixbug` item to `bugfix`. Pick by intent:
+Do **not** default every `/quick-fix` item to `bugfix`. Pick by intent:
 
 | Item intent                                              | `type`   | Typical signal                                         |
 | -------------------------------------------------------- | -------- | ------------------------------------------------------ |
 | **Bug** — current behavior is wrong / broken / regresses | `bugfix` | “does not…”, “broken”, “incorrect”, QC fail reproduce  |
 | **Enhance** — desired new or changed behavior / chrome   | `update` | “replace…”, “add…”, “show… instead”, polish, AC change |
 
-QC mode fail-fix → `bugfix`. Direct prompt work with no plan skill uses the same table (`plan: null`). `/implementer` still owns planned `update` entries with a plan slug.
+QC mode fail-fix → `bugfix`. Direct prompt work with no plan skill uses the same table (`plan: null`). `/implement` still owns planned `update` entries with a plan slug.
 
 ## Done criteria (per item)
 
@@ -166,7 +166,7 @@ Per item (one at a time):
 4. **Diagnose** from the failure, then change **production code** only. Re-run until the new tests are green. Do **not** weaken or rewrite the new test to match a still-broken outcome.
 5. **Regression (all tiers, including 0):** From the files you changed, list **coupled parts** that could break (shared components, services, models, routes, i18n keys, other features that import or call the same code). Run **existing** test files for those parts — do not write a full new suite survey. In QC mode also run the active campaign test file. Skip regression when the change is strictly local and nothing else shares it.
 6. **If regression fails, fix it too** — adjust production code (or the original fix) until regression passes. Re-run the failed file(s) and your fix tests (if any). Do not weaken or delete regression tests to get green unless the test is wrong and the product behavior is correct.
-7. **Living SPEC version:** if the fix changes product ACs / flows in that pack’s `SPEC.md`, bump frontmatter `version:` (PATCH/MINOR/MAJOR per `/create-spec` living SPEC version rules) and record it in `change-log.json` `spec_impact`.
+7. **Living SPEC version:** if the fix changes product ACs / flows in that pack’s `SPEC.md`, bump frontmatter `version:` (PATCH/MINOR/MAJOR per `/spec-feature` living SPEC version rules) and record it in `change-log.json` `spec_impact`.
 8. **Proof (only if the token has `p`):** Follow Proof (`p`).
 
 Stack-specific rules (strings/i18n files, test locations, helpers) live in the active tech pack's `skills/`. Do not read comprehensive testing skills first; do not re-audit the whole repo.

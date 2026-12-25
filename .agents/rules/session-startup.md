@@ -17,12 +17,12 @@ Pointers — open files when the loading rules apply. Do **not** dump them on ev
 
 ## Loading rules
 
-- **ARCHITECTURE.md** — Designing new features, adding deps, changing folder/DI/layer structure, or cross-feature boundaries (`/create-spec`, `/spec-implementer` path|respec, `/implementer` path|respec, large refactors). If ARCHITECTURE is still the unconfigured stub, **stop** on implement/verify and tell the user to plug a tech pack (README).
+- **ARCHITECTURE.md** — Designing new features, adding deps, changing folder/DI/layer structure, or cross-feature boundaries (`/spec-feature`, `/plan-feature`, `/plan-change`, `/mirror-feature`, large refactors). If ARCHITECTURE is still the unconfigured stub, **stop** on implement/verify and tell the user to run `/base-spec init <pack-id>`.
 - **Relevant contract file(s)** — Before changing behavior that the contract governs (domain → `domain-invariants`; UI → `ui-contract`; claiming done → `definition-of-done`; test ceiling → `test-tiers`).
 - **common-experience.md** — First time in the chat you touch **shared** code or a **cross-feature** fix; skip for isolated single-feature chrome.
-- **Feature pack** — First touch of that feature in the chat (or `/create-spec` / `/spec-implementer` path|respec / `/implementer` path|respec needs it). Resolve the pack by finding its `SPEC.md` (flat or one group). Prefer the matching `feature-<name>` skill.
-- **Guidance skills** — On `/spec-implementer do|do-one` or `/implementer do|do-one`, before the first code edit, load each skill listed under the approved IMPLEMENTATION **Guidance skills** if it is not already loaded this session. Do not load a skill the section does not name. If the section is absent, do not invent a list.
-- **`qc_test/README.md`** — Only when invoking `/qc-test` (or collecting prior `test-flows.md` for `/qc-gen-full-test-flows`).
+- **Feature pack** — First touch of that feature in the chat (or `/spec-feature` / `/plan-feature` / `/plan-change` needs it). Resolve the pack by finding its `SPEC.md` (flat or one group). Prefer the matching `feature-<name>` skill.
+- **Guidance skills** — On `/implement`, before the first code edit, load each skill listed under the approved IMPLEMENTATION **Guidance skills** if it is not already loaded this session. Do not load a skill the section does not name. If the section is absent, do not invent a list.
+- **`qc_test/README.md`** — Only when invoking `/qc-test` (or collecting prior `test-flows.md` for `/gen-test-flows`).
 - **`bash scripts/init.sh`** — Only if deps/env look stale before verify/implement. Use Shell permissions the active stack requires (see ARCHITECTURE / scripts header).
 
 ## Explicit skip

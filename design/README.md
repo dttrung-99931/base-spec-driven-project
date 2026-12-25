@@ -9,7 +9,7 @@ This folder holds docs only. The stack decides the real workspace: the active te
 - A web (React) pack: a standalone project in `design/`.
 - A Flutter pack: a `lib/design/` folder.
 
-Until a pack is plugged in, `/ui-design` stops and asks you to run `/use-tech-spec-pack <pack-id>` (see [README.md](../README.md)).
+Until a pack is plugged in, `/ui-design` stops and asks you to run `/base-spec init <pack-id>`.
 
 ## Layout
 

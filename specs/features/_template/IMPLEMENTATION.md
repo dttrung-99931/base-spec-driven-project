@@ -1,6 +1,7 @@
 ---
 feature: <name>
 status: living
+verify_implementation: true   # the user may set false to skip the independent check
 ---
 
 # Implementation: <Title>

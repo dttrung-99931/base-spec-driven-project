@@ -10,17 +10,17 @@ description: >
 
 # UI design
 
-Design is the **first** step of a feature. The human drafts a PRD feature, designs the UI here, looks at it, adjusts it, and only then asks to update the PRD from the design notes. The SPEC is written or updated afterward through `/create-spec` or `/implementer`.
+Design is the **first** step of a feature. The human drafts a PRD feature, designs the UI here, looks at it, adjusts it, and only then asks to update the PRD from the design notes. The SPEC is written or updated afterward through `/spec-feature` or `/plan-change`.
 
 ```
 PRD feature draft  →  /ui-design (iterate)  →  design OK  →  /ui-design update-prd  →  PRD updated  →  SPEC later
 ```
 
-This skill is **standalone**. `/create-spec`, `/spec-implementer`, `/implementer`, and `/mirror-spec` do not read design output. The human links it by hand (for example a plan SPEC's `source:` can point at a design-notes file).
+This skill is **standalone**. `/spec-feature`, `/plan-feature`, `/plan-change`, and `/mirror-feature` do not read design output. The human links it by hand (for example a SPEC's `source:` or a `REQUEST.md` can point at a design-notes file).
 
 ## Stack gate
 
-The tech pack decides where the design workspace lives and how it runs (a web project, a `lib/design/` folder, and so on). Follow the active tech pack's `skills/ui-design/` and [ui-contract.md](../../../specs/contracts/ui-contract.md). If the pack has no `ui-design` skill, or [ARCHITECTURE.md](../../../ARCHITECTURE.md) still says **not configured**, **stop** and tell the user to `/use-tech-spec-pack <pack-id>` (see [README.md](../../../README.md)). Do not invent a stack or a workspace.
+The tech pack decides where the design workspace lives and how it runs (a web project, a `lib/design/` folder, and so on). Follow the active tech pack's `skills/ui-design/` and [ui-contract.md](../../../specs/contracts/ui-contract.md). If the pack has no `ui-design` skill, or [ARCHITECTURE.md](../../../ARCHITECTURE.md) still says **not configured**, **stop** and tell the user to `/base-spec init <pack-id>`. Do not invent a stack or a workspace.
 
 ## Usage
 

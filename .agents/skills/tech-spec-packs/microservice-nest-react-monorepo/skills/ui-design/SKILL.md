@@ -13,7 +13,7 @@ The workflow (inputs, process, `design-notes.md` format, `update-prd`) is in [.a
 
 ## Workspace
 
-`design/` at the repo root is a Turborepo monorepo with its own pnpm workspace. The root holds no app; each design app lives in `design/apps/<app>/` (see [design/README.md](../../../../../design/README.md)). The shell ships in this pack's `base-project/design/`, with a starter app at `apps/web/`.
+`design/` at the repo root is a Turborepo monorepo with its own pnpm workspace. The root holds no app; each design app lives in `design/apps/<app>/` (see [design/README.md](../../../../../../design/README.md)). The shell ships in this pack's `base-project/design/`, with a starter app at `apps/web/`.
 
 ```
 design/

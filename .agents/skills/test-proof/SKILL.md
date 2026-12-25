@@ -2,19 +2,19 @@
 name: test-proof
 description: >
   Verification and screenshot proof gate for this repo. Run after a
-  /spec-implementer or /implementer task (or when enhance-and-fixbug
+  /implement task (or when quick-fix
   token has trailing p). Runs scripts/verify.sh, optional integration,
   screenshot proofs into artifacts/proofs/, and Read-inspects PNGs. Explicit
-  or called from AGENTS.md / implementer do / enhance-and-fixbug proof steps.
+  or called from AGENTS.md / /implement / quick-fix proof steps.
 ---
 
 # Test proof
 
-Verification and screenshot proof gate for this repo. Run after a `/spec-implementer` or `/implementer` task (or when `/enhance-and-fixbug` token has trailing `p`).
+Verification and screenshot proof gate for this repo. Run after an `/implement` task (or when `/quick-fix` token has trailing `p`).
 
 ## Stack gate (before implement / verify)
 
-If [ARCHITECTURE.md](../../../ARCHITECTURE.md) (or `scripts/verify.sh` / stack contracts) still says **not configured**, **stop**. Tell the user to `/use-tech-spec-pack <pack-id>` (see [README.md](../../../README.md)). Do not invent a stack.
+If [ARCHITECTURE.md](../../../ARCHITECTURE.md) (or `scripts/verify.sh` / stack contracts) still says **not configured**, **stop**. Tell the user to `/base-spec init <pack-id>`. Do not invent a stack.
 
 ## Usage
 
@@ -47,7 +47,8 @@ Done criteria: [specs/contracts/definition-of-done.md](../../../specs/contracts/
    - **Read** each PNG; fix code and re-capture if visuals fail.
    - **Cleanup:** when the task finishes (or proof is done), stop any servers/terminals **you** started. Do not leave agent-owned servers running.
 5. Record proof paths in `tasks_tracking.json` `proof` (plan tasks) or show them before removing an enhance todo with `p`. Also copy proof paths onto the feature `change-log.json` entry when appending/updating that task’s log.
-6. Never claim verified/done while verify fails or unread/failed proofs remain.
+6. This gate lets a plan task become `implemented`. `verified` comes from [`/verify-implementation`](../verify-implementation/SKILL.md).
+7. Never claim verified/done while verify fails or unread/failed proofs remain.
 
 ## Paths
 

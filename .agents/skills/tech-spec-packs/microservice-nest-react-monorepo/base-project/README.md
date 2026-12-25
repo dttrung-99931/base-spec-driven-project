@@ -9,7 +9,7 @@ Opinionated template for NestJS microservices with a Vite React web app. Backend
 | [`ARCHITECTURE.md`](../ARCHITECTURE.md) (pack / project root after plug-in) | Stack architecture |
 | [`docs/adr/`](docs/adr/)                                                    | ADRs               |
 
-Harness contracts and workflow live under `specs/` and `AGENTS.md` after `/use-tech-spec-pack microservice-nest-react-monorepo`.
+Harness contracts and workflow live under `specs/` and `AGENTS.md` after `/base-spec init microservice-nest-react-monorepo`.
 
 ## Layout
 

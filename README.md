@@ -1,14 +1,14 @@
-# Spec-driven project starter
+# Base spec
 
-**Spec-driven base project** — harness for humans and agents: 
+**Spec-driven workflow for humans and agents**, copied into each project and kept in sync with it:
 
-- **Agentic workflow** — `/create-spec` · `/mirror-spec` · `/spec-implementer` · `/implementer` · `/qc-test` · `/enhance-and-fixbug` · …
+- **Agentic workflow** — `/spec-feature` · `/mirror-feature` · `/plan-feature` · `/plan-change` · `/implement` · `/verify-implementation` · `/qc-test` · `/quick-fix` · …
 - **Framework-agnostic** — plug in a [tech spec pack](.agents/skills/tech-spec-packs/README.md) (`flutter-getx`, `microservice-nest-react-monorepo`, …)
 
 ```
-ARCHITECTURE.md     stack / layers (stub until /use-tech-spec-pack)
+ARCHITECTURE.md     stack / layers (stub until /base-spec init)
 AGENTS.md           day-to-day agent index
-README.md           first-init + packs
+README.md           setup + packs (this file stays in the base)
 docs/WORKFLOW.md    human + agent development loop
 specs/
   todo-plan.md      intent inbox
@@ -16,56 +16,61 @@ specs/
   features/         living SPEC + IMPLEMENTATION + change-log.json
   contracts/        DoD / tiers / UI / layers (pack overlays on use)
   fixes-and-enhancements/
-scripts/            init + verify (stubs until /use-tech-spec-pack)
+scripts/            init + verify (stubs until /base-spec init), check_specs.py (needs python3)
 qc_test/            QC campaign history
 artifacts/proofs/
+skills/base-spec/   the /base-spec skill (init, status, pull, push); installed on your machine
 .agents/skills/     workflow skills + tech-spec-packs/
 .agents/rules/      always-on rules as .md (.claude/rules symlinks here; .cursor/rules holds .mdc symlinks to each file)
 ```
 
 ## Quick start
 
-### 1. Plug in a tech spec pack
-
-A **tech spec pack** is a reusable stack bundle under
-`.agents/skills/tech-spec-packs/<pack-id>/`. It is:
-
-- **`base-project/`** — portable app tree (base shell + one template feature)
-- **PACK_STRUCTURE meta** — `ARCHITECTURE.md`, `contracts/`, `scripts/`, `skills/`,
-  `common-experience.md` (stack-general lessons only), `SKILL.md`, `MANIFEST.md`
-  (authored for the pack schema; not a dump of source product specs)
-
-**A — Use an existing pack** (see Available Tech Spec Packs below).
-
-**B — Extract from an app repo**, then plug in:
+### 1. Install `/base-spec` (once per machine)
 
 ```
-/extract-tech-spec-pack /path/to/existing-app --pack-id <pack-id>
-/use-tech-spec-pack <pack-id>
+npx skills add dttrung-99931/base-spec-driven-project --skill base-spec -g -a claude-code -a cursor
 ```
 
-`/use-tech-spec-pack <pack-id>` materializes the pack into the harness:
+Without Node.js:
 
-| From pack | Into project |
-| --- | --- |
-| `base-project/*` | repo root (app tree: `lib/`, `pubspec.yaml`, platforms, …) |
-| `ARCHITECTURE.md` | `ARCHITECTURE.md` |
-| `contracts/*` | `specs/contracts/` |
-| `scripts/init.sh`, `verify.sh` | `scripts/` |
-| `common-experience.md` | `specs/features/common-experience.md` |
+```
+git clone https://github.com/dttrung-99931/base-spec-driven-project ~/.base-spec
+~/.base-spec/install.sh
+```
 
-Preserves harness-owned files (`AGENTS.md`, this `README.md`, `docs/`, product `specs/`,
-`.agents/`, `.cursor/`, …). Stack skills stay under
-`.agents/skills/tech-spec-packs/<pack-id>/skills/` (see that pack’s `SKILL.md`).
+Needs `git` and `python3` (3.9+).
 
-### 2. Choose the path
+### 2. Add it to a project (once per project)
+
+In the project folder, new or existing:
+
+```
+/base-spec init flutter-getx
+```
+
+An empty folder also gets the pack's starter app. A repo with code keeps its code, and nothing is overwritten. The project holds its own copy of the workflow, so teammates need no install. No pack for your stack: run `init` without one, or build one first in this repo with `/extract-tech-spec-pack /path/to/app --pack-id <pack-id>`.
+
+A **tech spec pack** (`.agents/skills/tech-spec-packs/<pack-id>/`) holds a starter app, architecture, contracts, `verify.sh`, and stack skills. A project gets only the pack it uses: contracts land in `specs/contracts/`, scripts in `scripts/`, and the skills stay under the pack path.
+
+### 3. Keep in sync
+
+```
+/base-spec status   # what differs
+/base-spec pull     # get the newest base, merged with your local edits, on a new branch
+/base-spec push     # send a workflow improvement from the project to a branch of the base
+```
+
+A project that was cloned from this repo before `/base-spec` existed: run `/base-spec pull` in it. It finds the version the project started from.
+
+### 4. Choose the path
 
 Write intent in `specs/todo-plan.md`.
 
-- **New feature** — `/create-spec` then `/spec-implementer`. Two reviews: approve `specs/features/<feature>/SPEC.md`, then approve the living `IMPLEMENTATION.md`, then `do`. Product SPECs can be drafted before a pack; do not run `do` until a tech spec pack is plugged in.
-- **Existing behavior** — `/mirror-spec`. Same two reviews. The plan is a reference match of the screen that already exists. `do` runs only when you say to finish.
-- **Common change** — `/implementer`. One review of `specs/plans/NNN-slug/IMPLEMENTATION.md`, then `do`. Use this for a complex change to an existing feature, and for repo work that is not a feature (app icon, enable a platform). No new feature folder unless that work changes a feature.
-- **Quick checkbox fix** — `/enhance-and-fixbug`.
+- **New feature** — `/spec-feature` then `/plan-feature`. Two reviews: approve `specs/features/<feature>/SPEC.md`, then its `IMPLEMENTATION.md`. Then `/implement`, which ends with an independent `/verify-implementation` check of every AC. Product SPECs can be drafted before a pack; do not run `/implement` until a tech spec pack is plugged in.
+- **Existing behavior** — `/mirror-feature`. Writes SPEC, then IMPLEMENTATION, for a feature that is already built. Same two reviews, then done. Add `with-tests` to plan tests that lock today's behavior.
+- **Change** — `/plan-change`. One review of `SPEC-DELTA.md` and `IMPLEMENTATION.md` in `specs/plans/NNN-slug/`, then `/implement`. The delta merges into the feature SPEC when the work is done. Use this for a complex change to an existing feature, and for repo work that is not a feature (app icon, enable a platform). No new feature folder unless that work changes a feature.
+- **Quick checkbox fix** — `/quick-fix`.
 
 Verify / init: [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
@@ -79,4 +84,5 @@ Verify / init: [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
 - Schema: [.agents/skills/tech-spec-packs/PACK_STRUCTURE.md](.agents/skills/tech-spec-packs/PACK_STRUCTURE.md)
 - Pack index: [.agents/skills/tech-spec-packs/README.md](.agents/skills/tech-spec-packs/README.md)
-- First-init skills: `/extract-tech-spec-pack`, `/use-tech-spec-pack` (not listed in AGENTS.md)
+- New pack from an app: `/extract-tech-spec-pack` (run it in this repo)
+- Tests for the sync script: `python3 -m unittest discover -s skills/base-spec/tests`

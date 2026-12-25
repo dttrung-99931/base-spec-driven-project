@@ -4,10 +4,10 @@ description: >
   Creates and executes a versioned QC campaign under
   qc_test/<feature>/vX/qc_test_N/ (or qc_test/<group>/<feature>/… when the
   pack is grouped) for a named feature or user
-  flow. Generates stronger flows via /qc-gen-full-test-flows (APP-SPEC + feature
+  flow. Generates stronger flows via /gen-test-flows (APP-SPEC + feature
   SPEC + prior test-flows.md). Writes test-flows.md, plan.md, and a
   runnable campaign test file (format per the active tech pack). On failure,
-  loads /enhance-and-fixbug and fail-firsts in that run’s campaign test file
+  loads /quick-fix and fail-firsts in that run’s campaign test file
   only. QC edits stay under qc_test/ (not top-level stable ITs). Use when the user invokes
   /qc-test or asks for full feature/flow QC test&fix. Formerly
   /full-feature-integration-test.
@@ -29,7 +29,7 @@ Load [qc_test/README.md](../../../qc_test/README.md) when this skill runs (not a
 
 ## Stack gate (before implement / verify)
 
-If [ARCHITECTURE.md](../../../ARCHITECTURE.md) (or `scripts/verify.sh` / stack contracts) still says **not configured**, **stop**. Tell the user to `/use-tech-spec-pack <pack-id>` (see [README.md](../../../README.md)). Do not invent a stack.
+If [ARCHITECTURE.md](../../../ARCHITECTURE.md) (or `scripts/verify.sh` / stack contracts) still says **not configured**, **stop**. Tell the user to `/base-spec init <pack-id>`. Do not invent a stack.
 
 ## Two-layer IT model
 
@@ -47,7 +47,7 @@ Invoked with a feature **or** a multi-screen flow. Examples:
 - `/qc-test merchant registration` → submit, validation errors, admin approve / reject, merchant sees the result.
 - `/qc-test login to first product` → sign in, land on home, open product management, create a product, see it listed.
 
-Plan the **most common user flows** — not every edge path. Flow **generation** is delegated to [`/qc-gen-full-test-flows`](../qc-gen-full-test-flows/SKILL.md); this skill explores, executes, and fixes.
+Plan the **most common user flows** — not every edge path. Flow **generation** is delegated to [`/gen-test-flows`](../gen-test-flows/SKILL.md); this skill explores, executes, and fixes.
 
 ## Testing experience (baked into this skill)
 
@@ -63,9 +63,9 @@ User names a **feature or flow** and invokes this skill / asks for a full QC / i
 
 Do **not** use this for:
 
-- New-feature implementation plans → [`/create-spec`](../create-spec/SKILL.md) + [`/spec-implementer`](../spec-implementer/SKILL.md)
-- Common changes → [`/implementer`](../implementer/SKILL.md)
-- Standalone checkbox bug lists with no QC campaign → [enhance-and-fixbug](../enhance-and-fixbug/SKILL.md) (still use enhance **inside** this skill when a campaign flow fails)
+- New features → [`/spec-feature`](../spec-feature/SKILL.md), [`/plan-feature`](../plan-feature/SKILL.md), [`/implement`](../implement/SKILL.md)
+- Common changes → [`/plan-change`](../plan-change/SKILL.md)
+- Standalone checkbox bug lists with no QC campaign → [quick-fix](../quick-fix/SKILL.md) (still use enhance **inside** this skill when a campaign flow fails)
 
 ## Output files (campaign only)
 
@@ -87,9 +87,9 @@ Slug/feature folder: lowercase snake_case (`product_management`, `merchant_regis
 Task Progress:
 - [ ] 1. Resolve feature slug + SPEC version; create next qc_test_N folder
 - [ ] 2. Explore screens/controllers/entry routes (execution only; no scan of stable regression suites)
-- [ ] 3. Collect prior test-flows.md → /qc-gen-full-test-flows → write test-flows.md + plan.md
+- [ ] 3. Collect prior test-flows.md → /gen-test-flows → write test-flows.md + plan.md
 - [ ] 4. Author the campaign test file for this campaign
-- [ ] 5. Execute each flow; on fail → load enhance-and-fixbug (reproduce in this campaign test file); mark [v] when green
+- [ ] 5. Execute each flow; on fail → load quick-fix (reproduce in this campaign test file); mark [v] when green
 - [ ] 6. Handoff: campaign paths, what passed/fixed
 ```
 
@@ -109,9 +109,9 @@ Map how a user reaches and uses the feature/flow (for **execution** later — do
 
 **Do not** scan the stable regression suites for “existing coverage to reuse” when planning QC campaigns.
 
-### 3 — Generate flows via `/qc-gen-full-test-flows`
+### 3 — Generate flows via `/gen-test-flows`
 
-**Do not hand-write primary journeys.** Always generate them with [qc-gen-full-test-flows](../qc-gen-full-test-flows/SKILL.md).
+**Do not hand-write primary journeys.** Always generate them with [gen-test-flows](../gen-test-flows/SKILL.md).
 
 1. Resolve product SPEC path (plan SPEC named by user, else the living pack `SPEC.md`, else product-only stub under the run folder).
 2. Collect prior `test-flows.md` under that campaign folder: all runs in the current `v<version>/`; if this is the first run of a new version, also the last run of the previous version folder. Search both shapes when the group is unknown.
@@ -140,14 +140,14 @@ isProject: false
 
 Write the campaign test file in the run folder, in the format the active tech pack uses (web: a Playwright spec). Run it with the pack’s test command.
 
-### 5 — Execute; on fail load enhance-and-fixbug
+### 5 — Execute; on fail load quick-fix
 
 For each unchecked `plan.md` flow, in order:
 
 1. Run the campaign test file (or the named test covering that flow).
-2. **If it fails:** load and follow [`/enhance-and-fixbug`](../enhance-and-fixbug/SKILL.md) **only now** (QC mode):
+2. **If it fails:** load and follow [`/quick-fix`](../quick-fix/SKILL.md) **only now** (QC mode):
    - Fail-first reproduce is written/adjusted **directly in this run’s** campaign test file (not under the stable regression suites).
-   - Fix production code + noting (`change-log.json` / experience / discovery) per enhance-and-fixbug.
+   - Fix production code + noting (`change-log.json` / experience / discovery) per quick-fix.
    - Re-run the campaign test file until green; then mark the flow `[v]` / todo `completed`.
    - If the fix affects other parts, re-run coupled regression as enhance requires.
 3. Do not weaken assertions to match broken UI.
@@ -163,12 +163,12 @@ If a new failure mode will recur across features, add one bullet under **Testing
 Tell the user:
 
 - Campaign folder: `qc_test/<feature>/v<version>/qc_test_N/` or `qc_test/<group>/<feature>/v<version>/qc_test_N/`
-- Which flows passed; which bugs were fixed via enhance-and-fixbug (in this campaign test file)
+- Which flows passed; which bugs were fixed via quick-fix (in this campaign test file)
 - How to refine: edit SPEC (bump version when product changes) → re-run `/qc-test` for a stronger campaign → or re-run failed flows
 
 ## Anti-patterns
 
-- Hand-writing primary IT flows instead of calling `/qc-gen-full-test-flows`
+- Hand-writing primary IT flows instead of calling `/gen-test-flows`
 - Feeding explore/`app source tree` / PRD / the stable regression suites into the QC sub-agent
 - Writing QC plans outside `qc_test/` or using `bugfix/`
 - Only happy-path / empty fixtures
@@ -178,4 +178,4 @@ Tell the user:
 - Plan with no execute-and-fix pass
 - Greenwashing tests
 - Skipping coupled / affected-part reruns after a fix
-- Pointing new-feature work here — use **create-spec** + **spec-implementer**
+- Pointing new-feature work here — use **spec-feature** + **plan-feature**

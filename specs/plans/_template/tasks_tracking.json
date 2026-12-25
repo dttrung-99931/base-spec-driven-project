@@ -1,7 +1,10 @@
 {
+  "schema_version": 2,
+  "type": "feature",
   "feature_id": "NNN-slug",
   "spec_path": "specs/features/<feature>/SPEC.md",
   "implementation_path": "specs/features/<feature>/IMPLEMENTATION.md",
+  "ac_scope": "all",
   "tasks": [
     {
       "id": "T-01",
@@ -11,7 +14,9 @@
       "tier": 1,
       "device": null,
       "requires_screenshot": false,
+      "verify": "One line: the test, command or observable behavior that proves this task",
       "test_refs": [],
+      "red": "",
       "vi_checked": false,
       "status": "todo",
       "proof": [],
@@ -25,7 +30,9 @@
       "tier": 2,
       "device": null,
       "requires_screenshot": true,
+      "verify": "Primary journey passes on the tier 2 run target",
       "test_refs": [],
+      "red": "",
       "vi_checked": false,
       "status": "todo",
       "proof": [],

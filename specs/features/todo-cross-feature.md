@@ -1,10 +1,10 @@
 # Cross-feature follow-ups
 
-Work one feature needs from another feature (or part of one) that is not built yet. Agents write and clear this file (`/spec-implementer`, `/implementer`); a human may edit it.
+Work one feature needs from another feature (or part of one) that is not built yet. Agents write and clear this file (`/implement`); a human may edit it.
 
 One `##` section per **trigger feature** (the slug of the feature whose implementation unblocks the work). Keep only sections with entries.
 
-When the trigger feature is implemented, the agent moves its entries into each dependent plan's `todo-adjustments.md` and removes them here. See the **Cross-feature close-out** in `/spec-implementer`.
+When the trigger feature is implemented, the agent moves its entries into each dependent plan's `todo-adjustments.md` and removes them here. See the **Cross-feature close-out** in `/implement`.
 
 Entry format:
 

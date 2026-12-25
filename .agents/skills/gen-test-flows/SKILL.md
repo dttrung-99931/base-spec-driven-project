@@ -1,11 +1,11 @@
 ---
-name: qc-gen-full-test-flows
+name: gen-test-flows
 description: >
   Spawn a senior-QC sub-agent that reads APP-SPEC.md (whole-app context) plus an
   abstract feature SPEC.md and optional prior qc_test
   test-flows.md history, then returns stronger integration test flows (primary
   journey, side variants, intercept, overflow). No IMPLEMENTATION, the app source tree, ARCH,
-  or top-level stable regression test files. Used by /spec-implementer when planning
+  or top-level stable regression test files. Used by the plan skills when planning
   and by /qc-test before execute&fix;
   may be invoked standalone with a feature SPEC path. Does not execute tests.
 disable-model-invocation: true
@@ -13,20 +13,20 @@ disable-model-invocation: true
 
 # QC gen full test flows
 
-Generate **integration / real-user test flows** from product SPECs (+ prior QC campaign flows when present). Does **not** write unit/component plans (that is `/spec-implementer`). Does **not** run the app or fix bugs.
+Generate **integration / real-user test flows** from product SPECs (+ prior QC campaign flows when present). Does **not** write unit/component plans (that is `/plan-feature`). Does **not** run the app or fix bugs.
 
 **Before spawning the QC sub-agent:** main agent must Read the active tech pack’s UI/UX mindset skill (e.g. `tech-spec-packs/<pack>/skills/qc-mindset-*/SKILL.md`) when present for UI/UX mindset (clipping/overflow, legibility, gesture/scroll, interactive controls). Paste that mindset into the sub-agent prompt. SPEC ACs + Flow quality still win for scope — use the mindset to enrich expects on **touched** UI (long labels, drag/scroll, secondary actions), not to invent screens or a full every-control audit outside the feature SPEC.
 
 ```
-/qc-gen-full-test-flows specs/features/<name>/SPEC.md
-/qc-gen-full-test-flows specs/plans/NNN-slug/SPEC.md
+/gen-test-flows specs/features/<name>/SPEC.md
+/gen-test-flows specs/features/<name>/SPEC.md specs/plans/NNN-slug/SPEC-DELTA.md   # a planned change
 ```
 
 The feature SPEC path is that pack’s `SPEC.md`. A pack is `specs/features/<name>/` or `specs/features/<group>/<name>/` (the folder that contains `SPEC.md`). The invocation example is the flat default. The campaign folder mirrors the pack: `qc_test/<name>/` or `qc_test/<group>/<name>/`.
 
 Also invoked by:
 
-- `/spec-implementer <path-to-SPEC>` before writing `IMPLEMENTATION.md` §8.3
+- `/plan-feature`, `/plan-change`, and `/mirror-feature … with-tests` before writing `IMPLEMENTATION.md` §8.3
 - `/qc-test` before writing the campaign `test-flows.md` / `plan.md`
 
 ## Inputs (required + optional history)
@@ -128,7 +128,7 @@ prior_runs: <paths or none>
 
 - …
 
-## Out of scope for IT (notes for implementer)
+## Out of scope for IT (notes for the builder)
 
 - <edges better as unit/component, if obvious from SPEC only>
 ```

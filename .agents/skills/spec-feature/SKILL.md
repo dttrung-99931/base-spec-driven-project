@@ -1,10 +1,10 @@
 ---
-name: create-spec
+name: spec-feature
 description: >
   Draft an abstract, framework-agnostic product SPEC.md under
   specs/features/<feature>/ from specs/todo-plan.md (or a path arg). Modes:
   draft [path], respec <feature>. No app source edits; no IMPLEMENTATION.md; no
-  plan folder. Explicit invocation (/create-spec). Pair with /spec-implementer
+  plan folder. Explicit invocation (/spec-feature). Pair with /plan-feature
   after human approves SPEC.
 disable-model-invocation: true
 ---
@@ -14,12 +14,12 @@ disable-model-invocation: true
 Product-only living SPEC for a **new** feature. Modes: `draft` [path], `respec` <feature>.
 
 ```
-/create-spec draft              # specs/todo-plan.md → specs/features/<feature>/SPEC.md
-/create-spec draft path/to.md   # alternate inbox
-/create-spec respec <feature>   # regenerate draft SPEC after human edits / intent change
+/spec-feature draft              # specs/todo-plan.md → specs/features/<feature>/SPEC.md
+/spec-feature draft path/to.md   # alternate inbox
+/spec-feature respec <feature>   # regenerate draft SPEC after human edits / intent change
 ```
 
-Requires explicit invocation. Does **not** write `IMPLEMENTATION.md`, plan folders, `tasks_tracking.json`, or the app source tree. Implementation planning is `/spec-implementer`. Common changes use `/implementer`. Bug lists use **enhance-and-fixbug**.
+Requires explicit invocation. Does **not** write `IMPLEMENTATION.md`, plan folders, `tasks_tracking.json`, or the app source tree. Implementation planning is `/plan-feature`. Common changes use `/plan-change`. Bug lists use **quick-fix**.
 
 **One product artifact:** abstract `SPEC.md` in the feature pack. Do **not** write a plan-folder `plan.md`.
 
@@ -53,7 +53,7 @@ Optional. User places a literal line in the **todo plan** (usually under the tit
 [need-work-proofs]
 ```
 
-When present, set frontmatter `work_proofs: true` on the feature SPEC (there is no `plan.md` to carry it). `/spec-implementer` turns this into screenshot tasks — do **not** invent Test Notes inside SPEC.
+When present, set frontmatter `work_proofs: true` on the feature SPEC (there is no `plan.md` to carry it). `/plan-feature` turns this into screenshot tasks — do **not** invent Test Notes inside SPEC.
 
 ## Core rules
 
@@ -77,7 +77,7 @@ Skip bump for formatting-only edits. Note a behavior-driven bump in that feature
 ## Mode: `draft` [path]
 
 1. Resolve inbox: argument path if given, else `specs/todo-plan.md`. If missing or empty (only header / no intent), stop and ask the user to write intent. Note whether `[need-work-proofs]` is present. Infer the **feature slug** from a `slug: …` line, the title, or ask once if ambiguous. The pack is `specs/features/<group>/<feature>/` when the inbox or the user names a group; otherwise `specs/features/<feature>/`.
-2. If that pack already has an **approved** SPEC, stop — use `respec` only when the user asks, or `/implementer` for a change to an existing feature. Search both pack shapes before treating the feature as new.
+2. If that pack already has an **approved** SPEC, stop — use `respec` only when the user asks, or `/plan-change` for a change to an existing feature. Search both pack shapes before treating the feature as new.
 3. Once-per-chat globals if not done yet; then **always** read living knowledge for affected features (product consistency: routes, entity names, overlapping ACs). If the feature's own pack folder already has a `todo.md`, read its **Notes for SPEC** section and fold those notes into the SPEC. Leave its other sections alone.
 4. Ask **at most 1–2** questions only when the answer changes scope significantly. Otherwise state assumptions under **Assumptions**.
 5. Ensure that pack folder exists. Write `SPEC.md` with `status: draft`, `version: 0.0.1`, and `work_proofs: true` when marked, following [specs/plans/_template/SPEC.md](../../../specs/plans/_template/SPEC.md):
@@ -93,7 +93,7 @@ Skip bump for formatting-only edits. Note a behavior-driven bump in that feature
 7. If missing, create empty `change-log.json` as `{ "entries": [] }`.
    After the SPEC is saved, remove the **Notes for SPEC** section from that `todo.md` (only notes you folded in), and delete the file if no section is left. Say in the summary which notes moved.
 8. **Clear the inbox file** used for draft (rewrite `specs/todo-plan.md` to the short header-only template, or empty the alternate path).
-9. **Stop.** Do not edit the app source tree (per ARCHITECTURE). Do not create a plan folder. Do not write `IMPLEMENTATION.md` or `tasks_tracking.json`. Tell the user to review SPEC and set `status: approved`, then run `/spec-implementer` with that pack’s `SPEC.md`.
+9. **Stop.** Do not edit the app source tree (per ARCHITECTURE). Do not create a plan folder. Do not write `IMPLEMENTATION.md` or `tasks_tracking.json`. Tell the user to review SPEC and set `status: approved`, then run `/plan-feature` with that pack’s `SPEC.md`.
 
 While `status: draft`, this mode (and `respec`) may rewrite SPEC.md. After `approved`, never edit SPEC.md unless the user explicitly instructs.
 
@@ -101,7 +101,7 @@ While `status: draft`, this mode (and `respec`) may rewrite SPEC.md. After `appr
 
 1. Resolve that pack’s `SPEC.md` (flat or one group). Re-read living knowledge for affected features (same as draft).
 2. Only while SPEC is `draft`, or when the user explicitly asked to change an approved SPEC: refresh all **8** product sections as needed.
-3. Do not create or regenerate `IMPLEMENTATION.md` / plan tasks (that is `/spec-implementer` or `/implementer`).
+3. Do not create or regenerate `IMPLEMENTATION.md` / plan tasks (that is `/plan-feature` or `/plan-change`).
 4. Do not implement code.
 
 ## Anti-patterns

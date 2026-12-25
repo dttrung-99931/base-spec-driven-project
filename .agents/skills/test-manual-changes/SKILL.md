@@ -19,7 +19,7 @@ what the user chose, not the old value and not the design.
 
 Tiers and device rules: [specs/contracts/test-tiers.md](../../../specs/contracts/test-tiers.md).
 Done criteria: [specs/contracts/definition-of-done.md](../../../specs/contracts/definition-of-done.md).
-Stack gate: if [ARCHITECTURE.md](../../../ARCHITECTURE.md) (or the contracts) still says **not configured**, stop and tell the user to `/use-tech-spec-pack <pack-id>` (see [README.md](../../../README.md)). The active pack's `skills/test-manual-changes/` (if present) holds the change-kind table, test recipes and commands for this stack. If that skill is missing, stop and say so; do not invent recipes.
+Stack gate: if [ARCHITECTURE.md](../../../ARCHITECTURE.md) (or the contracts) still says **not configured**, stop and tell the user to `/base-spec init <pack-id>`. The active pack's `skills/test-manual-changes/` (if present) holds the change-kind table, test recipes and commands for this stack. If that skill is missing, stop and say so; do not invent recipes.
 
 ## Usage
 

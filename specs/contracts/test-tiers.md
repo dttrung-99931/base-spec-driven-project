@@ -3,7 +3,7 @@
 No tech spec pack plugged in yet.
 
 If choosing test ceilings or device/IT recipes: **stop**.
-Tell the user to run `/use-tech-spec-pack <pack-id>` (see [README.md](../../README.md)).
+Tell the user to run `/base-spec init <pack-id>`.
 Do not invent a stack testing model.
 
 ## Integration journeys (product shape — always)

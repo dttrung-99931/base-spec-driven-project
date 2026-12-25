@@ -33,4 +33,4 @@
 
 - Settings soft-deps on breaks/calendar were thinned: time helpers live in `core/utils/time_of_day_utils.dart`; breaks editor navigation removed in the pack template.
 - Shared goal/break Hive boxes remain open in `HiveService` for stack continuity; product feature UI was stripped.
-- On `/use-tech-spec-pack`, `common-experience.md` → `specs/features/common-experience.md`.
+- On `/base-spec init`, `common-experience.md` → `specs/features/common-experience.md`.

@@ -20,3 +20,6 @@ coverage/
 .env
 .env.*
 !.env.example
+
+# Python (harness scripts)
+__pycache__/

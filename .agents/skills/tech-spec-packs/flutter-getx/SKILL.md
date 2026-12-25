@@ -10,15 +10,15 @@ description: >
 
 ## Stack
 
-Flutter + GetX, `hive_ce`, `shadcn_ui`, FVM. See [ARCHITECTURE.md](ARCHITECTURE.md).
+Flutter + GetX, `hive_ce`, `shadcn_ui`, FVM. See `ARCHITECTURE.md` at the repo root.
 
 ## Activate
 
 ```
-/use-tech-spec-pack flutter-getx
+/base-spec init flutter-getx
 ```
 
-Copies `base-project/*` → harness root, then overlays `ARCHITECTURE.md`,
+Copies the starter app (empty projects only), `ARCHITECTURE.md`,
 `contracts/*`, pack `scripts/*`, and `common-experience.md` →
 `specs/features/common-experience.md`.
 
@@ -43,7 +43,7 @@ Copies `base-project/*` → harness root, then overlays `ARCHITECTURE.md`,
 | `flutter-web-drive` | Run the app or design sandbox in a browser (Playwright MCP) and drive Flutter web (fallback only) |
 | `flutter-ui-design` | Art direction, tokens, states and rendered proof for Flutter UI design (routes into `ui-design` for `/ui-design`) |
 | `flutter-mobile-test-on-macos` | Check the mobile layout with no emulator: macOS integration test at phone size + render-to-PNG proof (backup; `/autowork`, cross-layout checks) |
-| `flutter-fix-and-verify` | QC lessons; tiers, devices, Mobile MCP, proof, strings, commands are in `contracts/test-tiers.md` |
+| `flutter-fix-and-verify` | QC lessons; tiers, devices, Mobile MCP, proof, strings, commands are in `specs/contracts/test-tiers.md` |
 
 Path: `.agents/skills/tech-spec-packs/flutter-getx/skills/<name>/`
 

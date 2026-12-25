@@ -11,15 +11,15 @@ description: >
 
 ## Stack
 
-NestJS microservices + Vite React SPA. pnpm + Turborepo, Prisma per service, gateway REST → gRPC, Redis events, shared Zod packages. See [ARCHITECTURE.md](ARCHITECTURE.md).
+NestJS microservices + Vite React SPA. pnpm + Turborepo, Prisma per service, gateway REST → gRPC, Redis events, shared Zod packages. See `ARCHITECTURE.md` at the repo root.
 
 ## Activate
 
 ```
-/use-tech-spec-pack microservice-nest-react-monorepo
+/base-spec init microservice-nest-react-monorepo
 ```
 
-Copies `base-project/*` → harness root, then overlays `ARCHITECTURE.md`,
+Copies the starter app (empty projects only), `ARCHITECTURE.md`,
 `contracts/*`, pack `scripts/*`, and `common-experience.md` →
 `specs/features/common-experience.md`.
 
