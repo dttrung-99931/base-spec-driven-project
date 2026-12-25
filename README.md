@@ -1,88 +1,146 @@
 # Base spec
 
-**Spec-driven workflow for humans and agents**, copied into each project and kept in sync with it:
+**You own `SPEC.md`. Agents own `IMPLEMENTATION.md` and the code.**
 
-- **Agentic workflow** — `/spec-feature` · `/mirror-feature` · `/plan-feature` · `/plan-change` · `/implement` · `/verify-implementation` · `/qc-test` · `/quick-fix` · …
-- **Framework-agnostic** — plug in a [tech spec pack](.agents/skills/tech-spec-packs/README.md) (`flutter-getx`, `microservice-nest-react-monorepo`, …)
+A spec-driven workflow for coding agents, in plain Markdown inside your repo. After building a login feature, it looks like this:
 
 ```
-ARCHITECTURE.md     stack / layers (stub until /base-spec init)
-AGENTS.md           day-to-day agent index
-README.md           setup + packs (this file stays in the base)
-docs/WORKFLOW.md    human + agent development loop
-specs/
-  todo-plan.md      intent inbox
-  plans/            plan queues (tasks_tracking.json, progress.md)
-  features/         living SPEC + IMPLEMENTATION + change-log.json
-  contracts/        DoD / tiers / UI / layers (pack overlays on use)
-  fixes-and-enhancements/
-scripts/            init + verify (stubs until /base-spec init), check_specs.py (needs python3)
-qc_test/            QC campaign history
-artifacts/proofs/
-skills/base-spec/   the /base-spec skill (init, status, pull, push); installed on your machine
-.agents/skills/     workflow skills + tech-spec-packs/
-.agents/rules/      always-on rules as .md (.claude/rules symlinks here; .cursor/rules holds .mdc symlinks to each file)
+your-app/
+├── docs/PRD/login.md             🧑 you write what you want
+├── specs/
+│   ├── features/login/
+│   │   ├── SPEC.md               🧑 what it does      agent drafts, you approve
+│   │   ├── IMPLEMENTATION.md     🤖 how it is built   agent writes, you approve
+│   │   ├── experience.md         🤖 lessons for the next agent
+│   │   └── change-log.json       🤖 what changed and when
+│   └── plans/001-login/
+│       ├── tasks_tracking.json   🤖 tasks and their status
+│       └── verification.json     🔍 a separate agent's grade for each requirement
+├── artifacts/proofs/login/       (local only, not committed)
+│   ├── T-04/01-login.png         🤖 screenshot of the finished screen
+│   └── verify/01-locked.png      🔍 what the separate agent saw
+└── src/, test/                   🤖 code and tests, test first
 ```
+
+🧑 you own it · 🤖 the building agent · 🔍 an agent that never saw the build
+
+## Example workflow: login feature
+
+You write what you want, for example in `docs/PRD/login.md`:
+
+```markdown
+# Login
+Users sign in with email and password.
+- Wrong password: show an error, keep the email
+- 5 wrong tries: lock the account for 15 minutes
+```
+
+Then, in your agent (output shortened, for illustration):
+
+```
+> /spec-feature @docs/PRD/login.md
+  ✓ created specs/features/login/SPEC.md
+      AC-1  correct password → home screen
+      AC-2  wrong password → error, email kept
+      AC-3  5 wrong tries → locked for 15 minutes
+
+  You: read it, set status: approved
+
+> /plan-feature @specs/features/login/SPEC.md
+  ✓ test flows designed by a QC agent (sees the SPEC, not the code)
+  ✓ created specs/features/login/IMPLEMENTATION.md
+  ✓ created specs/plans/001-login/ (4 tasks)
+
+  You: read it, set status: approved
+
+> /implement
+  ✓ T-01 … T-04   failing test → code → green
+  ⟳ checked by a separate agent
+      AC-1  pass
+      AC-2  pass
+      AC-3  FAIL  still able to log in after 5 tries
+  ✓ fixed, checked again: 3 of 3 pass
+
+  Done: login is verified
+```
+
+To change the feature later, run `/plan-change`. You approve a short list of the ACs it adds, modifies, or removes, not the whole SPEC again.
+
+## Why use it
+
+- **No self-approval.** The agent that builds can't mark its work `verified`. A separate one runs the tests and the app, and grades every acceptance criterion (AC).
+- **Tests follow the spec.** A QC agent designs the test flows from `SPEC.md` alone. It never sees the code.
+- **New chats start informed.** What a feature does, how it is built, and what went wrong before all stay in the repo.
+- **Small reviews.** For a change, you approve a short list of what is added, modified, or removed.
+- **Enforced by scripts.** Skipped steps fail a check, so it doesn't rely on the agent remembering the rules.
+- **Improve once, use everywhere.** Send a workflow fix to the base, and pull it into your other projects.
 
 ## Quick start
 
-### 1. Install `/base-spec` (once per machine)
+You need `git`, `python3` (3.9+), and a coding agent.
 
-```
-npx skills add dttrung-99931/base-spec-driven-project --skill base-spec -g -a claude-code -a cursor
+**1. Install, once per machine**
+
+```bash
+npx skills add dttrung-99931/base-spec-driven-project --skill base-spec -g
 ```
 
-Without Node.js:
+<details>
+<summary>Without Node.js</summary>
 
-```
+```bash
 git clone https://github.com/dttrung-99931/base-spec-driven-project ~/.base-spec
 ~/.base-spec/install.sh
 ```
 
-Needs `git` and `python3` (3.9+).
+</details>
 
-### 2. Add it to a project (once per project)
-
-In the project folder, new or existing:
+**2. Add it to a project.** In your agent, inside the project folder, run one of:
 
 ```
-/base-spec init flutter-getx
+/base-spec init flutter-getx                        # Flutter, GetX
+/base-spec init microservice-nest-react-monorepo    # NestJS, React
+/base-spec init                                     # any other stack
 ```
 
-An empty folder also gets the pack's starter app. A repo with code keeps its code, and nothing is overwritten. The project holds its own copy of the workflow, so teammates need no install. No pack for your stack: run `init` without one, or build one first in this repo with `/extract-tech-spec-pack /path/to/app --pack-id <pack-id>`.
+Your existing files are never overwritten. An empty folder also gets a starter app when you name a stack. For any other stack, you fill in the architecture and test commands before the first build.
 
-A **tech spec pack** (`.agents/skills/tech-spec-packs/<pack-id>/`) holds a starter app, architecture, contracts, `verify.sh`, and stack skills. A project gets only the pack it uses: contracts land in `specs/contracts/`, scripts in `scripts/`, and the skills stay under the pack path.
+**3. Build a feature.** Describe it in a file, as in the login example, and run `/spec-feature @<file>`.
 
-### 3. Keep in sync
+**Which agents?** It works fully in Claude Code. Cursor and other agents that read `AGENTS.md` and `.agents/skills/` can run the workflow too. If yours can't start sub-agents, run `/verify-implementation` in a new chat.
 
-```
-/base-spec status   # what differs
-/base-spec pull     # get the newest base, merged with your local edits, on a new branch
-/base-spec push     # send a workflow improvement from the project to a branch of the base
-```
+## Which command?
 
-A project that was cloned from this repo before `/base-spec` existed: run `/base-spec pull` in it. It finds the version the project started from.
-
-### 4. Choose the path
-
-Write intent in `specs/todo-plan.md`.
-
-- **New feature** — `/spec-feature` then `/plan-feature`. Two reviews: approve `specs/features/<feature>/SPEC.md`, then its `IMPLEMENTATION.md`. Then `/implement`, which ends with an independent `/verify-implementation` check of every AC. Product SPECs can be drafted before a pack; do not run `/implement` until a tech spec pack is plugged in.
-- **Existing behavior** — `/mirror-feature`. Writes SPEC, then IMPLEMENTATION, for a feature that is already built. Same two reviews, then done. Add `with-tests` to plan tests that lock today's behavior.
-- **Change** — `/plan-change`. One review of `SPEC-DELTA.md` and `IMPLEMENTATION.md` in `specs/plans/NNN-slug/`, then `/implement`. The delta merges into the feature SPEC when the work is done. Use this for a complex change to an existing feature, and for repo work that is not a feature (app icon, enable a platform). No new feature folder unless that work changes a feature.
-- **Quick checkbox fix** — `/quick-fix`.
-
-Verify / init: [docs/WORKFLOW.md](docs/WORKFLOW.md).
-
-## Available Tech Spec Packs
-
-| Pack | Notes |
+| You want to | Run |
 | --- | --- |
-| `flutter-getx` | Flutter + GetX; see pack `MANIFEST.md` / `base-project/` |
-| `microservice-nest-react-monorepo` | NestJS microservices + React (Vite, Turborepo monorepo); see pack `MANIFEST.md` / `base-project/` |
-| _(more)_ | Extract or hand-author per schema below |
+| Build a new feature | `/spec-feature` → `/plan-feature` → `/implement` |
+| Change a feature | `/plan-change` → `/implement` |
+| Fix a bug or make a small tweak | `/quick-fix` |
+| Write the spec of a feature that already exists | `/mirror-feature` |
+| Test a feature in depth | `/qc-test` |
 
-- Schema: [.agents/skills/tech-spec-packs/PACK_STRUCTURE.md](.agents/skills/tech-spec-packs/PACK_STRUCTURE.md)
-- Pack index: [.agents/skills/tech-spec-packs/README.md](.agents/skills/tech-spec-packs/README.md)
-- New pack from an app: `/extract-tech-spec-pack` (run it in this repo)
-- Tests for the sync script: `python3 -m unittest discover -s skills/base-spec/tests`
+More in the [workflow guide](docs/WORKFLOW.md).
+
+## Share improvements between projects
+
+Each project has its own copy of the workflow, so you can tune it there and teammates install nothing.
+
+```
+/base-spec status   # what differs from the base
+/base-spec pull     # get the newest base, keeping your edits
+/base-spec push     # send an improvement back
+```
+
+## Tech packs
+
+A tech pack fits the workflow to one stack: architecture, definition of done, test commands, agent skills, and a starter app. The two above are included. To make one from an app you already have, see [tech packs](.agents/skills/tech-spec-packs/README.md).
+
+## Know the limits
+
+- **The check costs tokens and time.** Turn it off for a small change with `verify_implementation: false` in the plan.
+- **It is only as good as your spec.** A vague criterion gets a vague check.
+- **It checks behavior,** not code quality or security, unless the spec asks for them.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).

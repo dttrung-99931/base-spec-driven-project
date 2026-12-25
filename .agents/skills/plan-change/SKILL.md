@@ -16,7 +16,7 @@ Plan a change to an existing feature, or repo work that belongs to no feature. O
 
 ```
 /plan-change                 # specs/todo-plan.md → specs/plans/NNN-slug/
-/plan-change path/to.md      # alternate inbox file
+/plan-change @path/to.md     # from another file; that file is only read
 /plan-change respec <slug>   # refresh the plan + tasks not built yet
 ```
 
@@ -51,7 +51,7 @@ Apply **session-startup loading rules** (conditional). If the todo names living 
 7. Write plan `IMPLEMENTATION.md` with `status: draft` and `verify_implementation: true` (concrete approach for **this change**), following [specs/plans/\_template/IMPLEMENTATION.md](../../../specs/plans/_template/IMPLEMENTATION.md) as useful. Fill **Guidance skills** the same way as `/plan-feature`: list the guideline and best-practice skills that fit the surfaces this change will touch; empty when none fit. Invoke `/gen-test-flows` only when the change needs new/changed integration journeys against a living feature SPEC plus its `SPEC-DELTA.md` (not `REQUEST.md`). When a living feature will mock or lack something from a feature that is not built, add a brief **Cross-feature** note as `/plan-feature` does.
 8. Write `tasks_tracking.json`: `type` = `"change"`; `feature_id` = plan slug; `implementation_path` = **this plan folder’s** IMPLEMENTATION. `spec_path` = the living feature SPEC when a feature is affected; otherwise the plan `REQUEST.md`, with `acceptance_ref` empty. Tasks may cite ACs that the delta adds, and every AC the delta adds or modifies must be cited. Set `schema_version: 2` and `ac_scope: "listed"` (this plan answers only for the ACs its tasks cite, including those in the delta). Assign `depends_on`, `tier`, `verify`, etc. This is the first implementation queue: if the plan changes visible UI, set `requires_screenshot: true` on one proof-bearing task (also when `work_proofs` / `[need-work-proofs]`). Non-UI work stays `false`. Do not set it on every task.
 9. Write empty `progress.md` if missing.
-10. Clear the inbox when it was `specs/todo-plan.md` (or the alternate path after copy).
+10. Clear the inbox only when the ask came from `specs/todo-plan.md`. Never edit or empty another input file.
 11. **Stop.** Do not edit the app source tree. Tell the user to review `SPEC-DELTA.md` and `IMPLEMENTATION.md` (including **Guidance skills**). Setting `status: approved` in IMPLEMENTATION approves both. Then run `/implement`.
 
 ## Mode: `respec <slug>`
