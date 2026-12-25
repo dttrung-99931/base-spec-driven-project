@@ -68,24 +68,22 @@ To change the feature later, run `/plan-change`. You approve a short list of the
 
 ## Why use it
 
-- **The builder can't approve its own work.** It can only say `implemented`. A separate agent runs the tests, tries the app with inputs the tests don't use, and grades each acceptance criterion (AC). Only that makes a task `verified`.
-- **Test flows come from the spec, not the code.** A QC agent designs the integration flows from the SPEC alone. It never sees the implementation, so it tests what you asked for, not what was built.
-- **Every feature keeps its own memory.** `SPEC.md` says what it does, `IMPLEMENTATION.md` says how it is built, and `experience.md` holds the lessons learned. A new chat starts informed instead of rediscovering the code.
-- **You review only what changes.** To change a feature, you read a short `SPEC-DELTA.md`: which ACs are added, modified, or removed. It merges into the SPEC only when the work is done.
-- **Rules are checked, not just written down.** A script rejects a task marked verified without a passing grade, an AC that no task covers, and a change to any AC that your approved delta doesn't list.
-- **Improvements travel.** Tune the workflow in one project, `push` it to the base, and `pull` it into the others. Local edits are merged, not overwritten.
+- **No self-approval.** The agent that builds can't mark its work `verified`. A separate one runs the tests and the app, and grades every acceptance criterion (AC).
+- **Tests follow the spec.** A QC agent designs the test flows from `SPEC.md` alone. It never sees the code.
+- **New chats start informed.** What a feature does, how it is built, and what went wrong before all stay in the repo.
+- **Small reviews.** For a change, you approve a short list of what is added, modified, or removed.
+- **Enforced by scripts.** Skipped steps fail a check, so it doesn't rely on the agent remembering the rules.
+- **Improve once, use everywhere.** Send a workflow fix to the base, and pull it into your other projects.
 
 ## Quick start
 
-You need `git`, `python3` (3.9+), and a coding agent that reads `AGENTS.md` and skills. See [which agents](#which-agents).
+You need `git`, `python3` (3.9+), and a coding agent.
 
-**1. Install the skill, once per machine**
+**1. Install, once per machine**
 
 ```bash
 npx skills add dttrung-99931/base-spec-driven-project --skill base-spec -g
 ```
-
-It asks which agents to install for.
 
 <details>
 <summary>Without Node.js</summary>
@@ -97,75 +95,52 @@ git clone https://github.com/dttrung-99931/base-spec-driven-project ~/.base-spec
 
 </details>
 
-**2. Add it to a project.** Open your agent in the project folder:
+**2. Add it to a project.** In your agent, inside the project folder, run one of:
 
 ```
-/base-spec init flutter-getx
+/base-spec init flutter-getx                        # Flutter, GetX
+/base-spec init microservice-nest-react-monorepo    # NestJS, React
+/base-spec init                                     # any other stack
 ```
 
-An empty folder also gets a starter app. A repo with code keeps its code; no file is overwritten. Teammates who clone the project need no install.
+Your existing files are never overwritten. An empty folder also gets a starter app when you name a stack. For any other stack, you fill in the architecture and test commands before the first build.
 
-**3. Build your first feature.** Write a short file like the login example at the top, then run `/spec-feature @<your file>`.
+**3. Build a feature.** Describe it in a file, as in the login example, and run `/spec-feature @<file>`.
+
+**Which agents?** It works fully in Claude Code. Cursor and other agents that read `AGENTS.md` and `.agents/skills/` can run the workflow too. If yours can't start sub-agents, run `/verify-implementation` in a new chat.
 
 ## Which command?
 
-| You want to | Use |
+| You want to | Run |
 | --- | --- |
 | Build a new feature | `/spec-feature` → `/plan-feature` → `/implement` |
-| Change a feature, or do repo work such as an app icon | `/plan-change` → `/implement` |
+| Change a feature | `/plan-change` → `/implement` |
 | Fix a bug or make a small tweak | `/quick-fix` |
-| Document a feature that has no spec | `/mirror-feature`; add `with-tests` to plan tests that lock today's behavior |
-| Test a feature or flow in depth | `/qc-test` |
-| Run a task list while you are away | `/autowork` (macOS) |
+| Write the spec of a feature that already exists | `/mirror-feature` |
+| Test a feature in depth | `/qc-test` |
 
-The full guide is in [docs/WORKFLOW.md](docs/WORKFLOW.md).
+More in the [workflow guide](docs/WORKFLOW.md).
 
-## Which agents?
+## Share improvements between projects
 
-Everything is in `AGENTS.md` and `.agents/`, with no copy per tool. How much runs by itself depends on the agent:
+Each project has its own copy of the workflow, so you can tune it there and teammates install nothing.
 
-| | Claude Code | Cursor | Other agents |
-| --- | --- | --- | --- |
-| Skills | Yes | Yes | If it reads `.agents/skills/`; otherwise ask it to follow the `SKILL.md` |
-| Always-on rules | Yes | Yes | Through `AGENTS.md`, which tells the agent to read them |
-| Independent check | Yes | If it can start sub-agents | Same; otherwise run `/verify-implementation` in a new chat |
-| Reminder to run `verify.sh` | Yes | No | No |
-
-The checks in `scripts/` work with any agent. Some agents call a skill in another way than `/name`.
+```
+/base-spec status   # what differs from the base
+/base-spec pull     # get the newest base, keeping your edits
+/base-spec push     # send an improvement back
+```
 
 ## Tech packs
 
-The workflow fits any stack. A **tech pack** adds what is specific to one: architecture, definition of done, test commands, agent skills, and a starter app.
-
-| Pack | Stack |
-| --- | --- |
-| `flutter-getx` | Flutter, GetX, hive_ce, shadcn_ui |
-| `microservice-nest-react-monorepo` | NestJS microservices, React, Vite, Turborepo |
-
-For another stack, run `/base-spec init` without a pack and fill in `ARCHITECTURE.md`, `specs/contracts/`, and `scripts/verify.sh`. Or build a pack from an app you already have, inside this repo: `/extract-tech-spec-pack /path/to/app --pack-id <name>`. See [pack structure](.agents/skills/tech-spec-packs/PACK_STRUCTURE.md).
-
-## Keep projects in sync
-
-```
-/base-spec status   # what differs
-/base-spec pull     # base → project, merged on a new branch
-/base-spec push     # project → a branch of the base
-```
-
-Already cloned this repo the old way? Run `/base-spec pull` in that project. It finds the version you started from, and leaves your specs and plans as they are.
+A tech pack fits the workflow to one stack: architecture, definition of done, test commands, agent skills, and a starter app. The two above are included. To make one from an app you already have, see [tech packs](.agents/skills/tech-spec-packs/README.md).
 
 ## Know the limits
 
-- **The check costs tokens and time.** For a small change or a prototype, turn it off in the plan: `verify_implementation: false`.
-- **It is only as good as your ACs.** A vague criterion gets a vague check.
-- **It checks behavior,** not code quality, architecture, or security, unless an AC covers them.
-- **Your review still matters.** The two approvals are where you catch the wrong feature.
+- **The check costs tokens and time.** Turn it off for a small change with `verify_implementation: false` in the plan.
+- **It is only as good as your spec.** A vague criterion gets a vague check.
+- **It checks behavior,** not code quality or security, unless the spec asks for them.
 
 ## Contributing
 
-Workflow skills are in `.agents/skills/`, always-on rules in `.agents/rules/`, and the sync skill in `skills/base-spec/`. [AGENTS.md](AGENTS.md) has the full directory map. After you change a script:
-
-```bash
-python3 -m unittest discover -s scripts/tests
-python3 -m unittest discover -s skills/base-spec/tests
-```
+See [CONTRIBUTING.md](CONTRIBUTING.md).
