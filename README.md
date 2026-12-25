@@ -6,18 +6,45 @@ You approve what to build. One agent builds it, test first. Another agent, which
 
 A spec-driven workflow for coding agents. It lives in your repo as plain Markdown (`AGENTS.md` and `.agents/`), plus a few small Python scripts.
 
-```mermaid
-flowchart LR
-  A["/spec-feature<br/>what to build"] --> B{{You approve}}
-  B --> C["/plan-feature<br/>how to build it"]
-  C --> D{{You approve}}
-  D --> E["/implement<br/>test first, then code"]
-  E --> F["/verify-implementation<br/>a fresh agent grades it"]
-  F -- "fail, up to 3 rounds" --> E
-  F -- pass --> G["Verified"]
+You write what you want, for example in `docs/PRD/login.md`:
+
+```markdown
+# Login
+Users sign in with email and password.
+- Wrong password: show an error, keep the email
+- 5 wrong tries: lock the account for 15 minutes
 ```
 
-`/verify-implementation` runs by itself at the end of `/implement`. You type three commands and approve twice.
+Then, in your agent (output shortened, for illustration):
+
+```
+> /spec-feature @docs/PRD/login.md
+  ✓ created specs/features/login/SPEC.md
+      AC-1  correct password → home screen
+      AC-2  wrong password → error, email kept
+      AC-3  5 wrong tries → locked for 15 minutes
+
+  You: read it, set status: approved
+
+> /plan-feature @specs/features/login/SPEC.md
+  ✓ test flows designed by a QC agent (sees the SPEC, not the code)
+  ✓ created specs/features/login/IMPLEMENTATION.md
+  ✓ created specs/plans/001-login/ (4 tasks)
+
+  You: read it, set status: approved
+
+> /implement
+  ✓ T-01 … T-04   failing test → code → green
+  ⟳ checked by a separate agent
+      AC-1  pass
+      AC-2  pass
+      AC-3  FAIL  still able to log in after 5 tries
+  ✓ fixed, checked again: 3 of 3 pass
+
+  Done: login is verified
+```
+
+To change the feature later, run `/plan-change`. You approve a short list of the ACs it adds, modifies, or removes, not the whole SPEC again.
 
 ## Why use it
 
@@ -58,49 +85,7 @@ git clone https://github.com/dttrung-99931/base-spec-driven-project ~/.base-spec
 
 An empty folder also gets a starter app. A repo with code keeps its code; no file is overwritten. Teammates who clone the project need no install.
 
-**3. Build something.** The next section shows a whole feature.
-
-## Build a feature
-
-Write what you want, for example in `docs/PRD/login.md`:
-
-```markdown
-# Login
-Users sign in with email and password.
-- Wrong password: show an error, keep the email
-- 5 wrong tries: lock the account for 15 minutes
-```
-
-Then, in your agent (output shortened, for illustration):
-
-```
-> /spec-feature @docs/PRD/login.md
-  ✓ created specs/features/login/SPEC.md
-      AC-1  correct password → home screen
-      AC-2  wrong password → error, email kept
-      AC-3  5 wrong tries → locked for 15 minutes
-
-  You: read it, set status: approved
-
-> /plan-feature @specs/features/login/SPEC.md
-  ✓ test flows designed by a QC agent (sees the SPEC, not the code)
-  ✓ created specs/features/login/IMPLEMENTATION.md
-  ✓ created specs/plans/001-login/ (4 tasks)
-
-  You: read it, set status: approved
-
-> /implement
-  ✓ T-01 … T-04   failing test → code → green
-  ⟳ checked by a separate agent
-      AC-1  pass
-      AC-2  pass
-      AC-3  FAIL  still able to log in after 5 tries
-  ✓ fixed, checked again: 3 of 3 pass
-
-  Done: login is verified
-```
-
-To change the feature later, run `/plan-change`. You approve a short list of the ACs it adds, modifies, or removes, not the whole SPEC again.
+**3. Build your first feature.** Write a short file like the login example at the top, then run `/spec-feature @<your file>`.
 
 ## Which command?
 
