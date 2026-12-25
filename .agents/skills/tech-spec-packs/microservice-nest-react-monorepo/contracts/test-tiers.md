@@ -1,6 +1,6 @@
 # Test Tiers
 
-Shared by plan tasks (`tier` on each task) and enhance-and-fixbug checklist tokens. The tier is the **highest** test level that must be reached — not a mandate to write every lower level. Skip lower levels when they add nothing useful.
+Shared by plan tasks (`tier` on each task) and quick-fix checklist tokens. The tier is the **highest** test level that must be reached — not a mandate to write every lower level. Skip lower levels when they add nothing useful.
 
 | Tier | Ceiling (BE or FE)                              | Notes                                                                     |
 | ---- | ----------------------------------------------- | ------------------------------------------------------------------------- |
@@ -35,7 +35,7 @@ Many unit (and FE component) tests, some integration tests, few e2e. Bug fix: wr
 
 ## Proof (`p` / `requires_screenshot`)
 
-- enhance-and-fixbug: trailing `p` only on tier **2** (Playwright / UI flows), e.g. `2p`. Ignore `p` on tiers 0 and 1.
+- quick-fix: trailing `p` only on tier **2** (Playwright / UI flows), e.g. `2p`. Ignore `p` on tiers 0 and 1.
 - plan tasks: set `"requires_screenshot": true` on the task.
 - Screenshot proof is **separate** from automated Playwright e2e — use proof when visuals must be inspected.
 

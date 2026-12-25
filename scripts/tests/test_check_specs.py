@@ -29,6 +29,23 @@ See AC-9 for later.
 * **AC-2 (Empty):**
   **Given** no items, **When** I open, **Then** I see the empty text.
 """
+DELTA = """---
+target: specs/features/f/SPEC.md
+base_version: 0.1.0
+bump: minor
+merged: false
+---
+## ADDED
+- **AC-3 (New):** x
+
+## MODIFIED
+- **AC-2 (Empty):**
+  **Given** no items, **When** I open, **Then** I see the empty text and a hint.
+  > Before: only the empty text.
+
+## REMOVED
+- **AC-1** - not needed
+"""
 TASK = {"id": "T-01", "depends_on": [], "acceptance_ref": ["AC-1", "AC-2"], "tier": 1,
         "verify": "test/a_test.txt passes", "test_refs": ["test/a_test.txt::saves"],
         "red": "a_test: expected 1 item, got 0", "status": "implemented", "proof": [], "notes": "x"}
@@ -46,7 +63,7 @@ class CheckSpecs(unittest.TestCase):
         self.write("test/a_test.txt", "t")
         self.write("lib/a.txt", "code")
         self.plan_dir = self.root / "specs/plans/001-f"
-        self.data = {"schema_version": 2, "spec_path": "specs/features/f/SPEC.md",
+        self.data = {"schema_version": 2, "type": "feature", "spec_path": "specs/features/f/SPEC.md",
                      "implementation_path": "specs/features/f/IMPLEMENTATION.md",
                      "ac_scope": "all", "tasks": [copy.deepcopy(TASK)]}
         self.save()
@@ -95,7 +112,7 @@ class CheckSpecs(unittest.TestCase):
         self.assertEqual(self.run_cli(), (0, "check_specs: OK (1 plan(s))\n"))
 
     def test_only_the_ac_section_defines_acs(self):
-        acs, duplicates = check_specs.parse_acs(self.root / "specs/features/f/SPEC.md")
+        acs, duplicates = check_specs.parse_acs(SPEC)
         self.assertEqual((list(acs), duplicates), (["AC-1", "AC-2"], []))
 
     def test_verified_needs_a_grade(self):
@@ -132,9 +149,7 @@ class CheckSpecs(unittest.TestCase):
         self.grade()
         self.write("specs/features/f/SPEC.md", SPEC.replace("it is listed", "it is hidden"))
         self.set_task(status="verified")
-        code, out = self.run_cli()  # the everyday gate only warns, so an adjustment can proceed
-        self.assertEqual(code, 0, out)
-        self.assertIn("AC-1 changed after it was graded", out)
+        self.assertEqual(self.run_cli(), (0, "check_specs: OK (1 plan(s))\n"))  # history stays quiet
         self.assert_fails("AC-1 changed", "--plan", "001-f")
 
     def test_uncovered_ac(self):
@@ -181,10 +196,6 @@ class CheckSpecs(unittest.TestCase):
         self.set_task(status="in_progress")
         self.assertEqual(self.run_cli()[0], 0)
 
-    def test_unstarted_plan_may_cite_planned_acs(self):
-        self.set_task(status="todo", acceptance_ref=["AC-1", "AC-2", "AC-3"])
-        self.assertEqual(self.run_cli()[0], 0)
-
     def set_flag(self, value):
         self.write("specs/features/f/IMPLEMENTATION.md",
                    "---\nstatus: approved\nverify_implementation: %s   # note\n---\n" % value)
@@ -205,7 +216,7 @@ class CheckSpecs(unittest.TestCase):
 
     def test_flag_can_be_turned_on_later(self):
         self.set_flag("false")
-        self.run_cli("--lock", "001-f")
+        self.run_cli("--start", "001-f")
         self.set_flag("true")
         self.assert_fails("no verification.json", "--plan", "001-f")
         self.grade()
@@ -216,9 +227,9 @@ class CheckSpecs(unittest.TestCase):
         self.set_flag("no")
         self.assert_fails("must be true or false")
         self.set_flag("true")
-        self.run_cli("--lock", "001-f")
+        self.run_cli("--start", "001-f")
         self.set_flag("false")
-        self.assertIn("turned off after `do` started", self.run_cli()[1])
+        self.assertIn("turned off after building started", self.run_cli()[1])
 
     def test_round_limit_and_new_cycle(self):
         for expected in (1, 2, 3):
@@ -239,28 +250,164 @@ class CheckSpecs(unittest.TestCase):
         self.assertEqual([r["ac"] for r in self.grade()["results"]], ["AC-1"])
 
     def test_lock_and_delta(self):
-        self.run_cli("--lock", "001-f")
+        self.run_cli("--start", "001-f")
         self.assertIn("No AC changed", self.run_cli("--delta", "001-f")[1])
         self.write("specs/features/f/SPEC.md", SPEC.replace("it is listed", "it is hidden")
                    + "\n* **AC-3 (New):** x\n")
-        self.run_cli("--lock", "001-f")  # must not replace the snapshot
+        self.run_cli("--start", "001-f")  # must not replace the snapshot
         out = self.run_cli("--delta", "001-f")[1]
         for text in ("## ADDED", "AC-3", "## MODIFIED", "it is listed", "it is hidden"):
             self.assertIn(text, out)
 
     def test_later_spec_changes_do_not_break_a_locked_plan(self):
-        self.run_cli("--lock", "001-f")
+        self.run_cli("--start", "001-f")
         self.write("specs/features/f/SPEC.md", SPEC.split("* **AC-2")[0] + "* **AC-3 (Later):** x\n")
         code, out = self.run_cli()
         self.assertEqual(code, 0, out)
         self.assertIn("AC-2 is not in the SPEC any more", out)
-        self.assertNotIn("AC-3", out)
+        self.assertNotIn("no task cites", out)
 
     def test_old_plans_keep_the_original_rules(self):
         self.data = {"spec_path": "specs/features/f/SPEC.md", "tasks": [
             {"id": "T-01", "acceptance_ref": ["AC-1"], "tier": 1, "status": "verified", "notes": "x"}]}
         self.save()
         self.assertEqual(self.run_cli()[0], 0)
+
+    def change_plan(self, delta=None):
+        """A /plan-change plan that adds AC-3, modifies AC-2 and removes AC-1."""
+        self.write("specs/plans/001-f/IMPLEMENTATION.md", "---\nstatus: approved\n---\n")
+        self.write("specs/plans/001-f/REQUEST.md", "raw ask")
+        self.write("specs/plans/001-f/SPEC-DELTA.md", delta or DELTA)
+        self.data.update(type="change", ac_scope="listed",
+                         implementation_path="specs/plans/001-f/IMPLEMENTATION.md",
+                         tasks=[dict(copy.deepcopy(TASK), acceptance_ref=["AC-2", "AC-3"], status="todo")])
+        self.save()
+
+    def spec(self):
+        return (self.root / "specs/features/f/SPEC.md").read_text()
+
+    def finish_change(self):
+        self.assertEqual(self.run_cli("--start", "001-f")[0], 0)
+        self.set_task(status="implemented")
+        self.grade()
+        self.set_task(status="verified")
+
+    def test_change_merges_only_at_the_end(self):
+        self.change_plan()
+        self.assertEqual(self.run_cli()[0], 0)  # ACs of the delta may be cited before the start
+        self.finish_change()
+        self.assertEqual(self.spec(), SPEC)
+        self.assertIn("run --merge", self.run_cli()[1])
+        graded = json.loads((self.plan_dir / "verification.json").read_text())
+        self.assertEqual((graded["spec_path"], graded["spec_version"]),
+                         ("specs/plans/001-f/SPEC-NEXT.md", "0.2.0"))
+        code, out = self.run_cli("--merge", "001-f")
+        self.assertEqual(code, 0, out)
+        acs, _ = check_specs.parse_acs(self.spec())
+        self.assertEqual(list(acs), ["AC-2", "AC-3"])
+        self.assertIn("a hint", acs["AC-2"])
+        for text in ("Before", "Generated from"):
+            self.assertNotIn(text, self.spec())
+        self.assertIn("version: 0.2.0", self.spec())
+        self.assertFalse((self.plan_dir / "SPEC-NEXT.md").exists())
+        self.assertIn("merged: 0.2.0", (self.plan_dir / "SPEC-DELTA.md").read_text())
+        self.assertEqual(self.run_cli("--plan", "001-f")[0], 0)
+        self.assertIn("nothing to merge", self.run_cli("--merge", "001-f")[1])
+
+    def test_unfinished_change_is_not_merged(self):
+        self.change_plan()
+        self.run_cli("--start", "001-f")
+        self.set_task(status="blocked")
+        self.assert_fails("not merged", "--merge", "001-f")
+        self.assertEqual(self.spec(), SPEC)
+
+    def test_start_needs_approval_and_a_current_delta(self):
+        self.change_plan()
+        self.write("specs/plans/001-f/IMPLEMENTATION.md", "---\nstatus: draft\n---\n")
+        self.assert_fails("not approved", "--start", "001-f")
+        self.write("specs/plans/001-f/IMPLEMENTATION.md", "---\nstatus: approved\n---\n")
+        self.write("specs/features/f/SPEC.md", SPEC.replace("0.1.0", "0.1.1"))
+        self.assert_fails("the SPEC is now 0.1.1", "--start", "001-f")
+
+    def test_building_without_start(self):
+        self.change_plan()
+        self.set_task(status="in_progress")
+        self.assert_fails("run --start first")
+
+    def test_next_may_not_change_other_acs(self):
+        self.change_plan(DELTA.replace("## REMOVED\n- **AC-1** - not needed\n", ""))
+        self.run_cli("--start", "001-f")
+        path = self.plan_dir / "SPEC-NEXT.md"
+        path.write_text(path.read_text().replace("# Notes", "# Notes\nEdited flow"))
+        self.assertEqual(self.run_cli()[0], 0)
+        path.write_text(path.read_text().replace("it is listed", "it is hidden"))
+        self.assert_fails("SPEC-NEXT.md changes AC-1, which SPEC-DELTA.md does not allow")
+
+    def test_delta_edit_after_start_needs_rebuild(self):
+        self.change_plan()
+        self.run_cli("--start", "001-f")
+        self.write("specs/plans/001-f/SPEC-DELTA.md", DELTA.replace("a hint", "a button"))
+        self.assert_fails("changed after building started")
+        self.assert_fails("--rebuild", "--start", "001-f")
+        self.assertEqual(self.run_cli("--start", "001-f", "--rebuild")[0], 0)
+        self.assertIn("a button", (self.plan_dir / "SPEC-NEXT.md").read_text())
+
+    def test_bad_deltas(self):
+        for old, new, message in (("**AC-3", "**AC-2", "listed twice"), ("**AC-3", "**AC-1", "listed twice"),
+                                  ("**AC-2 (", "**AC-8 (", "MODIFIED AC-8 is not in the SPEC"),
+                                  ("bump: minor", "bump: big", "bump must be"),
+                                  ("features/f/", "features/g/", "target is not")):
+            with self.subTest(message):
+                self.change_plan(DELTA.replace(old, new))
+                self.assert_fails(message)
+        self.change_plan()
+        self.set_task(acceptance_ref=["AC-2"])
+        self.assert_fails("AC-3 is in the SPEC but no task cites it")
+
+    def test_merge_combines_or_reports_edits_made_meanwhile(self):
+        delta = DELTA.replace("## REMOVED\n- **AC-1** - not needed\n", "")
+        self.change_plan(delta)
+        self.finish_change()
+        edited = SPEC.replace("0.1.0", "0.1.1").replace("See AC-9", "Look at AC-9")
+        self.write("specs/features/f/SPEC.md", edited.replace("the empty text", "nothing"))
+        self.assert_fails("(AC-2)", "--merge", "001-f")
+        self.assertIn("nothing", self.spec())
+        self.write("specs/features/f/SPEC.md", edited)
+        code, out = self.run_cli("--merge", "001-f")
+        self.assertEqual(code, 0, out)
+        for text in ("Look at AC-9", "a hint", "version: 0.2.0"):
+            self.assertIn(text, self.spec())
+
+    def test_adjustment_is_a_second_batch(self):
+        self.change_plan()
+        self.finish_change()
+        self.run_cli("--merge", "001-f")
+        self.write("specs/plans/001-f/SPEC-DELTA-2.md",
+                   "---\ntarget: specs/features/f/SPEC.md\nbase_version: 0.2.0\nbump: patch\nmerged: false\n---\n"
+                   "## MODIFIED\n- **AC-3 (New):** y\n")
+        self.data["tasks"].append(dict(copy.deepcopy(TASK), id="T-02", acceptance_ref=["AC-3"], status="todo"))
+        self.save()
+        self.assertEqual(self.run_cli("--start", "001-f")[0], 0)
+        self.data["tasks"][1]["status"] = "implemented"
+        self.save()
+        self.assertEqual(self.run_cli()[0], 0)
+        self.grade("pass", "--only", "AC-3")
+        self.data["tasks"][1]["status"] = "verified"
+        self.save()
+        code, out = self.run_cli("--merge", "001-f")
+        self.assertEqual(code, 0, out)
+        self.assertIn("version: 0.2.1", self.spec())
+        self.assertIn("AC-3 (New):** y", self.spec())
+
+    def test_change_without_a_feature(self):
+        self.write("specs/plans/001-f/REQUEST.md", "- AC-1 is only a word here")
+        self.write("specs/plans/001-f/IMPLEMENTATION.md", "---\nstatus: approved\n---\n")
+        self.data.update(type="change", ac_scope="listed", spec_path="specs/plans/001-f/REQUEST.md",
+                         implementation_path="specs/plans/001-f/IMPLEMENTATION.md",
+                         tasks=[dict(copy.deepcopy(TASK), acceptance_ref=[], status="verified")])
+        self.save()
+        self.assertEqual(self.run_cli("--start", "001-f")[0], 0)
+        self.assertEqual(self.run_cli("--plan", "001-f")[0], 0)
 
     def test_broken_json(self):
         self.write("specs/plans/001-f/tasks_tracking.json", "{")

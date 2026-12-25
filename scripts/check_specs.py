@@ -3,10 +3,12 @@
 
   check_specs.py                              check every plan (called by verify.sh)
   check_specs.py --plan NNN-slug              strict check of one plan, before closing it
-  check_specs.py --lock NNN-slug              snapshot the approved ACs (start of `do`)
-  check_specs.py --delta NNN-slug             show how the ACs changed since the snapshot
+  check_specs.py --start NNN-slug [--rebuild] start building: snapshot the ACs and, when the plan
+                                              has an open SPEC-DELTA, write SPEC-NEXT.md
+  check_specs.py --delta NNN-slug             show how the ACs changed since the plan started
   check_specs.py --start-verification NNN-slug [--only AC-1,AC-2] [--new-cycle]
                                               write the verification.json skeleton
+  check_specs.py --merge NNN-slug             plan finished: merge SPEC-NEXT.md into the feature SPEC
 
 Python 3.9+, standard library only. Exit 0 = OK, 1 = failed.
 """
@@ -17,6 +19,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 STATUSES = {"todo", "in_progress", "implemented", "verified", "blocked"}
@@ -24,6 +27,9 @@ STARTED = {"in_progress", "implemented", "verified"}
 BUILT = {"implemented", "verified"}
 VERDICTS = {"pending", "pass", "fail", "unverifiable"}
 MAX_ROUNDS = 3
+TYPES = {"feature", "change", "mirror"}
+NEXT = "SPEC-NEXT.md"
+NEXT_NOTE = "<!-- Generated from the feature SPEC and SPEC-DELTA. Merged back when the plan is done. -->"
 # Harness material. Everything else in the repo counts as app source.
 NOT_APP = (".agents/", ".claude/", ".cursor/", ".github/", "artifacts/", "design/",
            "docs/", "qc_test/", "scripts/", "specs/")
@@ -40,10 +46,13 @@ def write_json(path, data):
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def frontmatter(path):
+def read(path):
+    return path.read_text(encoding="utf-8") if path.is_file() else ""
+
+
+def frontmatter(text):
     """Flat `key: value` pairs of a leading --- block."""
-    lines = path.read_text(encoding="utf-8").splitlines()
-    out = {}
+    lines, out = text.splitlines(), {}
     if lines and lines[0].strip() == "---":
         for line in lines[1:]:
             if line.strip() == "---":
@@ -54,30 +63,114 @@ def frontmatter(path):
     return out
 
 
-def parse_acs(path):
-    """Return ({AC id: text}, [duplicate ids]). Reads the Acceptance Criteria section if there is one."""
-    lines = path.read_text(encoding="utf-8").splitlines()
+def set_field(text, key, value):
+    """Replace one frontmatter value; leaves the text alone when the key is missing."""
+    return re.sub(r"(?m)\A(---\n(?:(?!---).*\n)*?%s:)[^\n#]*" % re.escape(key),
+                  lambda m: "%s %s%s" % (m.group(1), value, "  " if text[m.end():m.end() + 1] == "#" else ""),
+                  text, count=1)
+
+
+def ac_blocks(lines, start=0, end=None):
+    """[(AC id, first line, line after the last non-empty one)] within lines[start:end]."""
+    end = len(lines) if end is None else end
+    blocks, current = [], None
+    for i in range(start, end):
+        match = AC_START.match(lines[i])
+        if match:
+            current = [match.group(1), i, i + 1]
+            blocks.append(current)
+        elif HEADING.match(lines[i]) or lines[i].strip() == "---":
+            current = None
+        elif current and lines[i].strip():
+            current[2] = i + 1
+    return [tuple(b) for b in blocks]
+
+
+def ac_section(lines):
+    """Line range of the Acceptance Criteria section, or of the whole file without one."""
     start = next((i for i, l in enumerate(lines)
                   if HEADING.match(l) and "acceptance criteria" in l.lower()), None)
-    if start is not None:
-        level = len(lines[start]) - len(lines[start].lstrip("#"))
-        end = next((i for i in range(start + 1, len(lines))
-                    if HEADING.match(lines[i])
-                    and len(lines[i]) - len(lines[i].lstrip("#")) <= level), len(lines))
-        lines = lines[start + 1:end]
-    acs, duplicates, current = {}, [], None
-    for line in lines:
-        match = AC_START.match(line)
-        if match:
-            current = match.group(1)
-            if current in acs:
-                duplicates.append(current)
-            acs[current] = [line.strip()]
-        elif HEADING.match(line) or line.strip() == "---":
-            current = None
-        elif current and line.strip():
-            acs[current].append(line.strip())
-    return {k: "\n".join(v) for k, v in acs.items()}, duplicates
+    if start is None:
+        return 0, len(lines)
+    level = len(lines[start]) - len(lines[start].lstrip("#"))
+    end = next((i for i in range(start + 1, len(lines)) if HEADING.match(lines[i])
+                and len(lines[i]) - len(lines[i].lstrip("#")) <= level), len(lines))
+    return start + 1, end
+
+
+def parse_acs(text):
+    """Return ({AC id: text}, [duplicate ids])."""
+    lines = text.splitlines()
+    acs, duplicates = {}, []
+    for ac, first, last in ac_blocks(lines, *ac_section(lines)):
+        if ac in acs:
+            duplicates.append(ac)
+        acs[ac] = "\n".join(l.strip() for l in lines[first:last] if l.strip())
+    return acs, duplicates
+
+
+class Delta:
+    """One SPEC-DELTA*.md: the AC changes the user approved."""
+
+    def __init__(self, path):
+        self.path, self.name, text = path, path.name, read(path)
+        self.meta = frontmatter(text)
+        self.open = self.meta.get("merged", "false").lower() in ("", "false")
+        self.hash = ac_hash(text)
+        self.changes, self.other = {"ADDED": {}, "MODIFIED": {}, "REMOVED": {}}, ""
+        lines = text.splitlines()
+        heads = [i for i, l in enumerate(lines) if l.startswith("## ")] + [len(lines)]
+        for start, end in zip(heads, heads[1:]):
+            title = lines[start][3:].strip().upper()
+            if title.startswith("OTHER"):
+                self.other = "\n".join(lines[start + 1:end]).strip()
+            for kind in self.changes:
+                if title.startswith(kind):
+                    # "> Before: ..." lines are for the reviewer only.
+                    body = [l for l in lines[start + 1:end] if not l.lstrip().startswith(">")]
+                    for ac, first, last in ac_blocks(body):
+                        self.changes[kind][ac] = body[first:last]
+
+    def touched(self):
+        return set(self.changes["ADDED"]) | set(self.changes["MODIFIED"])
+
+    def problems(self, base):
+        acs, ids = parse_acs(base)[0], [ac for group in self.changes.values() for ac in group]
+        out = ["%s: %s is listed twice" % (self.name, ac) for ac in sorted(set(ids)) if ids.count(ac) > 1]
+        out += ["%s: ADDED %s already exists in the SPEC" % (self.name, ac)
+                for ac in self.changes["ADDED"] if ac in acs]
+        out += ["%s: %s %s is not in the SPEC" % (self.name, kind, ac)
+                for kind in ("MODIFIED", "REMOVED") for ac in self.changes[kind] if ac not in acs]
+        if self.meta.get("bump") not in ("patch", "minor", "major"):
+            out.append("%s: bump must be patch, minor or major" % self.name)
+        if not ids and not self.other:
+            out.append("%s: lists no change" % self.name)
+        return out
+
+    def apply(self, base):
+        lines = base.splitlines()
+        start, end = ac_section(lines)
+        blocks = ac_blocks(lines, start, end)
+        insert = blocks[-1][2] if blocks else end
+        for ac in self.changes["ADDED"]:
+            lines[insert:insert] = [""] + self.changes["ADDED"][ac]
+            insert += 1 + len(self.changes["ADDED"][ac])
+        for ac, first, last in reversed(blocks):
+            if ac in self.changes["MODIFIED"]:
+                lines[first:last] = self.changes["MODIFIED"][ac]
+            elif ac in self.changes["REMOVED"]:
+                while last < len(lines) and not lines[last].strip():
+                    last += 1
+                del lines[first:last]
+        return "\n".join(lines) + "\n"
+
+    def bumped(self, version):
+        try:
+            major, minor, patch = (int(n) for n in version.split("."))
+        except ValueError:
+            sys.exit("cannot bump SPEC version %r; it must look like 1.2.3" % version)
+        return {"major": "%d.0.0" % (major + 1), "minor": "%d.%d.0" % (major, minor + 1),
+                "patch": "%d.%d.%d" % (major, minor, patch + 1)}[self.meta["bump"]]
 
 
 def ac_hash(text):
@@ -109,18 +202,34 @@ class Plan:
         self.tasks = self.data.get("tasks") or []
         # Plans written before schema 2 only get the original checks.
         self.modern = int(self.data.get("schema_version") or 1) >= 2
-        doc = root / (self.data.get("implementation_path") or "")
-        self.verify_flag = frontmatter(doc).get("verify_implementation", "true") if doc.is_file() else "true"
+        self.type = self.data.get("type")
+        self.doc = root / (self.data.get("implementation_path") or "")
+        self.verify_flag = frontmatter(read(self.doc)).get("verify_implementation", "true")
         self.verify = self.verify_flag.lower() != "false"  # missing or odd values keep the check on
         closed = {"verified"} if self.verify else BUILT
         self.finished = bool(self.tasks) and all(t.get("status") in closed for t in self.tasks)
+        self.started = any(t.get("status") in STARTED for t in self.tasks)
+
+        lock_file = folder / "spec-lock.json"
+        self.lock = load_json(lock_file) if lock_file.is_file() else {}
+        self.locked = self.lock.get("acs")
+        self.turned_off = self.lock.get("verify_implementation") is True and not self.verify
+
+        # self.spec is the feature SPEC (or REQUEST.md). self.text is the SPEC this plan is built and
+        # graded against: SPEC-NEXT.md while building, a preview of it before, the feature SPEC after.
         rel = self.data.get("spec_path")
         self.spec = root / rel if rel else folder / "SPEC.md"
-        self.acs, self.duplicates = parse_acs(self.spec) if self.spec.is_file() else ({}, [])
-        lock_file = folder / "spec-lock.json"
-        snapshot = load_json(lock_file) if lock_file.is_file() else {}
-        self.locked = snapshot.get("acs")
-        self.turned_off = snapshot.get("verify_implementation") is True and not self.verify
+        self.living = read(self.spec)
+        self.deltas = [Delta(p) for p in sorted(
+            folder.glob("SPEC-DELTA*.md"), key=lambda p: int(re.sub(r"\D", "", p.stem) or 1))]
+        self.open_deltas = [d for d in self.deltas if d.open]
+        self.next = folder / NEXT
+        self.graded_path, self.text = self.spec, self.living
+        if self.next.is_file():
+            self.graded_path, self.text = self.next, read(self.next)
+        elif len(self.open_deltas) == 1:
+            self.text = self.open_deltas[0].apply(self.living)
+        self.acs, self.duplicates = ({}, []) if self.spec.name == "REQUEST.md" else parse_acs(self.text)
 
     def cited(self, statuses=None):
         return {ref for t in self.tasks if statuses is None or t.get("status") in statuses
@@ -128,10 +237,11 @@ class Plan:
 
     def scope(self):
         """ACs this plan answers for. ACs that a later plan adds to the SPEC are not in it."""
+        changed = {ac for d in self.open_deltas for ac in d.touched()}
         if self.data.get("ac_scope") != "all":
-            return self.cited()
+            return self.cited() | changed
         base = self.acs if self.locked is None else set(self.locked) & set(self.acs)
-        return set(base) | self.cited()
+        return set(base) | self.cited() | changed
 
     def verification(self):
         path = self.folder / "verification.json"
@@ -147,9 +257,6 @@ def check_plan(plan, strict=False):
         errors.append("SPEC not found: %s" % plan.spec)
     errors += ["duplicate %s in SPEC" % ac for ac in plan.duplicates]
 
-    # Before `do`, a plan may cite ACs that its approved Spec delta has not added yet.
-    coverage = drift if any(t.get("status") in STARTED for t in plan.tasks) else warnings
-
     by_id = {}
     for task in plan.tasks:
         if task.get("id") in by_id:
@@ -160,20 +267,23 @@ def check_plan(plan, strict=False):
 
     if plan.modern:
         check_approval(plan, drift)
+        check_deltas(plan, errors, warnings)
+        if plan.type not in TYPES:
+            errors.append("type must be feature, change or mirror")
         if plan.data.get("ac_scope") not in ("all", "listed"):
             errors.append('ac_scope must be "all" or "listed"')
         if plan.verify_flag.lower() not in ("true", "false"):
             errors.append("verify_implementation must be true or false, not %r" % plan.verify_flag)
         if plan.turned_off:
-            warnings.append("verify_implementation was turned off after `do` started; "
+            warnings.append("verify_implementation was turned off after building started; "
                             "only the user may do that")
         for ac in sorted(plan.scope() - plan.cited()):
-            coverage.append("%s is in the SPEC but no task cites it" % ac)
+            drift.append("%s is in the SPEC but no task cites it" % ac)
 
     verification = plan.verification()
     results = {r.get("ac"): r for r in (verification or {}).get("results", [])}
     for task in plan.tasks:
-        check_task(plan, task, by_id, results, errors, drift, coverage, warnings, strict)
+        check_task(plan, task, by_id, results, errors, drift, warnings, strict)
 
     if verification and plan.modern:
         for ac, result in results.items():
@@ -190,23 +300,66 @@ def check_plan(plan, strict=False):
                 errors.append("no verification.json; run /verify-implementation")
         elif verification.get("app_fingerprint") != app_fingerprint(plan.root):
             errors.append("app source changed after grading started; run /verify-implementation again")
+    if plan.finished and not strict:
+        # History: later plans change the SPEC and the code, and that is nobody's job to fix here.
+        warnings = [w for w in warnings if "turned off after" in w]
+        if plan.open_deltas:
+            warnings.append("all tasks are closed; run --merge")
     return errors, warnings
 
 
-def check_approval(plan, drift):
-    if not any(t.get("status") in STARTED for t in plan.tasks):
-        return
-    docs = [plan.root / (plan.data.get("implementation_path") or "")]
-    if "features" in plan.spec.parts:  # a plan-folder SPEC is the raw ask and is never approved
+def unapproved(plan):
+    """Documents that must be approved before building, and are not."""
+    docs = [plan.doc]
+    if "features" in plan.spec.parts:  # REQUEST.md is the raw ask and is never approved
         docs.append(plan.spec)
-    for doc in docs:
-        if not doc.is_file():
-            drift.append("missing %s" % doc)
-        elif frontmatter(doc).get("status") not in ("approved", "living"):
-            drift.append("tasks have started but %s is not approved" % doc.relative_to(plan.root))
+    return [str(doc.relative_to(plan.root)) for doc in docs
+            if frontmatter(read(doc)).get("status") not in ("approved", "living")]
 
 
-def check_task(plan, task, by_id, results, errors, drift, coverage, warnings, strict):
+def check_approval(plan, drift):
+    if plan.started:
+        drift += ["tasks have started but %s is not approved" % doc for doc in unapproved(plan)]
+
+
+def check_deltas(plan, errors, warnings):
+    if len(plan.open_deltas) > 1:
+        errors.append("more than one open SPEC-DELTA; merge one batch at a time")
+        return
+    if not plan.open_deltas:
+        if plan.next.is_file():
+            errors.append("SPEC-NEXT.md exists without an open SPEC-DELTA")
+        if plan.locked is not None and not plan.deltas and not plan.finished:
+            changed = sorted(ac for ac in set(plan.locked) | set(plan.acs)
+                             if ac_hash(plan.locked.get(ac, "")) != ac_hash(plan.acs.get(ac, "")))
+            if changed:
+                warnings.append("ACs changed since building started, without a SPEC-DELTA: %s"
+                                % ", ".join(changed))
+        return
+    delta = plan.open_deltas[0]
+    batch = plan.lock.get("batch") or {}
+    building = plan.next.is_file()
+    base = batch.get("base_spec", plan.living) if building else plan.living
+    errors += delta.problems(base)
+    if plan.root / delta.meta.get("target", "") != plan.spec:
+        errors.append("%s: target is not the plan's spec_path" % delta.name)
+    if not building:
+        if any(t.get("status") == "in_progress" for t in plan.tasks):
+            errors.append("building without SPEC-NEXT.md; run --start first")
+        return
+    if batch.get("delta_hash") != delta.hash:
+        errors.append("%s changed after building started; ask the user to approve it, "
+                      "then run --start --rebuild" % delta.name)
+        return
+    expected = parse_acs(delta.apply(base))[0]
+    for ac in sorted(set(expected) | set(plan.acs)):
+        if ac_hash(expected.get(ac, "")) != ac_hash(plan.acs.get(ac, "")):
+            errors.append("SPEC-NEXT.md changes %s, which %s does not allow" % (ac, delta.name))
+    if plan.living != base:
+        warnings.append("the feature SPEC changed since building started; --merge will combine both")
+
+
+def check_task(plan, task, by_id, results, errors, drift, warnings, strict):
     tid, status, tier = task.get("id", "?"), task.get("status", "todo"), task.get("tier")
 
     def err(message, to=errors):
@@ -230,7 +383,7 @@ def check_task(plan, task, by_id, results, errors, drift, coverage, warnings, st
         if plan.spec.is_file() and ref not in plan.acs:
             removed = ref in (plan.locked or {})
             err("%s is not in the SPEC%s" % (ref, " any more" if removed else ""),
-                warnings if removed else coverage)
+                warnings if removed else drift)
     if status not in BUILT:
         return
 
@@ -283,22 +436,105 @@ def verdict_problem(plan, ac, result):
     return None
 
 
-def lock(plan):
-    path = plan.folder / "spec-lock.json"
-    if path.exists():
-        print("spec-lock: already there, kept (%s)" % path.relative_to(plan.root))
+def start(plan, rebuild):
+    waiting = unapproved(plan)
+    if waiting:
+        sys.exit("not approved: %s. Ask the user to review it and set status: approved."
+                 % ", ".join(waiting))
+    lock = dict(plan.lock) or {
+        "spec_path": plan.spec.relative_to(plan.root).as_posix(),
+        "spec_version": frontmatter(plan.living).get("version", ""),
+        "verify_implementation": plan.verify,
+        "acs": {} if plan.spec.name == "REQUEST.md" else parse_acs(plan.living)[0]}
+    if not plan.open_deltas:
+        write_json(plan.folder / "spec-lock.json", lock)
+        print("ready. Build against %s" % lock["spec_path"])
         return
-    write_json(path, {"spec_path": str(plan.spec.relative_to(plan.root)),
-                      "spec_version": frontmatter(plan.spec).get("version", ""),
-                      "verify_implementation": plan.verify, "acs": plan.acs})
-    print("spec-lock: %d ACs saved" % len(plan.acs))
+    if len(plan.open_deltas) > 1:
+        sys.exit("more than one open SPEC-DELTA; merge one batch at a time")
+    delta = plan.open_deltas[0]
+    if plan.next.is_file() and not rebuild:
+        if (lock.get("batch") or {}).get("delta_hash") != delta.hash:
+            sys.exit("%s changed after building started. Once the user approves the change, run "
+                     "--start %s --rebuild" % (delta.name, plan.name))
+        print("ready. SPEC-NEXT.md already there, kept")
+        return
+    version = frontmatter(plan.living).get("version", "")
+    problems = delta.problems(plan.living)
+    if delta.meta.get("base_version") != version:
+        problems.append("%s was written for SPEC %s, but the SPEC is now %s. Review the delta against it, "
+                        "update base_version, and ask the user to approve again"
+                        % (delta.name, delta.meta.get("base_version"), version))
+    if problems:
+        sys.exit("\n".join(problems))
+    text = set_field(delta.apply(plan.living), "version", delta.bumped(version))
+    head, sep, body = text.partition("\n---\n")
+    plan.next.write_text(head + sep + NEXT_NOTE + "\n" + body, encoding="utf-8")
+    lock["batch"] = {"delta": delta.name, "delta_hash": delta.hash, "base_spec": plan.living}
+    write_json(plan.folder / "spec-lock.json", lock)
+    print("ready. Build against %s" % plan.next.relative_to(plan.root))
+    if delta.other:
+        print("Now edit these sections in SPEC-NEXT.md by hand (not the ACs):\n%s" % delta.other)
 
 
-def delta(plan):
-    path = plan.folder / "spec-lock.json"
-    if not path.is_file():
-        sys.exit("no spec-lock.json in %s; run --lock first" % plan.name)
-    old, new = load_json(path)["acs"], plan.acs
+def merge(plan):
+    if not plan.open_deltas:
+        print("nothing to merge")
+        return
+    if not plan.next.is_file():
+        sys.exit("no SPEC-NEXT.md; run --start first")
+    if not plan.finished:
+        sys.exit("not merged: some tasks are not closed. The feature SPEC stays as it is")
+    errors, _ = check_plan(plan, strict=True)
+    if errors:
+        sys.exit("not merged:\n" + "\n".join(errors))
+    delta, base = plan.open_deltas[0], plan.lock["batch"]["base_spec"]
+    version = frontmatter(plan.living).get("version", "")
+    theirs = plan.text.replace(NEXT_NOTE + "\n", "", 1)
+    with tempfile.TemporaryDirectory() as tmp:
+        files = []
+        for name, text in (("feature SPEC", plan.living), ("base", base), (NEXT, theirs)):
+            files.append(Path(tmp) / name)
+            files[-1].write_text(set_field(text, "version", version), encoding="utf-8")
+        run = subprocess.run(["git", "merge-file", "-p", "-L", "feature SPEC", "-L", "base", "-L", NEXT]
+                             + [str(f) for f in files], capture_output=True)
+    result = run.stdout.decode("utf-8")
+    if run.returncode:
+        old, now = parse_acs(base)[0], parse_acs(plan.living)[0]
+        both = [ac for ac in sorted(set(old) | set(now)) if old.get(ac) != now.get(ac)
+                and any(ac in group for group in delta.changes.values())]
+        sys.exit("not merged: the feature SPEC changed in the same place since building started%s. "
+                 "Ask the user which version is right, update the delta and base_version, then run "
+                 "--start %s --rebuild and /verify-implementation again.\n%s"
+                 % (" (%s)" % ", ".join(both) if both else "", plan.name,
+                    run.stderr.decode("utf-8", "replace") or conflicts(result)))
+    duplicates = parse_acs(result)[1]
+    if duplicates:
+        sys.exit("not merged: %s would appear twice in the SPEC" % ", ".join(duplicates))
+    new_version = delta.bumped(version)
+    plan.spec.write_text(set_field(result, "version", new_version), encoding="utf-8")
+    text = read(delta.path)
+    if "merged" in delta.meta:
+        text = set_field(text, "merged", new_version)
+    else:
+        text = text.replace("---\n", "---\nmerged: %s\n" % new_version, 1)
+    delta.path.write_text(text, encoding="utf-8")
+    plan.next.unlink()
+    write_json(plan.folder / "spec-lock.json", dict(plan.lock, batch=None))
+    print("merged into %s, version %s. Now update IMPLEMENTATION.md and change-log.json beside it"
+          % (plan.spec.relative_to(plan.root), new_version))
+    if plan.living != base:
+        print("The feature SPEC had also changed since building started; run the feature's tests again.")
+
+
+def conflicts(text):
+    return "\n".join(re.findall(r"(?ms)^<<<<<<< .*?^>>>>>>> [^\n]*", text))
+
+
+def show_delta(plan):
+    if plan.locked is None:
+        sys.exit("%s has not started; run --start first" % plan.name)
+    old, new = plan.locked, plan.acs
     changed = [k for k in new if k in old and ac_hash(old[k]) != ac_hash(new[k])]
     parts = []
     for title, keys in (("ADDED", [k for k in new if k not in old]), ("MODIFIED", changed),
@@ -310,7 +546,7 @@ def delta(plan):
                 parts.append("Before:\n%s" % old[key])
             if title != "REMOVED":
                 parts.append(("After:\n" if title == "MODIFIED" else "") + new[key])
-    print("\n\n".join(parts) if parts else "No AC changed since the snapshot.")
+    print("\n\n".join(parts) if parts else "No AC changed since the plan started.")
 
 
 def start_verification(plan, only, new_cycle):
@@ -343,8 +579,8 @@ def start_verification(plan, only, new_cycle):
     if not results:
         sys.exit("nothing to grade: no AC has all of its tasks implemented")
     write_json(plan.folder / "verification.json", {
-        "spec_path": str(plan.spec.relative_to(plan.root)),
-        "spec_version": frontmatter(plan.spec).get("version", ""),
+        "spec_path": plan.graded_path.relative_to(plan.root).as_posix(),
+        "spec_version": frontmatter(plan.text).get("version", ""),
         "round": number, "app_fingerprint": app_fingerprint(plan.root), "results": results})
     pending = [r["ac"] for r in results if r["verdict"] == "pending"]
     print("round %d of %d. To grade: %s" % (number, MAX_ROUNDS, ", ".join(pending) or "none"))
@@ -361,21 +597,25 @@ def find_plan(root, name):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__,
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent)
     group = parser.add_mutually_exclusive_group()
-    for flag in ("--plan", "--lock", "--delta", "--start-verification"):
+    for flag in ("--plan", "--start", "--delta", "--start-verification", "--merge"):
         group.add_argument(flag, metavar="NNN-slug")
     parser.add_argument("--only", default="", help="grade these ACs again, carry other passes")
     parser.add_argument("--new-cycle", action="store_true", help="restart the round count")
+    parser.add_argument("--rebuild", action="store_true",
+                        help="with --start: write SPEC-NEXT.md again after the delta was changed")
     args = parser.parse_args(argv)
     root = args.root.resolve()
 
-    if args.lock:
-        return lock(find_plan(root, args.lock))
+    if args.start:
+        return start(find_plan(root, args.start), args.rebuild)
     if args.delta:
-        return delta(find_plan(root, args.delta))
+        return show_delta(find_plan(root, args.delta))
+    if args.merge:
+        return merge(find_plan(root, args.merge))
     if args.start_verification:
         only = {a.strip() for a in args.only.split(",") if a.strip()}
         return start_verification(find_plan(root, args.start_verification), only, args.new_cycle)

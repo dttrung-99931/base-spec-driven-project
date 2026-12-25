@@ -2,7 +2,7 @@
 
 **Spec-driven base project** — harness for humans and agents: 
 
-- **Agentic workflow** — `/create-spec` · `/mirror-spec` · `/spec-implementer` · `/implementer` · `/verify-implementation` · `/qc-test` · `/enhance-and-fixbug` · …
+- **Agentic workflow** — `/spec-feature` · `/mirror-feature` · `/plan-feature` · `/plan-change` · `/implement` · `/verify-implementation` · `/qc-test` · `/quick-fix` · …
 - **Framework-agnostic** — plug in a [tech spec pack](.agents/skills/tech-spec-packs/README.md) (`flutter-getx`, `microservice-nest-react-monorepo`, …)
 
 ```
@@ -62,10 +62,10 @@ Preserves harness-owned files (`AGENTS.md`, this `README.md`, `docs/`, product `
 
 Write intent in `specs/todo-plan.md`.
 
-- **New feature** — `/create-spec` then `/spec-implementer`. Two reviews: approve `specs/features/<feature>/SPEC.md`, then approve the living `IMPLEMENTATION.md`, then `do`, which ends with an independent `/verify-implementation` check of every AC. Product SPECs can be drafted before a pack; do not run `do` until a tech spec pack is plugged in.
-- **Existing behavior** — `/mirror-spec`. Same two reviews. The plan is a reference match of the screen that already exists. `do` runs only when you say to finish.
-- **Common change** — `/implementer`. One review of `specs/plans/NNN-slug/IMPLEMENTATION.md`, then `do`. Use this for a complex change to an existing feature, and for repo work that is not a feature (app icon, enable a platform). No new feature folder unless that work changes a feature.
-- **Quick checkbox fix** — `/enhance-and-fixbug`.
+- **New feature** — `/spec-feature` then `/plan-feature`. Two reviews: approve `specs/features/<feature>/SPEC.md`, then its `IMPLEMENTATION.md`. Then `/implement`, which ends with an independent `/verify-implementation` check of every AC. Product SPECs can be drafted before a pack; do not run `/implement` until a tech spec pack is plugged in.
+- **Existing behavior** — `/mirror-feature`. Writes SPEC, then IMPLEMENTATION, for a feature that is already built. Same two reviews, then done. Add `with-tests` to plan tests that lock today's behavior.
+- **Change** — `/plan-change`. One review of `SPEC-DELTA.md` and `IMPLEMENTATION.md` in `specs/plans/NNN-slug/`, then `/implement`. The delta merges into the feature SPEC when the work is done. Use this for a complex change to an existing feature, and for repo work that is not a feature (app icon, enable a platform). No new feature folder unless that work changes a feature.
+- **Quick checkbox fix** — `/quick-fix`.
 
 Verify / init: [docs/WORKFLOW.md](docs/WORKFLOW.md).
 

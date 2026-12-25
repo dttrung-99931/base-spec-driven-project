@@ -1,6 +1,6 @@
 # Git checkpoint
 
-One commit per finished task, so an unattended run can be reviewed and rolled back task by task. Used by `/autowork`, and by `do` only when the user asks for commits. Paths are from the repo root.
+One commit per finished task, so an unattended run can be reviewed and rolled back task by task. Used by `/autowork`, and by `/implement` only when the user asks for commits. Paths are from the repo root.
 
 **Start (once):**
 

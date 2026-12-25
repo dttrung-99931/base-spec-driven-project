@@ -1,7 +1,7 @@
 ---
 name: flutter-fix-and-verify
 description: >
-  Flutter + GetX notes for the core workflow skills (/enhance-and-fixbug,
+  Flutter + GetX notes for the core workflow skills (/quick-fix,
   /test-proof, /qc-test). Tiers, device targets, Mobile MCP, proof, strings and
   test commands live in contracts/test-tiers.md; this skill adds QC lessons.
   Load when a task runs on the flutter-getx pack.

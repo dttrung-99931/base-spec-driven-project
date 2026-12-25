@@ -6,8 +6,8 @@ description: >
   sub-agent that did not write the code grades every AC against the running app
   and real test runs, and records verdicts in verification.json. Skipped when
   the plan sets verify_implementation: false. Only these verdicts turn a task
-  from implemented to verified. Called by /spec-implementer and /implementer
-  when the queue is built and after an adjustment; may be invoked standalone
+  from implemented to verified. Called by /implement when
+  the queue is built and after an adjustment; may be invoked standalone
   with a plan slug.
 ---
 
@@ -41,15 +41,15 @@ If this environment has no sub-agent tool, stop, leave the tasks `implemented`, 
 
 ## Steps
 
-1. **Start the round.** `python3 scripts/check_specs.py --start-verification NNN-slug` (add `--only …` after an adjustment). It lists the ACs from the SPEC, writes the skeleton, and records a fingerprint of the app source. Do not write the skeleton by hand.
+1. **Start the round.** `python3 scripts/check_specs.py --start-verification NNN-slug` (add `--only …` after an adjustment). It lists the ACs from the SPEC the plan is built against (`SPEC-NEXT.md` while a delta is open), writes the skeleton, and records a fingerprint of the app source. Do not write the skeleton by hand.
 2. **Spawn the evaluator** with the prompt below. Pass paths only. Do not pass a summary of what you built, `progress.md`, task `notes`, or your opinion of what works.
 3. **Check the result.** `python3 scripts/check_specs.py --plan NNN-slug`. "app source changed" means someone edited code during grading: discard that round and start again.
 4. **Act on each verdict.**
    - `pass`: set a task to `verified` when all of its ACs pass and it meets the [definition of done](../../../specs/contracts/definition-of-done.md). A task with no `acceptance_ref` needs only the definition of done.
-   - `fail`: set every task that cites the AC to `implemented`, then the one that owns the defect to `in_progress` (this applies to earlier `verified` tasks too; change only their status). Turn the finding into a failing test, fix the code, set the task to `implemented`. Then go to step 1 for the next round.
+   - `fail`: set every task that cites the AC to `implemented`, then the one that owns the defect to `in_progress` (this applies to earlier `verified` tasks too; change only their status). Turn the finding into a failing test, fix the code, set the task to `implemented`. Then go to step 1 for the next round. In a mirror plan, only tests may change.
    - `unverifiable`: set the citing tasks to `blocked` and say what is missing (a device, a service, a clearer AC).
 5. **Stop after 3 rounds.** The script refuses a fourth. Mark the tasks that still fail `blocked` and report the findings. Use `--new-cycle` only when the user asks for another try.
-6. **Close.** Run `python3 scripts/check_specs.py --plan NNN-slug` again. Every verified task must hold.
+6. **Close.** Run `python3 scripts/check_specs.py --plan NNN-slug` again. Every verified task must hold. `/implement` then merges the spec delta.
 
 If you think a verdict is wrong, do not overrule it. Add the missing evidence (for example a test) and run another round, or report the disagreement to the user.
 
@@ -63,7 +63,7 @@ acceptance criterion (AC), whether the running software does what the SPEC says.
 are defects and try to find them. A wrong "pass" costs far more than a wrong "fail".
 
 Read:
-- SPEC: <spec path>
+- SPEC: <spec_path from verification.json>
 - How to run tests and the app: ARCHITECTURE.md, specs/contracts/test-tiers.md,
   .agents/rules/test-time-limits.md
 - Test files named by the builder: the test_refs in specs/plans/<NNN-slug>/tasks_tracking.json
@@ -103,6 +103,7 @@ Stop every server you started. Reply with one line per AC: id, verdict, reason.
 
 ```json
 {
+  "spec_path": "specs/plans/NNN-slug/SPEC-NEXT.md",
   "round": 1,
   "app_fingerprint": "…",
   "results": [

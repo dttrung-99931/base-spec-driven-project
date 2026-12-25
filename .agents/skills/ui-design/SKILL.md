@@ -10,13 +10,13 @@ description: >
 
 # UI design
 
-Design is the **first** step of a feature. The human drafts a PRD feature, designs the UI here, looks at it, adjusts it, and only then asks to update the PRD from the design notes. The SPEC is written or updated afterward through `/create-spec` or `/implementer`.
+Design is the **first** step of a feature. The human drafts a PRD feature, designs the UI here, looks at it, adjusts it, and only then asks to update the PRD from the design notes. The SPEC is written or updated afterward through `/spec-feature` or `/plan-change`.
 
 ```
 PRD feature draft  →  /ui-design (iterate)  →  design OK  →  /ui-design update-prd  →  PRD updated  →  SPEC later
 ```
 
-This skill is **standalone**. `/create-spec`, `/spec-implementer`, `/implementer`, and `/mirror-spec` do not read design output. The human links it by hand (for example a plan SPEC's `source:` can point at a design-notes file).
+This skill is **standalone**. `/spec-feature`, `/plan-feature`, `/plan-change`, and `/mirror-feature` do not read design output. The human links it by hand (for example a SPEC's `source:` or a `REQUEST.md` can point at a design-notes file).
 
 ## Stack gate
 

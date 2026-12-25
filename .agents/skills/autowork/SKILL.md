@@ -7,7 +7,7 @@ description: >
   keeps the Mac awake with `caffeinate -disum` while it works, then stops
   caffeinate and sleeps the Mac with `pmset sleepnow` when truly finished.
   Explicit invocation only (it sleeps the machine): `/autowork`,
-  `/autowork <task text | @task-file>`, `/autowork /spec-implementer do`.
+  `/autowork <task text | @task-file>`, `/autowork /implement`.
 disable-model-invocation: true
 ---
 
@@ -21,7 +21,7 @@ The default is to keep going. One blocked task never ends the run. The run ends 
 /autowork                          # tasks already clear in this chat (e.g. a list read from Notion)
 /autowork <task text>              # inline tasks
 /autowork @path/to/tasks.md        # tasks from a file
-/autowork /spec-implementer do     # run another skill as the work driver
+/autowork /implement     # run another skill as the work driver
 ```
 
 ## 1. Resolve the task list
@@ -30,7 +30,7 @@ The default is to keep going. One blocked task never ends the run. The run ends 
 | --------------------------- | ----------------------------------------------------------------------------------- |
 | no argument                 | The tasks already settled in this chat. If none are clear, take the most reasonable reading and log it. |
 | text or `@file`             | That content. Split into one-line tasks.                                            |
-| `/<skill> [args]`           | Let that skill drive (its own queue, e.g. `tasks_tracking.json`). Its rules still apply: WIP = 1, approved IMPLEMENTATION, etc. Autowork's section 3 overrides the driver's "stop the loop on a blocked task" rule. |
+| `/<skill> [args]`           | Let that skill drive (its own queue, e.g. `tasks_tracking.json`). Its rules still apply: WIP = 1, approved documents, no merge while a task is `blocked`, etc. Autowork's section 3 overrides the driver's "stop the loop on a blocked task" rule. |
 
 **Notion link:** if the argument is a Notion link, fetch it once with the Notion MCP (`mcp__notion__notion-fetch`) at the start and turn its checklist into the numbered list. Do not re-fetch during the run unless a task says to.
 
@@ -81,7 +81,7 @@ A failed Notion update does not stop the run. Record it in the final report and 
 | **Environment** | Dart/Flutter VM abort (`cpuinfo_macos`, Abort trap), stale deps, missing pod/gradle cache, sandbox denial | Run `bash scripts/init.sh` if deps look stale. Rerun with full shell permissions. This is not a task block. |
 | **Device** | No device online, emulator not booted | Use the mobile layout backup for layout-only checks. Defer the other device-only tasks (see above). Do not launch an emulator. |
 | **Code** | Test fails, analyzer error, screenshot shows wrong UI | Fix and rerun. Make up to **3 attempts**, each with a one-line note of what changed. If still red, mark the task `blocked` with the last error and the 3 attempts. |
-| **Contract** | The task would contradict an AC or invariant in a big way with no reasonable fix, or the plan is not approved | Skip the task and name the conflict. Small mismatches that leave every AC's meaning intact follow the triage in `/spec-implementer` (decide, note in `progress.md`, list in the final report). |
+| **Contract** | The task would contradict an AC or invariant in a big way with no reasonable fix, or the plan is not approved | Skip the task and name the conflict. Small mismatches that leave every AC's meaning intact follow the triage in `/implement` (decide, note in `progress.md`, list in the final report). |
 
 Before you call something a block, ask: would a fresh rerun with full permissions, or a different fix, pass? If yes, you have not finished trying.
 

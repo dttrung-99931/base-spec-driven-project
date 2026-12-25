@@ -2,12 +2,12 @@
 feature_id: NNN-slug
 status: draft
 verify_implementation: true   # the user may set false to skip the independent check
-spec: specs/plans/NNN-slug/SPEC.md
+spec: specs/features/<feature>/SPEC.md
 ---
 
 # Implementation: <Title>
 
-Repo-concrete plan for the approved product SPEC. May name files, controllers / services / handlers, patterns, and test paths. Human sets `status: approved` before `/spec-implementer do`.
+Repo-concrete plan for the approved product SPEC. May name files, controllers / services / handlers, patterns, and test paths. For a change plan, `status: approved` here also approves `SPEC-DELTA.md`. Human sets it before `/implement`.
 
 ---
 
@@ -15,7 +15,7 @@ Repo-concrete plan for the approved product SPEC. May name files, controllers / 
 
 List the guideline and best-practice skills that fit the surfaces this plan will touch. Leave the list empty when none fit. Do not list harness skills.
 
-Before `do`, load each skill below if it is not already loaded this session.
+Before building, load each skill below if it is not already loaded this session.
 
 - `{skill-name}` — {why this plan needs it}
 
@@ -23,7 +23,7 @@ Before `do`, load each skill below if it is not already loaded this session.
 
 ## Cross-feature
 
-One line per thing this feature mocks or lacks because another feature (or part of one) is not built yet. When the queue finishes, `/spec-implementer` turns each line into an entry in `specs/features/todo-cross-feature.md`. Leave the list empty when none.
+One line per thing this feature mocks or lacks because another feature (or part of one) is not built yet. When the queue finishes, `/implement` turns each line into an entry in `specs/features/todo-cross-feature.md`. Leave the list empty when none.
 
 - `{trigger-feature-slug}` — {what is mocked or missing here} → {what the trigger must provide}
 
@@ -45,24 +45,6 @@ Map SPEC In-Scope / Out-of-Scope to implementation boundaries:
 
 - **In:** …
 - **Out:** …
-
----
-
-## Spec delta (change to a living feature only)
-
-Omit for a new feature and for a repo task. The ACs this change adds, modifies, or removes in the living SPEC. Approving this plan approves this delta. `do` applies it to the living SPEC and may not change any other AC.
-
-**ADDED**
-
-- **AC-n (<Scenario Name>):** Given …, When …, Then …
-
-**MODIFIED**
-
-- **AC-n** — before: … → after: …
-
-**REMOVED**
-
-- **AC-n** — why
 
 ---
 
@@ -113,7 +95,7 @@ Each row → a task and/or a Test plan case.
 
 ## 7. Affected features
 
-Named suites to re-run on `do` (regression):
+Named suites to re-run while building (regression):
 
 - `overview` — `<path to the suite, per the tech pack>`
 - …
@@ -124,15 +106,15 @@ Named suites to re-run on `do` (regression):
 
 Follow [Integration journeys](../../contracts/test-tiers.md#integration-journeys). Do **not** turn each AC into its own thin one-action IT. Use the scripted test level the active tech pack names for the tier; manual/MCP inspection only when visual-only risk needs it.
 
-### 8.1 Unit (implementer-authored)
+### 8.1 Unit (planned here)
 
 1. {Packer edge / pure logic / validation that does not need a running app}
 
-### 8.2 Component (implementer-authored)
+### 8.2 Component (planned here)
 
 1. {Isolated chrome / empty-error-loading states / selectors that do not need a full journey}
 
-### 8.3 Integration flows (from `/qc-gen-full-test-flows`)
+### 8.3 Integration flows (from `/gen-test-flows`)
 
 Paste QC output here. Prefer **one** (or few) primary journey task(s) with multiple `acceptance_ref` values.
 

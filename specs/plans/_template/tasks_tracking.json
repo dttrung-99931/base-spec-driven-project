@@ -1,5 +1,6 @@
 {
   "schema_version": 2,
+  "type": "feature",
   "feature_id": "NNN-slug",
   "spec_path": "specs/features/<feature>/SPEC.md",
   "implementation_path": "specs/features/<feature>/IMPLEMENTATION.md",

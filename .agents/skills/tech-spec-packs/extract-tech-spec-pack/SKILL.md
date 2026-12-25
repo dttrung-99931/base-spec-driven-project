@@ -87,8 +87,8 @@ Schema: [../PACK_STRUCTURE.md](../PACK_STRUCTURE.md).
   `common-experience.md` to **filter** general lessons into the pack file
 - QC campaign product history; release/demo seeds; product feature folders under any design
   workspace (`design/src/features/*`, `lib/design/<feature>/`); `design-notes.md` files
-- `feature-*` skills; harness-core workflow skills (`create-spec`, `mirror-spec`, `spec-implementer`,
-  `implementer`, `qc-*`, `enhance-and-fixbug`, `test-proof`, `ui-design`)
+- `feature-*` skills; harness-core workflow skills (`spec-feature`, `mirror-feature`, `plan-feature`,
+  `plan-change`, `implement`, `verify-implementation`, `gen-test-flows`, `qc-test`, `quick-fix`, `test-proof`, `ui-design`)
 - **`e2e-testing`** when extracting from Flutter apps (unless the user explicitly asks)
 - Gitignored / build artifacts; `.git`; machine-local paths
 

@@ -1,6 +1,6 @@
 # Test Tiers
 
-Shared by plan tasks (`tier` on each task) and enhance-and-fixbug checklist tokens. The tier is the **highest** test level that must be reached — not a mandate to write every lower level. Skip lower levels when they add nothing useful.
+Shared by plan tasks (`tier` on each task) and quick-fix checklist tokens. The tier is the **highest** test level that must be reached — not a mandate to write every lower level. Skip lower levels when they add nothing useful.
 
 | Tier | Ceiling                         | Notes                                                                     |
 | ---- | ------------------------------- | ------------------------------------------------------------------------- |
@@ -51,7 +51,7 @@ Reach Mobile MCP on the running app. Follow the emulator skill (`test_view_inter
 
 ## Proof (`p` / `requires_screenshot`)
 
-- enhance-and-fixbug: trailing `p` only on tiers **2** and **3** (e.g. `2p`, `2ap`, `3p`). Ignore `0p` / `1p`.
+- quick-fix: trailing `p` only on tiers **2** and **3** (e.g. `2p`, `2ap`, `3p`). Ignore `0p` / `1p`.
 - First plan implementation: if the plan changes visible UI, set `"requires_screenshot": true` on one proof task. Non-UI work stays `false`. `work_proofs` / `[need-work-proofs]` also forces that proof.
 - Same-session adjustment: small UI tweak (copy, alignment, spacing, color, a single class) stays `false` — `scripts/verify.sh` and existing tests are enough. Big change (new screen, layout restructure, new flow, several surfaces) or an explicit screenshot / proof / visual-check ask is `true`.
 

@@ -25,7 +25,7 @@
 - Source `AGENTS.md` and `.agents/` inside `base-project/` (skills live under pack `skills/`)
 - Source `.cursor/plans/` product plans; `skills-lock.json`
 - `contracts/domain-invariants.md` (merchant approve/reject rules are product ACs, not stack invariants)
-- Harness-core workflow skills (`create-spec`, `mirror-spec`, `spec-implementer`, `qc-*`, `enhance-and-fixbug`, `test-proof`, extract/use meta)
+- Harness-core workflow skills (`spec-feature`, `mirror-feature`, `plan-*`, `implement`, `verify-implementation`, `gen-test-flows`, `qc-test`, `quick-fix`, `test-proof`, extract/use meta)
 - Gitignored / build artifacts (`node_modules`, `dist`, `.env`, `.git`)
 - Machine-local absolute paths
 
