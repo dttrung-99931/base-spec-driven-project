@@ -14,7 +14,13 @@
 
 ## Send a workflow fix from a project
 
-Run `/base-spec push` in that project. It commits to a branch of the base; open a pull request from there.
+1. Fork this repo on GitHub.
+2. In your project, run `/base-spec push`. You choose which changes to send, and it leaves out anything specific to your product.
+3. Tell it your GitHub name when it asks. It pushes a branch to your fork and gives you the link to open a pull request.
+
+## Change this repo directly
+
+Fork it, make a branch, and open a pull request against `main`. Small, focused pull requests are easiest to review. For a big change, open an issue first.
 
 ## Add a tech pack
 
@@ -26,3 +32,7 @@ In this repo: `/extract-tech-spec-pack /path/to/app --pack-id <name>`. The layou
 python3 -m unittest discover -s scripts/tests
 python3 -m unittest discover -s skills/base-spec/tests
 ```
+
+## License
+
+By contributing, you agree that your work is released under the [MIT License](LICENSE).

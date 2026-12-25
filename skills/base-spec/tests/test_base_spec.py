@@ -294,6 +294,25 @@ class BaseSpec(unittest.TestCase):
         self.assertNotIn("ACME", self.git("show", branch + ":AGENTS.md", cwd=self.remote))
         self.assertIn("ACME", self.read("AGENTS.md"))
 
+    def test_publish_through_a_fork(self):
+        self.init("demo")
+        self.write(self.root, "AGENTS.md", BODY + "general\n")
+        self.run_cli("push", "--message", "m", "AGENTS.md")
+        (branch,) = self.pushed()
+        hooks = self.remote / ".git/hooks/pre-receive"  # no write access to the base
+        hooks.parent.mkdir(exist_ok=True)
+        hooks.write_text("#!/bin/sh\necho denied >&2\nexit 1\n")
+        hooks.chmod(0o755)
+        self.assertIn("--fork YOUR-NAME", self.run_cli("publish", branch, expect=1))
+        fork = self.tmp / "fork.git"
+        self.git("clone", "-q", "--bare", str(self.remote), str(fork), cwd=self.tmp)
+        self.run_cli("publish", branch, "--fork", str(fork))
+        self.assertIn("general", self.git("show", branch + ":AGENTS.md", cwd=fork))
+        self.write(self.root, "AGENTS.md", BODY + "general two\n")
+        self.run_cli("push", "--message", "second", "--publish", "AGENTS.md")  # the fork is remembered
+        self.assertIn("-second", self.git("branch", "--list", "from-*", cwd=fork))
+        self.assertIn("no branch nope", self.run_cli("publish", "nope", expect=1))
+
     def test_new_skill_in_pack(self):
         self.init("demo")
         self.write(self.root, ".agents/skills/motion/SKILL.md", "motion\n")

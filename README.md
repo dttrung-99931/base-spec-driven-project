@@ -144,3 +144,7 @@ A tech pack fits the workflow to one stack: architecture, definition of done, te
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE). Bundled third-party skills keep their own licenses.
