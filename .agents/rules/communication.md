@@ -9,3 +9,4 @@ alwaysApply: true
 - Short answer first, then brief details. For a bug fix: the cause, then the brief fix.
 - While working, say little. Give overviews, not step-by-step narration, to save output tokens.
 - Ask when requirements are unclear. Don't guess.
+- A question ("would X be better?", "what about Y?") is not an edit request. Answer and recommend; change files only after the user asks.
