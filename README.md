@@ -24,7 +24,7 @@ your-app/
 
 🧑 you own it · 🤖 the building agent · 🔍 an agent that never saw the build
 
-## From idea to verified feature
+## Example workflow: login feature
 
 You write what you want, for example in `docs/PRD/login.md`:
 
