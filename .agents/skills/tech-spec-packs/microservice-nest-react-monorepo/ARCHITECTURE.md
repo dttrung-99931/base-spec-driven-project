@@ -12,7 +12,7 @@ Human-owned. Agents must not modify this file unless explicitly instructed.
 - **Tests (BE):** Jest (unit / integration / e2e); Testcontainers for integration; `buf` for proto contracts
 - **Tests (FE):** Vitest + Testing Library (unit / component / feature-integration); Playwright e2e
 
-Coding conventions after the app tree is present (via `/use-tech-spec-pack`): root README in `base-project/`, ADRs under `docs/adr/`.
+Coding conventions after the app tree is present (via `/base-spec init`): root README in `base-project/`, ADRs under `docs/adr/`.
 
 ## 2. Directory & Layer Map
 
@@ -129,7 +129,7 @@ Never commit secrets; `.env` is gitignored.
 
 ## 6. Stack skills (this tech pack)
 
-After `/use-tech-spec-pack microservice-nest-react-monorepo`, load stack skills from:
+After `/base-spec init microservice-nest-react-monorepo`, load stack skills from:
 
 `.agents/skills/tech-spec-packs/microservice-nest-react-monorepo/skills/`
 

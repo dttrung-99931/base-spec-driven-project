@@ -11,7 +11,8 @@ contracts, scripts, skills, stack-general `common-experience.md`). Schema:
 | Skill | Purpose |
 | --- | --- |
 | [`extract-tech-spec-pack`](extract-tech-spec-pack/SKILL.md) | Build a pack from an existing app repo |
-| [`use-tech-spec-pack`](use-tech-spec-pack/SKILL.md) | Plug `<pack-id>`: `base-project/` + ARCHITECTURE / contracts / scripts / common-experience |
+
+To put a pack into a project, use `/base-spec init <pack-id>` (see the root README).
 
 ## Available packs
 
@@ -24,8 +25,8 @@ Future examples: … — add via extract or hand-author.
 
 ## Rules
 
-- Stack skills live under `<pack-id>/skills/` — **not** at harness `.agents/skills/` root.
-- Do not list extract/use under AGENTS.md “day-to-day”; humans use README.
+- Stack skills live under `<pack-id>/skills/` — **not** at harness `.agents/skills/` root, unless `placement.json` lists them.
+- Do not list extract under AGENTS.md “day-to-day”; humans use README.
 - Extract: git-aware `base-project/` (base + one template feature); **author** PACK_STRUCTURE
   meta from source discovery — do **not** dump source product `specs/`. Filter
   `common-experience.md` to **stack-general** lessons only (no app-domain notes).

@@ -11,7 +11,7 @@ Human-owned. Agents must not modify this file unless explicitly instructed.
 - **UI:** `shadcn_ui` via `lib/shared/widgets`; GetX translations (`en.dart` / `vi.dart`)
 - **Notifications / sound:** `flutter_local_notifications`, `timezone`, `audioplayers`
 
-Coding conventions: project README after the app tree is present (via `/use-tech-spec-pack`).
+Coding conventions: project README after the app tree is present (via `/base-spec init`).
 
 ## 2. Directory & Layer Map
 
@@ -59,7 +59,7 @@ Agents **may** implement peripheral wiring, controllers, screens, DTOs, tests, a
 
 ## 5. Stack skills (this tech pack)
 
-After `/use-tech-spec-pack flutter-getx`, load Flutter testing/UI skills from:
+After `/base-spec init flutter-getx`, load Flutter testing/UI skills from:
 
 `.agents/skills/tech-spec-packs/flutter-getx/skills/`
 

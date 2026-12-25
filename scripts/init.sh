@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Stub until /use-tech-spec-pack <pack-id> overwrites this file.
+# Stub until /base-spec init <pack-id> replaces this file.
 set -euo pipefail
 echo "ERROR: No tech spec pack plugged in."
-echo "Run: /use-tech-spec-pack <pack-id>  (see README.md)"
+echo "Run: /base-spec init <pack-id>"
 exit 1

@@ -1,13 +1,13 @@
 # AGENTS.md — Harness index
 
 Spec-driven repo. Human how-to: [docs/WORKFLOW.md](docs/WORKFLOW.md).
-Stack & layout: [ARCHITECTURE.md](ARCHITECTURE.md). Conventions: [README.md](README.md).
+Stack & layout: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Overview
 
 Product SPECs and plans live under `specs/`. Agents implement one task at a time
 against [ARCHITECTURE.md](ARCHITECTURE.md) and `specs/contracts/*`. First-time project setup
-(including tech pack) is human-owned — see [README.md](README.md).
+(including tech pack) is human-owned: `/base-spec init <pack>`. `/base-spec pull` and `push` sync this workflow with the base (`.base-spec.json`).
 
 ## Directory map
 

@@ -17,7 +17,7 @@ Pointers — open files when the loading rules apply. Do **not** dump them on ev
 
 ## Loading rules
 
-- **ARCHITECTURE.md** — Designing new features, adding deps, changing folder/DI/layer structure, or cross-feature boundaries (`/spec-feature`, `/plan-feature`, `/plan-change`, `/mirror-feature`, large refactors). If ARCHITECTURE is still the unconfigured stub, **stop** on implement/verify and tell the user to plug a tech pack (README).
+- **ARCHITECTURE.md** — Designing new features, adding deps, changing folder/DI/layer structure, or cross-feature boundaries (`/spec-feature`, `/plan-feature`, `/plan-change`, `/mirror-feature`, large refactors). If ARCHITECTURE is still the unconfigured stub, **stop** on implement/verify and tell the user to run `/base-spec init <pack-id>`.
 - **Relevant contract file(s)** — Before changing behavior that the contract governs (domain → `domain-invariants`; UI → `ui-contract`; claiming done → `definition-of-done`; test ceiling → `test-tiers`).
 - **common-experience.md** — First time in the chat you touch **shared** code or a **cross-feature** fix; skip for isolated single-feature chrome.
 - **Feature pack** — First touch of that feature in the chat (or `/spec-feature` / `/plan-feature` / `/plan-change` needs it). Resolve the pack by finding its `SPEC.md` (flat or one group). Prefer the matching `feature-<name>` skill.

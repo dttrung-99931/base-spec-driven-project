@@ -35,4 +35,4 @@
 - Auth + IAM kept as hard deps so login and role redirects still work with the merchant template.
 - Admin merchant-application pages kept as part of the same vertical.
 - FE tests: Vitest + Testing Library + Playwright (see contracts `test-tiers.md`); default verify runs FE unit/component via turbo `test`.
-- On `/use-tech-spec-pack`, `common-experience.md` → `specs/features/common-experience.md`.
+- On `/base-spec init`, `common-experience.md` → `specs/features/common-experience.md`.

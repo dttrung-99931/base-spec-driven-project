@@ -14,4 +14,4 @@ When implementing or verifying, obey:
 - [specs/contracts/architecture-layers.md](specs/contracts/architecture-layers.md)
 
 Do not paste or shadow these into new docs. If a fix would contradict an AC or invariant, stop and ask — except a finished-plan **Adjustment** or a human `/quick-fix` checkbox, which updates the living AC to match the ask instead of stopping. QC fail-fix still matches the current SPEC. A contradiction with a domain invariant in `specs/contracts/*` still stops and asks.
-If a contract file is still the unconfigured stub, stop implement/verify and tell the user to plug a tech pack (README).
+If a contract file is still the unconfigured stub, stop implement/verify and tell the user to run `/base-spec init <pack-id>`.

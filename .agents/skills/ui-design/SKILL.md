@@ -20,7 +20,7 @@ This skill is **standalone**. `/spec-feature`, `/plan-feature`, `/plan-change`, 
 
 ## Stack gate
 
-The tech pack decides where the design workspace lives and how it runs (a web project, a `lib/design/` folder, and so on). Follow the active tech pack's `skills/ui-design/` and [ui-contract.md](../../../specs/contracts/ui-contract.md). If the pack has no `ui-design` skill, or [ARCHITECTURE.md](../../../ARCHITECTURE.md) still says **not configured**, **stop** and tell the user to `/use-tech-spec-pack <pack-id>` (see [README.md](../../../README.md)). Do not invent a stack or a workspace.
+The tech pack decides where the design workspace lives and how it runs (a web project, a `lib/design/` folder, and so on). Follow the active tech pack's `skills/ui-design/` and [ui-contract.md](../../../specs/contracts/ui-contract.md). If the pack has no `ui-design` skill, or [ARCHITECTURE.md](../../../ARCHITECTURE.md) still says **not configured**, **stop** and tell the user to `/base-spec init <pack-id>`. Do not invent a stack or a workspace.
 
 ## Usage
 

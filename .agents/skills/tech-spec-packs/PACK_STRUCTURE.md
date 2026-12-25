@@ -1,7 +1,7 @@
 # Tech spec pack file structure
 
-Every pack under `.agents/skills/tech-spec-packs/<pack-id>/` (except meta skills
-`extract-tech-spec-pack` and `use-tech-spec-pack`) must include:
+Every pack under `.agents/skills/tech-spec-packs/<pack-id>/` (except the meta skill
+`extract-tech-spec-pack`) must include:
 
 ```text
 <pack-id>/
@@ -18,6 +18,7 @@ Every pack under `.agents/skills/tech-spec-packs/<pack-id>/` (except meta skills
   scripts/
     init.sh
     verify.sh
+  placement.json           # optional: pack skills that go to .agents/skills/ in projects
   skills/                  # stack-specific agent skills only (not feature-*)
   base-project/            # portable app tree (base shell + one template feature)
                            #   + optional design workspace shell (no features). Its path is set by
@@ -37,17 +38,16 @@ tests, i18n patterns, …). Drop product-domain notes (feature names as the less
 invariants, product-only schedule/goal rules). Same writing style as harness
 `specs/features/common-experience.md`.
 
-**Plug-in** (`/use-tech-spec-pack <pack-id>`):
+**How a project gets a pack** (`/base-spec init <pack-id>`; the mapping is in `skills/base-spec/scripts/base_spec.py`):
 
-1. Copy `base-project/*` → harness **repo root** (app tree).
-2. Copy `ARCHITECTURE.md`, `contracts/*`, and pack `scripts/*` into the project root /
-   `specs/contracts/` / `scripts/`.
-3. Copy pack `common-experience.md` → `specs/features/common-experience.md` (overwrite).
-4. Leave `skills/` under the pack path.
-5. Design docs: if the root has no `design/README.md`, copy harness `design/README.md` and
-   `design/_template/` from the base spec repo (never overwrite). The pack's `base-project/design/`
-   shell is copied with the rest of `base-project/`.
-6. Never overwrite harness-owned files from `base-project/` (`AGENTS.md`, starter
-   `README.md`, `docs/`, product `specs/` except the overlays above, `.agents/`, `.claude/`,
-   `.cursor/`, `scripts/check_specs.py`, `scripts/hooks/`, `scripts/tests/`,
-   `qc_test/`, `artifacts/`).
+| In the pack | In the project | Synced later |
+| --- | --- | --- |
+| `base-project/*` | repo root, empty projects only | no |
+| `ARCHITECTURE.md` | `ARCHITECTURE.md`; a repo with code gets a stub to fill in | no |
+| `contracts/*` | `specs/contracts/` | yes, except `domain-invariants.md` |
+| `scripts/*` | `scripts/` | yes |
+| `common-experience.md` | `specs/features/common-experience.md` | yes, both sides' lessons are kept |
+| `SKILL.md`, `MANIFEST.md`, `skills/*` | same path | yes |
+| `skills/<name>` listed under `outside` in `placement.json` | `.agents/skills/<name>`, where agents trigger it on their own | yes |
+
+So a project has no second copy of the pack's app, contracts, or scripts. Refer to them in pack skills by their project path (`specs/contracts/test-tiers.md`), not relative to the pack.

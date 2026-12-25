@@ -7,7 +7,7 @@ description: >
   PACK_STRUCTURE meta including stack-general common-experience.md (no product
   domain dump). Modes: /extract-tech-spec-pack <source-repo> [--pack-id <id>]
   [--out <dir>] [--template-feature <name>]. Does not plug the pack — use
-  /use-tech-spec-pack after. Explicit invocation. First-init only (README).
+  /base-spec init after. Explicit invocation. First-init only (README).
 disable-model-invocation: true
 ---
 
@@ -51,7 +51,7 @@ Schema: [../PACK_STRUCTURE.md](../PACK_STRUCTURE.md).
 5. **Base + one template feature only** — strip other product features. Template must be a
    **full** feature (include minimum hard deps + a minimal shell entry so the tree is coherent).
 6. **Portable** — no machine-local absolute paths or private repo URLs in pack files.
-7. **Stop** after writing the pack — do **not** run `/use-tech-spec-pack`.
+7. **Stop** after writing the pack — do **not** run `/base-spec init`.
 
 ## Include
 
@@ -132,7 +132,7 @@ Schema: [../PACK_STRUCTURE.md](../PACK_STRUCTURE.md).
    `design-notes.md` under the design shell; only template (+ deps) under
    features; no `/Users/...` paths; no source product SPEC trees; `common-experience.md` has
    no product-domain-only lessons; `e2e-testing` absent unless requested.
-7. **Handoff** — pack path + remind user to `/use-tech-spec-pack <pack-id>` (plugs
+7. **Handoff** — pack path + remind user to `/base-spec init <pack-id>` (plugs
    `common-experience.md` → `specs/features/common-experience.md`).
 
 Missing pieces → stub files + notes in MANIFEST. Do not invent product ACs.

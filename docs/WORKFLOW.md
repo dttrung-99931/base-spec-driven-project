@@ -1,6 +1,6 @@
 # How we develop (humans + agents)
 
-Short how-to. Agent index: [AGENTS.md](../AGENTS.md). First-init / tech packs: [README.md](../README.md).
+Short how-to. Agent index: [AGENTS.md](../AGENTS.md). Setup and sync with the base: `/base-spec`.
 
 **`docs/` vs `specs/`:** `docs/` = human background. `specs/` = harness material (contracts, feature packs, plans, fix todos). Agents follow `specs/contracts/` and [ARCHITECTURE.md](../ARCHITECTURE.md).
 
@@ -38,7 +38,7 @@ A feature pack is the folder that contains `SPEC.md`. Default is `specs/features
 
 Cross-feature follow-ups: when a feature is built before another feature it depends on (for example product detail shows a mock available quantity until inventory exists), the plan notes it in IMPLEMENTATION under **Cross-feature**, and when the queue finishes `/implement` adds an entry to `specs/features/todo-cross-feature.md` under the trigger feature. When the trigger feature is implemented and every task is closed, the agent moves its entries into each dependent plan's `todo-adjustments.md`, tells you briefly, and asks whether to adjust now. If you say no, nothing else happens; adjust later. A change plan does the same. `/spec-feature` and `/quick-fix` do not use this file.
 
-Product SPECs can be drafted before a tech pack; do not run `/implement` until a pack is plugged in (see README).
+Product SPECs can be drafted before a tech pack; do not run `/implement` until a pack is in place (`/base-spec init <pack-id>`).
 
 ## 2a. UI design (`/ui-design`, optional, first step)
 
@@ -132,4 +132,4 @@ Exact stack gates come from the plugged-in tech pack’s scripts and contracts.
 After a fix or a plan merge, keep living docs in step: a changed entry point or test path updates the feature's `IMPLEMENTATION.md`; a recurring mistake or easy-to-miss behavior goes in `experience.md` (not a copy of an AC); finished work appends `change-log.json` by intent (`feature-impl`, `update`, `bugfix`).
 
 
-See [AGENTS.md — Directory map](../AGENTS.md#directory-map) and [README.md](../README.md).
+See [AGENTS.md — Directory map](../AGENTS.md#directory-map).

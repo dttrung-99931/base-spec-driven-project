@@ -36,4 +36,4 @@ alwaysApply: true
 
 **Current truth is `specs/features/`.** `specs/plans/` says what was asked and when. Never read a finished plan, its `SPEC-DELTA`, or a `SPEC-NEXT.md` to learn what a feature does now.
 
-Living feature overview: the pack folder that contains `SPEC.md` (`specs/features/<name>/` or `specs/features/<group>/<name>/`). QC campaigns mirror the pack (`qc_test/<name>/` or `qc_test/<group>/<name>/`; see `qc_test/README.md` — load only for `/qc-test`). Ignore `specs/_old/`. Human guide: [docs/WORKFLOW.md](docs/WORKFLOW.md). Index: [AGENTS.md](AGENTS.md). First-init tech packs: [README.md](README.md).
+Living feature overview: the pack folder that contains `SPEC.md` (`specs/features/<name>/` or `specs/features/<group>/<name>/`). QC campaigns mirror the pack (`qc_test/<name>/` or `qc_test/<group>/<name>/`; see `qc_test/README.md` — load only for `/qc-test`). Ignore `specs/_old/`. Human guide: [docs/WORKFLOW.md](docs/WORKFLOW.md). Index: [AGENTS.md](AGENTS.md). Setup and sync with the base: `/base-spec`.

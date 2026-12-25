@@ -14,7 +14,7 @@ Verification and screenshot proof gate for this repo. Run after an `/implement` 
 
 ## Stack gate (before implement / verify)
 
-If [ARCHITECTURE.md](../../../ARCHITECTURE.md) (or `scripts/verify.sh` / stack contracts) still says **not configured**, **stop**. Tell the user to `/use-tech-spec-pack <pack-id>` (see [README.md](../../../README.md)). Do not invent a stack.
+If [ARCHITECTURE.md](../../../ARCHITECTURE.md) (or `scripts/verify.sh` / stack contracts) still says **not configured**, **stop**. Tell the user to `/base-spec init <pack-id>`. Do not invent a stack.
 
 ## Usage
 

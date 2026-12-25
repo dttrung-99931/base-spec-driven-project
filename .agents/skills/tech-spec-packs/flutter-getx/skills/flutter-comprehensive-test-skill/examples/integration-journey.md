@@ -1,6 +1,6 @@
 # Integration journey (feature IT shape)
 
-Portable pattern for any feature domain. Contract (this repo): [Integration journeys](../../../../specs/contracts/test-tiers.md#integration-journeys). Harness rules (binding, `pumpWidget`, device): [integration.md](integration.md).
+Portable pattern for any feature domain. Contract (this repo): [Integration journeys](../../../../../../../specs/contracts/test-tiers.md#integration-journeys). Harness rules (binding, `pumpWidget`, device): [integration.md](integration.md).
 
 Do **not** ship N thin one-action ITs as the only tier-2 coverage for a new feature screen. Prefer **one primary journey** + **side variants** that reuse helpers, plus an **intercept** assert when the flow hands off to another feature.
 
