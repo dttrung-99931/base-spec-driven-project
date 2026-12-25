@@ -81,7 +81,7 @@ Cross-cutting: `specs/features/common-experience.md`. Ignore `specs/_old/`.
 
 ## Rules
 
-Always-on: `.agents/rules/` (harness core, session load map, contract pointers).
+Always-on: `.agents/rules/` (harness core, session load map, contract pointers). If your tool did not load them already, read every file there marked `alwaysApply: true` before you start.
 
 1. **One task `in_progress` at a time** — one `tasks_tracking.json` task (or one enhance checkbox).
 2. **Human-owned** — do not edit ARCHITECTURE, contracts, or approved SPEC/IMPLEMENTATION unless instructed. A finished-plan `todo-adjustments.md` ask and a `/quick-fix` checkbox that changes product behavior count as that instruction.

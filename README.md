@@ -4,7 +4,7 @@
 
 You approve what to build. One agent builds it, test first. Another agent, which never saw the build, checks every requirement against real test runs and the running app.
 
-A spec-driven workflow for Claude Code and Cursor. It lives in your repo as plain Markdown, plus a few small Python scripts.
+A spec-driven workflow for coding agents. It lives in your repo as plain Markdown (`AGENTS.md` and `.agents/`), plus a few small Python scripts.
 
 ```mermaid
 flowchart LR
@@ -30,13 +30,15 @@ flowchart LR
 
 ## Quick start
 
-You need `git`, `python3` (3.9+), and Claude Code or Cursor.
+You need `git`, `python3` (3.9+), and a coding agent that reads `AGENTS.md` and skills. See [which agents](#which-agents).
 
 **1. Install the skill, once per machine**
 
 ```bash
-npx skills add dttrung-99931/base-spec-driven-project --skill base-spec -g -a claude-code -a cursor
+npx skills add dttrung-99931/base-spec-driven-project --skill base-spec -g
 ```
+
+It asks which agents to install for.
 
 <details>
 <summary>Without Node.js</summary>
@@ -104,6 +106,19 @@ AC-2 goes back to the builder, which writes a failing test, fixes the code, and 
 | Run a task list while you are away | `/autowork` (macOS) |
 
 The full guide is in [docs/WORKFLOW.md](docs/WORKFLOW.md).
+
+## Which agents?
+
+Everything is in `AGENTS.md` and `.agents/`, with no copy per tool. How much runs by itself depends on the agent:
+
+| | Claude Code | Cursor | Other agents |
+| --- | --- | --- | --- |
+| Skills | Yes | Yes | If it reads `.agents/skills/`; otherwise ask it to follow the `SKILL.md` |
+| Always-on rules | Yes | Yes | Through `AGENTS.md`, which tells the agent to read them |
+| Independent check | Yes | If it can start sub-agents | Same; otherwise run `/verify-implementation` in a new chat |
+| Reminder to run `verify.sh` | Yes | No | No |
+
+The checks in `scripts/` work with any agent. Some agents call a skill in another way than `/name`.
 
 ## Tech packs
 
