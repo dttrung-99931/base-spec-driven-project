@@ -63,7 +63,7 @@ For each task: do it following the repo's normal rules (`AGENTS.md`, `harness-co
 
 **Mobile layout backup (no emulator online).** An emulator or device is always preferred. When none is online and the task only needs the mobile layout checked (overflow, responsive branch, a flow at phone width, a mobile screenshot), use the tech pack's no-device layout backup if it has one (`flutter-getx`: `flutter-mobile-test-on-macos`). Label the proof "mobile layout on macOS (backup, no emulator)". A task that depends on touch gestures, safe areas, keyboard insets or Android behavior stays `blocked: no device`.
 
-A plan task also needs `/verify-spec`, which the driver runs when its queue is built. For ad-hoc tasks, spawn one fresh sub-agent at the end with the task list and the diff, and have it try to disprove each "done"; list its findings in the report.
+A plan task also needs `/verify-implementation` (unless the plan has `verify_implementation: false`), which the driver runs when its queue is built. For ad-hoc tasks, spawn one fresh sub-agent at the end with the task list and the diff, and have it try to disprove each "done"; list its findings in the report.
 
 A task is done only with proof on disk. Record proof paths where the driver skill says (`tasks_tracking.json`, `change-log.json`), or in the final report for ad-hoc tasks. Never mark something done to keep moving.
 
@@ -113,7 +113,7 @@ Do not end your turn while a runnable task remains. A text-only message ends the
    - blocked tasks, each with the reason, the number of attempts, and what is needed
    - tasks not started, with the stop condition that ended the run
    - the branch, the starting commit, and the commit per task (or why there are no checkpoints)
-   - `/verify-spec` verdicts per AC, and the AC delta if any AC changed
+   - `/verify-implementation` verdicts per AC, and the AC delta if any AC changed
    - decisions you made for the user (minor ambiguities), and the baseline `verify.sh` result
 4. Last action: `pmset sleepnow`.
 

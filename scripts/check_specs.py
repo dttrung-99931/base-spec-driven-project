@@ -109,12 +109,18 @@ class Plan:
         self.tasks = self.data.get("tasks") or []
         # Plans written before schema 2 only get the original checks.
         self.modern = int(self.data.get("schema_version") or 1) >= 2
-        self.finished = bool(self.tasks) and all(t.get("status") == "verified" for t in self.tasks)
+        doc = root / (self.data.get("implementation_path") or "")
+        self.verify_flag = frontmatter(doc).get("verify_implementation", "true") if doc.is_file() else "true"
+        self.verify = self.verify_flag.lower() != "false"  # missing or odd values keep the check on
+        closed = {"verified"} if self.verify else BUILT
+        self.finished = bool(self.tasks) and all(t.get("status") in closed for t in self.tasks)
         rel = self.data.get("spec_path")
         self.spec = root / rel if rel else folder / "SPEC.md"
         self.acs, self.duplicates = parse_acs(self.spec) if self.spec.is_file() else ({}, [])
         lock_file = folder / "spec-lock.json"
-        self.locked = load_json(lock_file)["acs"] if lock_file.is_file() else None
+        snapshot = load_json(lock_file) if lock_file.is_file() else {}
+        self.locked = snapshot.get("acs")
+        self.turned_off = snapshot.get("verify_implementation") is True and not self.verify
 
     def cited(self, statuses=None):
         return {ref for t in self.tasks if statuses is None or t.get("status") in statuses
@@ -156,6 +162,11 @@ def check_plan(plan, strict=False):
         check_approval(plan, drift)
         if plan.data.get("ac_scope") not in ("all", "listed"):
             errors.append('ac_scope must be "all" or "listed"')
+        if plan.verify_flag.lower() not in ("true", "false"):
+            errors.append("verify_implementation must be true or false, not %r" % plan.verify_flag)
+        if plan.turned_off:
+            warnings.append("verify_implementation was turned off after `do` started; "
+                            "only the user may do that")
         for ac in sorted(plan.scope() - plan.cited()):
             coverage.append("%s is in the SPEC but no task cites it" % ac)
 
@@ -170,13 +181,15 @@ def check_plan(plan, strict=False):
                 errors.append("verification %s: invalid verdict %r" % (ac, result.get("verdict")))
             if ac in plan.acs and result.get("hash") != ac_hash(plan.acs[ac]):
                 (errors if strict else warnings).append(
-                    "%s changed after it was graded; run /verify-spec again" % ac)
-    if strict and plan.modern:
+                    "%s changed after it was graded; run /verify-implementation again" % ac)
+    if strict and plan.modern and not plan.verify:
+        warnings.append("not independently verified (verify_implementation: false)")
+    elif strict and plan.modern:
         if verification is None:
             if plan.cited():
-                errors.append("no verification.json; run /verify-spec")
+                errors.append("no verification.json; run /verify-implementation")
         elif verification.get("app_fingerprint") != app_fingerprint(plan.root):
-            errors.append("app source changed after grading started; run /verify-spec again")
+            errors.append("app source changed after grading started; run /verify-implementation again")
     return errors, warnings
 
 
@@ -255,7 +268,7 @@ def check_task(plan, task, by_id, results, errors, drift, coverage, warnings, st
 def verdict_problem(plan, ac, result):
     """Why this AC does not count as passed, or None."""
     if not result:
-        return "was never graded by /verify-spec"
+        return "was never graded by /verify-implementation"
     if result.get("verdict") != "pass":
         return "was graded %r" % result.get("verdict")
     if not str(result.get("observed") or "").strip():
@@ -276,7 +289,8 @@ def lock(plan):
         print("spec-lock: already there, kept (%s)" % path.relative_to(plan.root))
         return
     write_json(path, {"spec_path": str(plan.spec.relative_to(plan.root)),
-                      "spec_version": frontmatter(plan.spec).get("version", ""), "acs": plan.acs})
+                      "spec_version": frontmatter(plan.spec).get("version", ""),
+                      "verify_implementation": plan.verify, "acs": plan.acs})
     print("spec-lock: %d ACs saved" % len(plan.acs))
 
 
@@ -300,6 +314,9 @@ def delta(plan):
 
 
 def start_verification(plan, only, new_cycle):
+    if not plan.verify:
+        sys.exit("verify_implementation is false in %s: skip this step. The user can set it to true "
+                 "and ask again." % plan.data.get("implementation_path"))
     previous = plan.verification() or {}
     before = {r["ac"]: r for r in previous.get("results", [])}
     passed_all = bool(before) and all(r.get("verdict") == "pass" for r in before.values())

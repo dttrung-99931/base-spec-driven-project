@@ -1,6 +1,7 @@
 ---
 feature_id: NNN-slug
 status: draft
+verify_implementation: true   # the user may set false to skip the independent check
 spec: specs/plans/NNN-slug/SPEC.md
 ---
 
@@ -161,4 +162,4 @@ Paste QC output here. Prefer **one** (or few) primary journey task(s) with multi
 
 ## 9. Exit criteria
 
-Done when: {one line — Test plan buckets green; reference match walked; proofs when marked; §7 regression suites pass; `/verify-spec` passes every AC}.
+Done when: {one line — Test plan buckets green; reference match walked; proofs when marked; §7 regression suites pass; `/verify-implementation` passes every AC, unless turned off}.

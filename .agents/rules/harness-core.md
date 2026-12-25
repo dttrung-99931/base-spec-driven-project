@@ -8,7 +8,7 @@ alwaysApply: true
 1. **One task `in_progress` at a time:** One task from an active `tasks_tracking.json` (or one enhance checkbox). Finish, verify, record proof before the next. `/spec-implementer do` and `/implementer do` run all tasks one after another and report once at the end. `do-one` runs a single task and reports.
 2. **Human-owned:** Do not edit `ARCHITECTURE.md`, `specs/contracts/*`, or an **approved** living/plan `SPEC.md` / `IMPLEMENTATION.md` unless the user explicitly instructs. A finished-plan `todo-adjustments.md` ask (adjust prompt) and an `/enhance-and-fixbug` checkbox that changes product behavior count as that instruction: update those docs, show the delta, then implement. Draft SPEC may be rewritten via `/create-spec draft|respec`. Draft IMPLEMENTATION via `/spec-implementer` or `/implementer` path|respec. During `do`, the only AC changes allowed without asking are the ones in the approved plan's **Spec delta**; any other AC change is a proposed delta and a `blocked` task. QC fail-fix does not rewrite an approved SPEC. Never change an AC to match the code.
 3. **Minimal diff:** Only files required for the active task. No drive-by refactors or new packages without asking.
-4. **No unverified claims:** The agent that builds a plan task may mark it at most `"implemented"`, when `scripts/verify.sh` is green and required proofs are Read (`/test-proof`). `"verified"` needs a `/verify-spec` pass from a separate evaluator for every AC the task cites. See [definition-of-done.md](specs/contracts/definition-of-done.md). `scripts/check_specs.py` enforces both.
+4. **No unverified claims:** The agent that builds a plan task may mark it at most `"implemented"`, when `scripts/verify.sh` is green and required proofs are Read (`/test-proof`). `"verified"` needs a `/verify-implementation` pass from a separate evaluator for every AC the task cites. When the user set `verify_implementation: false` in the plan's IMPLEMENTATION, that check is skipped, tasks end at `implemented`, and the report says **not independently verified**. Only the user changes that field. See [definition-of-done.md](specs/contracts/definition-of-done.md). `scripts/check_specs.py` enforces both.
 5. **Change log:** After a finished unit of work that affects a feature, append to that feature pack’s `change-log.json` (beside its `SPEC.md`; flat `specs/features/<feature>/` or grouped `specs/features/<group>/<feature>/`). Choose `type` by **intent**, not only by skill:
    - `feature-impl` — `/spec-implementer` shipping from a feature plan
    - `update` — `/implementer`, **or** an enhance / desired-new-behavior item from `/enhance-and-fixbug` (or a direct prompt enhance)
@@ -28,7 +28,7 @@ alwaysApply: true
 | QC IT flows from SPEC only | `/qc-gen-full-test-flows` (also called by `/spec-implementer`) |
 | Bug / enhance checkbox list | `/enhance-and-fixbug` |
 | Verify + screenshot proof | `/test-proof` |
-| Independent grading of every AC in a built plan | `/verify-spec` (called by `do` and by an adjustment) |
+| Independent grading of every AC in a built plan | `/verify-implementation` (called by `do` and by an adjustment; off when `verify_implementation: false`) |
 | UI design + feature design notes (first step, standalone) | `/ui-design` → human approves the design → `/ui-design update-prd` → SPEC later |
 | Test the user's manual / IDE edits (uncommitted) | `/test-manual-changes` |
 | Unattended run: do the task list alone with proofs, keep Mac awake, sleep Mac when finished | `/autowork [tasks \| @file \| /skill args]` |

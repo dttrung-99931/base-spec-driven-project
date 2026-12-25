@@ -47,7 +47,7 @@ Done criteria: [specs/contracts/definition-of-done.md](../../../specs/contracts/
    - **Read** each PNG; fix code and re-capture if visuals fail.
    - **Cleanup:** when the task finishes (or proof is done), stop any servers/terminals **you** started. Do not leave agent-owned servers running.
 5. Record proof paths in `tasks_tracking.json` `proof` (plan tasks) or show them before removing an enhance todo with `p`. Also copy proof paths onto the feature `change-log.json` entry when appending/updating that task’s log.
-6. This gate lets a plan task become `implemented`. `verified` comes from [`/verify-spec`](../verify-spec/SKILL.md).
+6. This gate lets a plan task become `implemented`. `verified` comes from [`/verify-implementation`](../verify-implementation/SKILL.md).
 7. Never claim verified/done while verify fails or unread/failed proofs remain.
 
 ## Paths

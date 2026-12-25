@@ -185,6 +185,41 @@ class CheckSpecs(unittest.TestCase):
         self.set_task(status="todo", acceptance_ref=["AC-1", "AC-2", "AC-3"])
         self.assertEqual(self.run_cli()[0], 0)
 
+    def set_flag(self, value):
+        self.write("specs/features/f/IMPLEMENTATION.md",
+                   "---\nstatus: approved\nverify_implementation: %s   # note\n---\n" % value)
+
+    def test_flag_off_closes_at_implemented(self):
+        self.set_flag("false")
+        code, out = self.run_cli("--plan", "001-f")
+        self.assertEqual(code, 0, out)
+        self.assertIn("not independently verified", out)
+        self.assert_fails("verify_implementation is false", "--start-verification", "001-f")
+        (self.root / "test/a_test.txt").unlink()  # finished plan: history only warns
+        self.assertEqual(self.run_cli()[0], 0)
+
+    def test_flag_off_does_not_allow_ungraded_verified(self):
+        self.set_flag("false")
+        self.set_task(status="verified")
+        self.assert_fails("AC-1 was never graded")
+
+    def test_flag_can_be_turned_on_later(self):
+        self.set_flag("false")
+        self.run_cli("--lock", "001-f")
+        self.set_flag("true")
+        self.assert_fails("no verification.json", "--plan", "001-f")
+        self.grade()
+        self.set_task(status="verified")
+        self.assertEqual(self.run_cli("--plan", "001-f")[0], 0)
+
+    def test_flag_must_be_boolean_and_turning_it_off_is_reported(self):
+        self.set_flag("no")
+        self.assert_fails("must be true or false")
+        self.set_flag("true")
+        self.run_cli("--lock", "001-f")
+        self.set_flag("false")
+        self.assertIn("turned off after `do` started", self.run_cli()[1])
+
     def test_round_limit_and_new_cycle(self):
         for expected in (1, 2, 3):
             self.assertEqual(self.grade("fail")["round"], expected)

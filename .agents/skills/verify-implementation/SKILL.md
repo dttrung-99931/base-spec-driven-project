@@ -1,22 +1,34 @@
 ---
-name: verify-spec
+name: verify-implementation
 description: >
-  Independent acceptance check of a built plan. A fresh sub-agent that did not
-  write the code grades every AC against the running app and real test runs,
-  and records verdicts in verification.json. Only these verdicts turn a task
+  Independent acceptance check of a built plan: does the code do what SPEC.md
+  says? It grades the code, not the IMPLEMENTATION.md document. A fresh
+  sub-agent that did not write the code grades every AC against the running app
+  and real test runs, and records verdicts in verification.json. Skipped when
+  the plan sets verify_implementation: false. Only these verdicts turn a task
   from implemented to verified. Called by /spec-implementer and /implementer
   when the queue is built and after an adjustment; may be invoked standalone
   with a plan slug.
 ---
 
-# Verify spec
+# Verify implementation
 
 The agent that wrote the code is a poor judge of it. This skill hands the judgment to an evaluator that has never seen the build conversation.
 
 ```
-/verify-spec NNN-slug                     # grade every AC of the plan
-/verify-spec NNN-slug --only AC-2,AC-5    # after an adjustment: grade these, carry the other unchanged passes
+/verify-implementation NNN-slug                     # grade every AC of the plan
+/verify-implementation NNN-slug --only AC-2,AC-5    # after an adjustment: grade these, carry the other unchanged passes
 ```
+
+## Turning it off
+
+`verify_implementation` in the frontmatter of the plan's IMPLEMENTATION.md (the file at `implementation_path`) decides whether this skill runs. Default `true`; a missing field counts as `true`.
+
+- Only the user sets it to `false`. The agent always writes `true` when it creates the file. It may suggest turning it off, for a small change or a prototype, but never changes the value.
+- When it is `false`, tasks end at `implemented` and never become `verified`. The plan still counts as finished, and the report must say **not independently verified**. Test-first, `scripts/verify.sh`, and required screenshots still apply.
+- To check the plan later, the user sets it to `true` and runs `/verify-implementation NNN-slug`. Nothing is rebuilt first.
+
+Skip this skill also when no task of the plan cites an AC: there is nothing to grade.
 
 ## Roles
 
@@ -25,7 +37,7 @@ The agent that wrote the code is a poor judge of it. This skill hands the judgme
 | Main agent | Starts the round, spawns the evaluator, fixes code, sets task status | Write or edit a verdict |
 | Evaluator (sub-agent) | Runs tests and the app, fills `verification.json` | Edit app source, tests, SPEC, or tasks |
 
-If this environment has no sub-agent tool, stop, leave the tasks `implemented`, and ask the user to run `/verify-spec NNN-slug` in a new chat. Do not grade your own work in the same chat.
+If this environment has no sub-agent tool, stop, leave the tasks `implemented`, and ask the user to run `/verify-implementation NNN-slug` in a new chat. Do not grade your own work in the same chat.
 
 ## Steps
 
@@ -63,15 +75,20 @@ For every result whose verdict is "pending":
 2. Find the test that covers it. Read its assertions. A test that asserts nothing, asserts a
    mock, or would still pass with the behavior removed does not count.
 3. Run the test yourself. Record the exact command and exit code in "tests".
+   Do not open the app source yet: judge what the software does before you see how.
 4. Exercise the behavior beyond the test: at least one input or state the test does not use
    (empty, long text, repeated action, reload, wrong order). For UI, run the app the way the
    tech pack says, capture a screenshot under artifacts/proofs/<feature_id>/verify/, and look
    at it. If the app cannot run here, say so in "observed".
-5. Set the verdict:
+5. Now you may read the app source, for three purposes only: to check that the test reaches
+   the real code and does not mock away the behavior; to find a suspicious branch, which you
+   then try in the running app; and to locate the cause of a failure.
+6. Set the verdict from what you ran and observed. "The code looks right" is never evidence
+   for a pass.
    - "pass": the test is real and green, and what you observed matches the AC in full.
    - "fail": any part of the AC is missing, wrong, or covered by no real test.
    - "unverifiable": you could not run what is needed. Say what is missing.
-6. Fill "observed" with what you saw, not what the code intends. For a non-pass, fill
+7. Fill "observed" with what you saw, not what the code intends. For a non-pass, fill
    "finding" with steps to reproduce, expected, and actual.
 
 If you find a defect, record it as a fail. Do not talk yourself into accepting it as minor.

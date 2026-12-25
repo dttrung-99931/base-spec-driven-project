@@ -18,4 +18,4 @@ Until these pass, the task stays `in_progress` or returns to `todo` / `blocked`.
 
 ## From `implemented` to `verified`
 
-The agent that built the task never sets `"verified"` on its own judgment. `/verify-spec` has a separate evaluator grade every AC; the task becomes `verified` only when each AC it cites has a `pass`. `scripts/check_specs.py` enforces this. A task with no `acceptance_ref` becomes `verified` on the build gate alone.
+The agent that built the task never sets `"verified"` on its own judgment. `/verify-implementation` has a separate evaluator grade every AC; the task becomes `verified` only when each AC it cites has a `pass`. `scripts/check_specs.py` enforces this. A task with no `acceptance_ref` becomes `verified` on the build gate alone. In a plan with `verify_implementation: false` (set by the user only), tasks stay `implemented` and the report says **not independently verified**.
