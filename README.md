@@ -1,88 +1,143 @@
 # Base spec
 
-**Spec-driven workflow for humans and agents**, copied into each project and kept in sync with it:
+**Coding agents that can't mark their own homework.**
 
-- **Agentic workflow** — `/spec-feature` · `/mirror-feature` · `/plan-feature` · `/plan-change` · `/implement` · `/verify-implementation` · `/qc-test` · `/quick-fix` · …
-- **Framework-agnostic** — plug in a [tech spec pack](.agents/skills/tech-spec-packs/README.md) (`flutter-getx`, `microservice-nest-react-monorepo`, …)
+You approve what to build. One agent builds it, test first. Another agent, which never saw the build, checks every requirement against real test runs and the running app.
 
+A spec-driven workflow for Claude Code and Cursor. It lives in your repo as plain Markdown, plus a few small Python scripts.
+
+```mermaid
+flowchart LR
+  A["/spec-feature<br/>what to build"] --> B{{You approve}}
+  B --> C["/plan-feature<br/>how to build it"]
+  C --> D{{You approve}}
+  D --> E["/implement<br/>test first, then code"]
+  E --> F["/verify-implementation<br/>a fresh agent grades it"]
+  F -- "fail, up to 3 rounds" --> E
+  F -- pass --> G["Verified"]
 ```
-ARCHITECTURE.md     stack / layers (stub until /base-spec init)
-AGENTS.md           day-to-day agent index
-README.md           setup + packs (this file stays in the base)
-docs/WORKFLOW.md    human + agent development loop
-specs/
-  todo-plan.md      intent inbox
-  plans/            plan queues (tasks_tracking.json, progress.md)
-  features/         living SPEC + IMPLEMENTATION + change-log.json
-  contracts/        DoD / tiers / UI / layers (pack overlays on use)
-  fixes-and-enhancements/
-scripts/            init + verify (stubs until /base-spec init), check_specs.py (needs python3)
-qc_test/            QC campaign history
-artifacts/proofs/
-skills/base-spec/   the /base-spec skill (init, status, pull, push); installed on your machine
-.agents/skills/     workflow skills + tech-spec-packs/
-.agents/rules/      always-on rules as .md (.claude/rules symlinks here; .cursor/rules holds .mdc symlinks to each file)
-```
+
+`/verify-implementation` runs by itself at the end of `/implement`. You type three commands and approve twice.
+
+## Why use it
+
+- **The builder can't approve its own work.** It can only say `implemented`. A separate agent runs the tests, tries the app with inputs the tests don't use, and grades each acceptance criterion (AC). Only that makes a task `verified`.
+- **Test flows come from the spec, not the code.** A QC agent designs the integration flows from the SPEC alone. It never sees the implementation, so it tests what you asked for, not what was built.
+- **Every feature keeps its own memory.** `SPEC.md` says what it does, `IMPLEMENTATION.md` says how it is built, and `experience.md` holds the lessons learned. A new chat starts informed instead of rediscovering the code.
+- **You review only what changes.** To change a feature, you read a short `SPEC-DELTA.md`: which ACs are added, modified, or removed. It merges into the SPEC only when the work is done.
+- **Rules are checked, not just written down.** A script rejects a task marked verified without a passing grade, an AC that no task covers, and a change to any AC that your approved delta doesn't list.
+- **Improvements travel.** Tune the workflow in one project, `push` it to the base, and `pull` it into the others. Local edits are merged, not overwritten.
 
 ## Quick start
 
-### 1. Install `/base-spec` (once per machine)
+You need `git`, `python3` (3.9+), and Claude Code or Cursor.
 
-```
+**1. Install the skill, once per machine**
+
+```bash
 npx skills add dttrung-99931/base-spec-driven-project --skill base-spec -g -a claude-code -a cursor
 ```
 
-Without Node.js:
+<details>
+<summary>Without Node.js</summary>
 
-```
+```bash
 git clone https://github.com/dttrung-99931/base-spec-driven-project ~/.base-spec
 ~/.base-spec/install.sh
 ```
 
-Needs `git` and `python3` (3.9+).
+</details>
 
-### 2. Add it to a project (once per project)
-
-In the project folder, new or existing:
+**2. Add it to a project.** Open your agent in the project folder:
 
 ```
 /base-spec init flutter-getx
 ```
 
-An empty folder also gets the pack's starter app. A repo with code keeps its code, and nothing is overwritten. The project holds its own copy of the workflow, so teammates need no install. No pack for your stack: run `init` without one, or build one first in this repo with `/extract-tech-spec-pack /path/to/app --pack-id <pack-id>`.
+An empty folder also gets a starter app. A repo with code keeps its code; no file is overwritten. Teammates who clone the project need no install.
 
-A **tech spec pack** (`.agents/skills/tech-spec-packs/<pack-id>/`) holds a starter app, architecture, contracts, `verify.sh`, and stack skills. A project gets only the pack it uses: contracts land in `specs/contracts/`, scripts in `scripts/`, and the skills stay under the pack path.
+**3. Build something.** Write what you want in `specs/todo-plan.md`, then:
 
-### 3. Keep in sync
+```
+/spec-feature draft
+/plan-feature specs/features/<name>/SPEC.md
+/implement
+```
+
+After each of the first two, read the document and set `status: approved` in it.
+
+## What it looks like
+
+Say you want to filter orders by date. `/plan-change` writes the delta for you to approve:
+
+```markdown
+## ADDED
+* **AC-7 (Filter by date):**
+  **Given** orders on several days, **When** I pick a date range,
+  **Then** only orders in that range are listed.
+
+## MODIFIED
+* **AC-2 (Empty list):**
+  **Given** no matching orders, **When** I open the list,
+  **Then** I see "No orders in this range".
+  > Before: "No orders yet".
+```
+
+`/implement` builds it. Then the evaluator might report:
+
+| AC | Verdict | What it saw |
+| --- | --- | --- |
+| AC-7 | pass | 1–5 Dec lists 3 orders. Start after end shows an error. |
+| AC-2 | **fail** | A range with no orders shows a blank screen. |
+
+AC-2 goes back to the builder, which writes a failing test, fixes the code, and is graded again. When everything passes, the delta becomes part of the feature's SPEC.
+
+## Which command?
+
+| You want to | Use |
+| --- | --- |
+| Build a new feature | `/spec-feature` → `/plan-feature` → `/implement` |
+| Change a feature, or do repo work such as an app icon | `/plan-change` → `/implement` |
+| Fix a bug or make a small tweak | `/quick-fix` |
+| Document a feature that has no spec | `/mirror-feature`; add `with-tests` to plan tests that lock today's behavior |
+| Test a feature or flow in depth | `/qc-test` |
+| Run a task list while you are away | `/autowork` (macOS) |
+
+The full guide is in [docs/WORKFLOW.md](docs/WORKFLOW.md).
+
+## Tech packs
+
+The workflow fits any stack. A **tech pack** adds what is specific to one: architecture, definition of done, test commands, agent skills, and a starter app.
+
+| Pack | Stack |
+| --- | --- |
+| `flutter-getx` | Flutter, GetX, hive_ce, shadcn_ui |
+| `microservice-nest-react-monorepo` | NestJS microservices, React, Vite, Turborepo |
+
+For another stack, run `/base-spec init` without a pack and fill in `ARCHITECTURE.md`, `specs/contracts/`, and `scripts/verify.sh`. Or build a pack from an app you already have, inside this repo: `/extract-tech-spec-pack /path/to/app --pack-id <name>`. See [pack structure](.agents/skills/tech-spec-packs/PACK_STRUCTURE.md).
+
+## Keep projects in sync
 
 ```
 /base-spec status   # what differs
-/base-spec pull     # get the newest base, merged with your local edits, on a new branch
-/base-spec push     # send a workflow improvement from the project to a branch of the base
+/base-spec pull     # base → project, merged on a new branch
+/base-spec push     # project → a branch of the base
 ```
 
-A project that was cloned from this repo before `/base-spec` existed: run `/base-spec pull` in it. It finds the version the project started from.
+Already cloned this repo the old way? Run `/base-spec pull` in that project. It finds the version you started from, and leaves your specs and plans as they are.
 
-### 4. Choose the path
+## Know the limits
 
-Write intent in `specs/todo-plan.md`.
+- **The check costs tokens and time.** For a small change or a prototype, turn it off in the plan: `verify_implementation: false`.
+- **It is only as good as your ACs.** A vague criterion gets a vague check.
+- **It checks behavior,** not code quality, architecture, or security, unless an AC covers them.
+- **Your review still matters.** The two approvals are where you catch the wrong feature.
 
-- **New feature** — `/spec-feature` then `/plan-feature`. Two reviews: approve `specs/features/<feature>/SPEC.md`, then its `IMPLEMENTATION.md`. Then `/implement`, which ends with an independent `/verify-implementation` check of every AC. Product SPECs can be drafted before a pack; do not run `/implement` until a tech spec pack is plugged in.
-- **Existing behavior** — `/mirror-feature`. Writes SPEC, then IMPLEMENTATION, for a feature that is already built. Same two reviews, then done. Add `with-tests` to plan tests that lock today's behavior.
-- **Change** — `/plan-change`. One review of `SPEC-DELTA.md` and `IMPLEMENTATION.md` in `specs/plans/NNN-slug/`, then `/implement`. The delta merges into the feature SPEC when the work is done. Use this for a complex change to an existing feature, and for repo work that is not a feature (app icon, enable a platform). No new feature folder unless that work changes a feature.
-- **Quick checkbox fix** — `/quick-fix`.
+## Contributing
 
-Verify / init: [docs/WORKFLOW.md](docs/WORKFLOW.md).
+Workflow skills are in `.agents/skills/`, always-on rules in `.agents/rules/`, and the sync skill in `skills/base-spec/`. [AGENTS.md](AGENTS.md) has the full directory map. After you change a script:
 
-## Available Tech Spec Packs
-
-| Pack | Notes |
-| --- | --- |
-| `flutter-getx` | Flutter + GetX; see pack `MANIFEST.md` / `base-project/` |
-| `microservice-nest-react-monorepo` | NestJS microservices + React (Vite, Turborepo monorepo); see pack `MANIFEST.md` / `base-project/` |
-| _(more)_ | Extract or hand-author per schema below |
-
-- Schema: [.agents/skills/tech-spec-packs/PACK_STRUCTURE.md](.agents/skills/tech-spec-packs/PACK_STRUCTURE.md)
-- Pack index: [.agents/skills/tech-spec-packs/README.md](.agents/skills/tech-spec-packs/README.md)
-- New pack from an app: `/extract-tech-spec-pack` (run it in this repo)
-- Tests for the sync script: `python3 -m unittest discover -s skills/base-spec/tests`
+```bash
+python3 -m unittest discover -s scripts/tests
+python3 -m unittest discover -s skills/base-spec/tests
+```
