@@ -5,6 +5,7 @@
   base_spec.py status                         what differs from the base
   base_spec.py pull [--from SHA [--pack P]]   merge the newest base into the project, on a new branch
   base_spec.py push --message M FILE...       commit project files to a new branch of the base clone
+  base_spec.py publish BRANCH [--fork OWNER]  push that branch to GitHub, or to your fork of the base
   base_spec.py skill NAME (--pack [--outside] | --core | --local)
                                               say where a new project skill belongs
   base_spec.py keep FILE...                   mark local differences as wanted, so status stays quiet
@@ -718,10 +719,40 @@ def push(project, args):
         return 0
     print("committed to branch %s in %s\n%s" % (branch, base.home, stat))
     if args.publish:
-        git("push", "-q", "-u", "origin", branch, cwd=base.home)
-        print("pushed to %s" % base.url)
-    else:
-        print("Not on the remote yet. Publish with: git -C %s push -u origin %s" % (base.home, branch))
+        return send(base, branch, args.fork)
+    print("Not on the remote yet. Publish with: publish %s (add --fork OWNER without write access)" % branch)
+    return 0
+
+
+def publish(project, args):
+    config = project.need_config()
+    base = Base(config["base"], config["branch"])
+    if not base.resolve("refs/heads/" + args.name):
+        die("no branch %s in %s" % (args.name, base.home))
+    return send(base, args.name, args.fork)
+
+
+def send(base, branch, fork):
+    """Push a branch to the base, or to the user's fork. A fork is remembered as remote `fork`."""
+    known = text(git("remote", "get-url", "fork", cwd=base.home, check=False))
+    if fork:
+        url = fork
+        if re.fullmatch(r"[A-Za-z0-9-]+", fork):  # a GitHub user name
+            url = "https://github.com/%s/%s" % (fork, normal_url(base.url).rsplit("/", 1)[-1])
+        git("remote", *(("set-url",) if known else ("add",)), "fork", url, cwd=base.home)
+        known = url
+    remote, url = ("fork", known) if known else ("origin", base.url)
+    run = git("push", "-q", "-u", remote, branch, cwd=base.home, check=False)
+    if run.returncode:
+        hint = "Check that the fork exists." if known else \
+            "Without write access to the base, fork it on GitHub, then run: publish %s --fork YOUR-NAME" % branch
+        die("could not push to %s:\n%s\nThe branch is safe in %s. %s"
+            % (url, run.stderr.decode("utf-8", "replace").strip(), base.home, hint))
+    print("pushed %s to %s" % (branch, url))
+    home = normal_url(base.url)
+    if home.startswith("https://github.com/"):
+        head = "%s:%s" % (normal_url(url).split("/")[3], branch) if known else branch
+        print("open a pull request: %s/compare/%s...%s?expand=1" % (home, base.branch, head))
     return 0
 
 
@@ -752,6 +783,10 @@ def main(argv=None):
     sub.add_argument("--message", required=True)
     sub.add_argument("--content", metavar="DIR", help="take files from DIR/<project path> when they exist there")
     sub.add_argument("--publish", action="store_true", help="also push the branch to the remote")
+    sub.add_argument("--fork", metavar="OWNER", help="with --publish: your GitHub name, or the URL of your fork")
+    sub = commands.add_parser("publish")
+    sub.add_argument("name", metavar="BRANCH")
+    sub.add_argument("--fork", metavar="OWNER", help="your GitHub name, or the URL of your fork")
     sub = commands.add_parser("skill")
     sub.add_argument("name")
     where = sub.add_mutually_exclusive_group(required=True)

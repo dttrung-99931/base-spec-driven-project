@@ -70,7 +70,9 @@ Only improvements that help other projects go to the base.
 4. A file that mixes general and project-only changes: write the general version to `.base-spec/ready/<same path>` and pass `--content .base-spec/ready`. The project file stays as it is.
 5. **Check for leaks before you send:** customer or product names, internal URLs, credentials, private business rules. The base may be public. Leave them out, and tell the user what you left out.
 6. Run `base_spec.py push --message "<what and why>" FILE...`. It commits to a new branch in the base clone. Show the user the diff stat.
-7. The branch is only on this machine. Ask before publishing it: `git -C ~/.base-spec push -u origin <branch>`, and a pull request if they want one. Never push to the base's main branch.
+7. The branch is only on this machine. Ask before publishing it, then run `base_spec.py publish <branch>`.
+   - **The user cannot write to the base** (most contributors): ask for their GitHub name, make sure they have a fork (`gh repo fork <base> --clone=false`, or the Fork button), and add `--fork <name>`. The fork is remembered.
+   - It prints a link that opens the pull request. Offer to open it, or to create it with `gh pr create` after they agree. Never push to the base's main branch.
 
 ## New skills
 
