@@ -8,10 +8,10 @@ Short how-to. Agent index: [AGENTS.md](../AGENTS.md). Setup and sync with the ba
 
 | Artifact | Owner | Agents may |
 | --- | --- | --- |
-| `specs/todo-plan.md` | Human | Read; clear after successful `/spec-feature draft` or `/plan-change` |
+| `specs/todo-plan.md` | Human | Read; clear after successful `/spec-feature` or `/plan-change` |
 | `specs/todo-concerns.md` | Human | Read; add concerns noticed while working. Move an item to `fixes-and-enhancements/` or a plan adjustment when it is ready; do not implement from it directly |
 | `specs/plans/NNN-slug/todo-adjustments.md` | Human writes asks | Create the note when the queue finishes; clear it back to the note after a successful adjust |
-| Living `specs/features/<name>/SPEC.md` while `draft` | Agent drafts, human reviews | Rewrite via `/spec-feature draft\|respec` |
+| Living `specs/features/<name>/SPEC.md` while `draft` | Agent drafts, human reviews | Rewrite via `/spec-feature` (or `respec`) |
 | Living SPEC when `approved` | Human | Edit when explicitly instructed, including a finished-plan adjust or a `/quick-fix` checkbox that changes product behavior. A plan changes it only through `--merge`, when finished |
 | Living `IMPLEMENTATION.md` while `draft` | Agent drafts, human reviews | Rewrite via `/plan-feature` (or `respec`) |
 | Living IMPLEMENTATION when `approved` | Human | Update from the code when a plan is finished. Mid-flight: propose a delta in `progress.md` |
@@ -30,7 +30,7 @@ A feature pack is the folder that contains `SPEC.md`. Default is `specs/features
 ## 2. New feature
 
 1. Write intent in `specs/todo-plan.md`.
-2. `/spec-feature draft` → review the pack `SPEC.md` (`specs/features/<name>/`, or `specs/features/<group>/<name>/` when the inbox names a group) → set `status: approved`.
+2. `/spec-feature` (or `/spec-feature @docs/PRD/<feature>.md`, which leaves the PRD as it is) → review the pack `SPEC.md` (`specs/features/<name>/`, or `specs/features/<group>/<name>/` when the inbox names a group) → set `status: approved`.
 3. `/plan-feature specs/features/<name>/SPEC.md` → review living IMPLEMENTATION, including **Guidance skills** → set `status: approved`.
 4. `/implement` runs all tasks one after another and reports once at the end (`/implement one` runs a single task and reports). Each task is test-first and ends as `implemented`. Then `/verify-implementation` has a fresh sub-agent, which has not seen the build, grade every AC against real test runs and the running app. Failures go back for a fix, up to 3 rounds; passes become `verified`. Your report lists the verdict per AC. To skip this check for a small change or a prototype, set `verify_implementation: false` in the IMPLEMENTATION frontmatter when you approve it (default `true`). Each built task appends `change-log.json` (`type: feature-impl`). When every task is closed, copy `.agents/skill-templates/feature-<leaf>/SKILL.md` to `.agents/skills/feature-<leaf>/SKILL.md` (`<leaf>` is the folder that contains `SPEC.md`) and point it at that pack. Leave an existing skill in place. Skip the copy if the queue stopped on `blocked`.
 5. Mid-flight changes: the agent proposes a delta in `progress.md` and blocks the task. You edit the document (SPEC for a new feature, `SPEC-DELTA.md` for a change), or have it redone with `/spec-feature respec` and/or `/plan-feature respec`.

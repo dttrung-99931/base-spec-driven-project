@@ -36,7 +36,7 @@ Humans + agents develop in this loop (detail: [docs/WORKFLOW.md](docs/WORKFLOW.m
 
 0. **UI design (optional, first step)** — `/ui-design` designs screens and keeps the design notes (intent, behavior, changes). Standalone: no other skill reads it. After the design is approved, `/ui-design update-prd` updates the PRD feature doc.
 1. **Intent** — write `specs/todo-plan.md`
-2. **Product SPEC** — `/spec-feature draft` writes `specs/features/<name>/SPEC.md` → human sets `status: approved`
+2. **Product SPEC** — `/spec-feature [file]` writes `specs/features/<name>/SPEC.md` → human sets `status: approved`
 3. **Implementation plan** — `/plan-feature specs/features/<name>/SPEC.md` writes living IMPLEMENTATION + a plan queue → human approves IMPLEMENTATION
 4. **Build** — `/implement` (any plan; all tasks, one at a time, one report at the end; `/implement one` for a single task; verify via `/test-proof`; append `change-log.json`). Tasks end as `implemented`
    - **Independent check** — `/implement` ends with `/verify-implementation`: a fresh sub-agent grades every AC, up to 3 fix rounds. Only its passes make a task `verified`. The user can turn it off per plan with `verify_implementation: false` in IMPLEMENTATION; tasks then end at `implemented`

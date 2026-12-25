@@ -58,41 +58,49 @@ git clone https://github.com/dttrung-99931/base-spec-driven-project ~/.base-spec
 
 An empty folder also gets a starter app. A repo with code keeps its code; no file is overwritten. Teammates who clone the project need no install.
 
-**3. Build something.** Write what you want in `specs/todo-plan.md`, then:
+**3. Build something.** The next section shows a whole feature.
 
-```
-/spec-feature draft
-/plan-feature specs/features/<name>/SPEC.md
-/implement
-```
+## Build a feature
 
-After each of the first two, read the document and set `status: approved` in it.
-
-## What it looks like
-
-Say you want to filter orders by date. `/plan-change` writes the delta for you to approve:
+Write what you want, for example in `docs/PRD/login.md`:
 
 ```markdown
-## ADDED
-* **AC-7 (Filter by date):**
-  **Given** orders on several days, **When** I pick a date range,
-  **Then** only orders in that range are listed.
-
-## MODIFIED
-* **AC-2 (Empty list):**
-  **Given** no matching orders, **When** I open the list,
-  **Then** I see "No orders in this range".
-  > Before: "No orders yet".
+# Login
+Users sign in with email and password.
+- Wrong password: show an error, keep the email
+- 5 wrong tries: lock the account for 15 minutes
 ```
 
-`/implement` builds it. Then the evaluator might report:
+Then, in your agent (output shortened, for illustration):
 
-| AC | Verdict | What it saw |
-| --- | --- | --- |
-| AC-7 | pass | 1–5 Dec lists 3 orders. Start after end shows an error. |
-| AC-2 | **fail** | A range with no orders shows a blank screen. |
+```
+> /spec-feature @docs/PRD/login.md
+  ✓ created specs/features/login/SPEC.md
+      AC-1  correct password → home screen
+      AC-2  wrong password → error, email kept
+      AC-3  5 wrong tries → locked for 15 minutes
 
-AC-2 goes back to the builder, which writes a failing test, fixes the code, and is graded again. When everything passes, the delta becomes part of the feature's SPEC.
+  You: read it, set status: approved
+
+> /plan-feature @specs/features/login/SPEC.md
+  ✓ test flows designed by a QC agent (sees the SPEC, not the code)
+  ✓ created specs/features/login/IMPLEMENTATION.md
+  ✓ created specs/plans/001-login/ (4 tasks)
+
+  You: read it, set status: approved
+
+> /implement
+  ✓ T-01 … T-04   failing test → code → green
+  ⟳ checked by a separate agent
+      AC-1  pass
+      AC-2  pass
+      AC-3  FAIL  still able to log in after 5 tries
+  ✓ fixed, checked again: 3 of 3 pass
+
+  Done: login is verified
+```
+
+To change the feature later, run `/plan-change`. You approve a short list of the ACs it adds, modifies, or removes, not the whole SPEC again.
 
 ## Which command?
 
